@@ -72,3 +72,5 @@ Le calendrier s’arrête à la date locale du jour. Le parcours de test couvre 
 ### Test de régression du pass
 
 Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tournoi. Valider, choisir « Modifier », passer à Boston et vérifier le nouveau lieu sur le pass. Fermer avec Échap puis vérifier que le bouton principal ouvre un formulaire vide et que le pass précédent a été effacé.
+
+La police de titre Anton est servie localement au format WOFF2 (@fontsource/anton@5.3.1, [licence SIL OFL](../fonts/anton-OFL.txt)).

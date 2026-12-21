@@ -4,6 +4,8 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 [Voir la démo GitHub Pages](https://drgyz.github.io/GameOn-website-FR-master/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
+![Affiche interactive et six étapes du marathon de jeux vidéo](docs/screenshots/accueil.jpg)
+
 ## Démarrage
 
 Depuis la racine du dépôt, lancez le serveur local. Aucun paquet à installer.

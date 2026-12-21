@@ -1,4 +1,11 @@
 @font-face {
+  font-family: Anton;
+  src: url("fonts/anton-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Space Grotesk";
   src: url("fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
   font-weight: 300 700;
@@ -96,6 +103,7 @@ input:focus-visible,
 }
 
 @media (max-width: 680px) {
+  .container.hero-grid { width: calc(100% - 32px); }
   .container {
     padding: 0 16px;
   }
@@ -257,21 +265,29 @@ input:focus-visible,
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   align-items: stretch;
+}
+
+@media screen {
+  .hero-grid {
+    padding: 0;
+    width: calc(100% - 56px);
+    max-width: 1144px;
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px var(--ink);
+    background: var(--ink);
+    gap: 3px;
+  }
 }
 
 .hero-content {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
-  padding: 32px;
-  background: var(--surface);
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--ink);
+  gap: 20px;
+  padding: clamp(20px, 2.5vw, 36px);
+  background: radial-gradient(#12131612 1px, transparent 1px) right top / 6px 6px, var(--yellow);
 }
 
 .eyebrow-row {
@@ -305,20 +321,43 @@ input:focus-visible,
 }
 
 .hero-headline {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.8vw, 3.35rem);
-  font-weight: 700;
-  line-height: 1.03;
-  letter-spacing: -0.02em;
-  margin-top: 14px;
+  font: 400 clamp(2.4rem, 4.5vw, 4.2rem)/1.12 Anton, var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+  margin-top: 20px;
 }
 
 .hero-headline span {
-  display: inline-block;
-  background: var(--yellow);
-  padding: 0 6px;
-  border: 2px solid var(--ink);
-  margin-top: 4px;
+  display: block;
+  margin-top: .13em;
+  font-size: 1.56em;
+}
+
+@media screen {
+  .hero-headline span::after {
+    content: "";
+    display: inline-block;
+    width: 1.36em;
+    height: .72em;
+    margin-left: .35em;
+    background: url("controller.svg") center / contain no-repeat;
+    transform: rotate(12deg);
+  }
+
+  .hero-headline span {
+    color: white;
+    -webkit-text-stroke: .055em var(--ink);
+    paint-order: stroke fill;
+    text-shadow: .055em .055em var(--ink);
+  }
+
+  .hero-metrics {
+    padding-block: 10px;
+    border-block: 2px solid var(--ink);
+  }
+  .hero-content :is(.hero-text, .signup-demo, .metric-box__label) { color: var(--ink); }
+  .hero-content .warmup-link { color: var(--ink); }
 }
 
 .hero-text {
@@ -336,10 +375,7 @@ input:focus-visible,
 }
 
 .metric-box {
-  padding: 12px 14px;
-  background: var(--surface-2);
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
+  padding: 0 4px;
 }
 
 .metric-box__label {
@@ -417,11 +453,8 @@ input:focus-visible,
 .hero-img {
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
   overflow: hidden;
   background: var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
   min-height: 360px;
 }
 
@@ -436,9 +469,21 @@ input:focus-visible,
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--ink);
+  color: white;
   border-bottom: 2px solid var(--ink);
+}
+
+.hero-stage__topbar::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 16px;
+  background: conic-gradient(white 25%, transparent 0 50%, white 0 75%, transparent 0) 0 0 / 16px 16px;
+}
+
+.hero-stage__topbar span:last-child {
+  order: 2;
 }
 
 .live-dot {
@@ -527,7 +572,6 @@ input:focus-visible,
 
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
   }
 
   .hero-content {
@@ -537,11 +581,11 @@ input:focus-visible,
 
   .hero-actions { gap: 8px; }
   .hero-headline {
-    overflow-wrap: anywhere;
-    font-size: 2rem;
+    font-size: clamp(1.7rem, 8.3vw, 3.75rem);
   }
 
   .hero-metrics {
+    padding: 0;
     grid-template-columns: 1fr;
     gap: 0;
     border: 1.5px solid var(--ink);
@@ -578,6 +622,7 @@ input:focus-visible,
 }
 
 @media screen and (max-width: 600px) {
+  .hero-stage__topbar { font-size: .625rem; padding-inline: 10px; }
   .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-box:first-child { display: none; }
   .metric-box { display: block; padding: 8px; overflow-wrap: anywhere; }
