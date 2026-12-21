@@ -461,16 +461,10 @@ input:focus-visible,
   flex-direction: column;
   flex: 1;
   min-height: 260px;
-}
-
-.hero-stage__media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 35%;
-  display: block;
+  background:
+    url("./bg_img.jpg") center 35% / cover no-repeat,
+    repeating-linear-gradient(-45deg, transparent 0 22px, #121316 22px 26px),
+    linear-gradient(110deg, #ce1027, #731027 55%, #121316);
 }
 
 .hero-stage__scrim {
