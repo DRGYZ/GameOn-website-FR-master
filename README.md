@@ -23,7 +23,7 @@ Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tour
 
 ## Échauffement arcade
 
-Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Le temps est mesuré au début de la pression. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
+Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Le temps est mesuré au début de la pression. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
 
 Tests du chronomètre avec horloge simulée : `node --test`.
 
@@ -40,5 +40,15 @@ node qa/browser.cjs
 ```
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
+
+Pour exécuter le même parcours dans Firefox ou WebKit, installez les moteurs souhaités après Playwright.
+
+```sh
+node qa/node_modules/playwright-core/cli.js install firefox webkit
+node qa/browser.cjs firefox
+node qa/browser.cjs webkit
+```
+
+Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
 
 Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
