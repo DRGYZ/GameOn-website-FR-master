@@ -44,7 +44,7 @@ Le signal sonore est facultatif et désactivé par défaut. Si le navigateur pre
 
 Après une série complète, le pass propose d’ajouter la médiane solo ou les deux médianes du duel à l’impression. C’est facultatif et décoché à chaque nouveau pass. Le résultat ne figure jamais dans le lien de la ville. Une nouvelle partie retire le résultat précédent de cette option.
 
-**Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. La médiane la plus basse gagne, avec égalité possible. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
+**Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. Les trois manches de chacun restent visibles côte à côte après le duel. La médiane la plus basse gagne, avec égalité possible. Si vous relancez un défi, le dernier joueur devient J1. Annuler rétablit le tableau précédent. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
 
 « Annuler le défi » rétablit les trois temps précédents et le résultat disponible sur le pass tant que le deuxième joueur n’a pas fini.
 

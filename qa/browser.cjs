@@ -181,6 +181,12 @@ async function check(page) {
   }
   assert.match(await page.locator('#reaction-status').innerText(), /Médianes · J1 .*J2/)
   assert(await page.locator('#duel-target').isHidden())
+  const scoreboard = page.locator('#duel-scores')
+  assert(await scoreboard.isVisible())
+  assert(await page.locator('#reaction-scores').isHidden())
+  assert(await scoreboard.evaluate(table => table.scrollWidth <= table.clientWidth))
+  const medians = await scoreboard.locator('tfoot td').allTextContents()
+  assert.equal(await play.getAttribute('data-result'), 'J1 ' + medians[0] + ' ms · J2 ' + medians[1] + ' ms')
   await page.locator('[data-location="New York"]').click()
   await page.emulateMedia({ forcedColors: 'active' })
   const thickness = await page.locator('.city-option label').evaluateAll(labels =>

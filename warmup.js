@@ -59,6 +59,23 @@
 
   const duel = document.querySelector("#duel");
   const target = document.querySelector("#duel-target");
+  const scoreboard = document.querySelector("#duel-scores");
+
+  function showScoreboard(show) {
+    scoreboard.hidden = !show;
+    scores.hidden = show;
+  }
+
+  function compareRounds(median) {
+    const first = [...previousSeries.times, opponent];
+    const second = [...times, median];
+    scoreboard.querySelectorAll("td").forEach((cell, index) => {
+      const player = index % 2 ? second : first;
+      cell.textContent = String(player[Math.floor(index / 2)]);
+    });
+    showScoreboard(true);
+  }
+
   const challengeLabel = duel.textContent;
   let previousSeries;
   let previousMedian;
@@ -95,6 +112,7 @@
     delete button.dataset.result;
     times.length = 0;
     scores.replaceChildren();
+    showScoreboard(false);
     duel.hidden = true;
     duel.textContent = challengeLabel;
   }
@@ -106,6 +124,7 @@
       resetRounds();
       previousSeries.times.forEach(recordTime);
       button.dataset.result = previousSeries.result;
+      showScoreboard(previousSeries.duel);
       previousSeries = undefined;
       opponent = undefined;
       duel.hidden = false;
@@ -114,7 +133,7 @@
       button.focus();
       return;
     }
-    previousSeries = { times: [...times], result: button.dataset.result };
+    previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
     opponent = previousMedian;
     resetRounds();
     duel.textContent = "Annuler le défi";
@@ -127,7 +146,7 @@
 
   function duelResult(median) {
     const gap = Math.abs(opponent - median);
-    const outcome = gap === 0 ? "Égalité !" : (median < opponent ? "J2" : "J1") + " gagne de " + gap + " ms !";
+    const outcome = gap === 0 ? "Égalité." : (median < opponent ? "J2" : "J1") + " gagne de " + gap + " ms.";
     return outcome + " Médianes · J1 " + opponent + " ms · J2 " + median + " ms";
   }
 
@@ -151,6 +170,7 @@
         button.dataset.result = opponent == null
           ? median + " ms"
           : "J1 " + opponent + " ms · J2 " + median + " ms";
+        if (previousSeries) compareRounds(median);
         previousSeries = undefined;
         duel.textContent = challengeLabel;
         previousMedian = median;

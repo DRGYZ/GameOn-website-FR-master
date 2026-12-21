@@ -16,7 +16,9 @@ function game(AudioContext) {
   const soundStatus = {};
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
-  const elements = { "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
+  const cells = Array.from({ length: 8 }, () => ({}));
+  const scoreboard = { hidden: true, querySelectorAll: () => cells };
+  const elements = { "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
@@ -39,7 +41,7 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -344,4 +346,27 @@ test("cancelling a partial challenge restores the entire prior series and its pa
   assert(!duel.hidden);
   events.click();
   assert.deepEqual(scores, []);
+});
+
+test("a finished duel shows both series in playing order and survives a cancelled rematch", () => {
+  const { run, duel, cells, scoreboard } = game();
+  [310, 260, 320].forEach(run);
+  assert(scoreboard.hidden);
+  duel.click();
+  [205, 190, 210].forEach(run);
+  const rounds = () => cells.map(cell => Number(cell.textContent));
+  const expected = [310, 205, 260, 190, 320, 210, 310, 205];
+  assert.deepEqual(rounds(), expected);
+  assert(!scoreboard.hidden);
+  duel.click();
+  run(222);
+  assert(scoreboard.hidden);
+  duel.click();
+  assert(!scoreboard.hidden);
+  assert.deepEqual(rounds(), expected);
+  duel.click();
+  [240, 230, 250].forEach(run);
+  assert.deepEqual(rounds(), [205, 240, 190, 230, 210, 250, 205, 240]);
+  run(201);
+  assert(scoreboard.hidden);
 });

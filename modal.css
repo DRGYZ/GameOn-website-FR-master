@@ -1200,6 +1200,17 @@ dialog.bground::backdrop {
 }
 #duel:hover { color: var(--yellow); }
 #duel:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#duel-scores {
+  width: 100%;
+  margin-top: 1rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+#duel-scores caption { margin-bottom: .5rem; }
+#duel-scores th, #duel-scores td { padding: .25rem 0; }
+#duel-scores tr { border-bottom: 1px solid #676977; }
+#duel-scores tfoot { color: var(--yellow); font-weight: 700; }
 #duel-target { margin-top: .5rem; }
 #reaction-status, #reaction-best, #duel-target { text-wrap: balance; }
 #reaction-status { margin-top: 14px; }
