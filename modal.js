@@ -102,7 +102,30 @@ function syncTourCity() {
 window.addEventListener("hashchange", syncTourCity);
 tourCity.addEventListener("change", updateTourLink);
 syncTourCity();
-document.querySelector("#tour-share").hidden = false;
+const tourShare = document.querySelector("#tour-share");
+tourShare.hidden = false;
+
+// Only the public programme belongs to this history entry. The chosen city
+// in a private pass can differ, and must never populate the sharing field.
+function rememberProgramme() {
+  const programme = { stage: venues.get(tourCity.value)?.anchor, open: tourShare.open };
+  try {
+    history.replaceState({ ...history.state, programme }, "");
+  } catch {
+    // The public link still works when an embedded page limits history.
+  }
+}
+tourCity.addEventListener("change", rememberProgramme);
+tourShare.addEventListener("toggle", rememberProgramme);
+if (history.state?.programme && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
+  const saved = history.state?.programme;
+  const city = [...venues.keys()].find(name => venues.get(name).anchor === saved?.stage);
+  if (city) {
+    tourCity.value = city;
+    tourShare.open = saved.open === true;
+    updateTourLink();
+  }
+}
 
 for (const field of [stageUrl, tourUrl]) {
   const selectLink = () => {

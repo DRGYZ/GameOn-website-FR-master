@@ -378,8 +378,12 @@ async function check(page) {
   // History traversal can restore input values after a fresh document loads.
   await page.locator('.stop-card').first().click()
   await page.locator('#email').fill('history@example.org')
+  assert.equal(await page.locator('#tour-city').inputValue(), 'Boston')
   await page.goto(origin + '/?visit=other')
   await page.goBack()
+  await page.waitForFunction(() => document.querySelector('#tour-city')?.value === 'Boston')
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
+  assert(!await page.evaluate(() => JSON.stringify(history.state).includes('history@example.org')))
   await page.waitForFunction(() => document.readyState === 'complete' &&
     document.querySelector('#email')?.value === '' && !document.querySelector('dialog').open)
   await page.locator('.stop-card').first().click()

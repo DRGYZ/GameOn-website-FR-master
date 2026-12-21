@@ -4,6 +4,8 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 [Voir la démo GitHub Pages](https://drgyz.github.io/GameOn-website-FR-master/)
 
+Au retour avec le bouton Précédent, le programme retrouve la ville choisie dans le panneau de partage. Seuls son identifiant public et l’ouverture de ce panneau sont conservés dans l’entrée d’historique. Le formulaire et le pass sont effacés en quittant la page.
+
 Depuis l’affiche, le nom de chaque ville mène à sa fiche dans le programme, sans ouvrir de formulaire. Les six liens sont construits à partir des étapes affichées.
 
 Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). La page la dessine localement à partir du programme public. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
