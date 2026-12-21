@@ -54,6 +54,12 @@ async function check(page) {
   assert(await page.locator('#email').isHidden())
   assert(await page.locator('.hero-section').isHidden())
   await page.emulateMedia({ media: 'screen' })
+  await page.locator('#hide-name').check()
+  await page.emulateMedia({ media: 'print' })
+  assert(await page.locator('#ticket-name').isHidden())
+  assert(await page.locator('#ticket-venue').isVisible())
+  await page.emulateMedia({ media: 'screen' })
+  assert(await page.locator('#ticket-name').isVisible())
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
 

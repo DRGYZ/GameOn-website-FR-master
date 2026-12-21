@@ -1184,12 +1184,27 @@ dialog.bground::backdrop {
 #edit-pass { background: white; color: var(--ink); }
 #print-pass { background: var(--ink); color: white; padding-inline: .5rem; }
 
+.print-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.print-choice input { width: 18px; height: 18px; accent-color: var(--ink); }
+
 @media print {
+  body { background: white; }
+  .print-choice, .success-message:has(#hide-name:checked) .success-ticket__row:has(#ticket-name) {
+    display: none;
+  }
   body:has(.success-message:not([hidden])) > :not(main),
   main:has(.success-message:not([hidden])) > :not(dialog),
   dialog .dialog-header, dialog button, .private-row, .modal-body {
     display: none !important;
   }
+  dialog.bground[open]:has(.success-message[hidden]) { display: none; }
   dialog.bground[open] {
     position: static;
     margin: 12mm auto;

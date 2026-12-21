@@ -244,6 +244,7 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   form.reset();
+  document.querySelector("#hide-name").checked = false;
   for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, ticketFormat, ticketStage, ticketReminder, summary]) field.textContent = "";
   clearValidationErrors();
   confirmation.hidden = true;
