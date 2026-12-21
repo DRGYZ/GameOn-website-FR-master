@@ -152,6 +152,11 @@ async function check(page) {
   assert.equal(await play.getAttribute('data-phase'), 'idle')
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await page.locator('#duel-target').isVisible())
+  await page.getByText('Annuler le défi').press('Enter')
+  assert.equal(await page.locator('#reaction-scores li').count(), 3)
+  assert(await play.evaluate(el => el.matches(':focus')))
+  await page.getByText('Défier un ami sur cet écran').click()
+  assert(await page.locator('#duel-target').isVisible())
   for (let i = 0; i < 3; i++) {
     await play.press('Space')
     await page.clock.fastForward(4100)

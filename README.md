@@ -44,6 +44,8 @@ Après une série complète, le pass propose d’ajouter la médiane solo ou les
 
 **Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. La médiane la plus basse gagne, avec égalité possible. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
 
+« Annuler le défi » rétablit les trois temps précédents et le résultat disponible sur le pass tant que le deuxième joueur n’a pas fini.
+
 Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Un faux départ ou une perte de focus annule la manche en cours. Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Quand le navigateur le permet, le calcul utilise l’horodatage de la touche ou du pointeur pour exclure le délai de traitement de l’événement. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. En cas d’échec réseau, « Réessayer » recharge uniquement le script manquant. Les temps déjà obtenus restent disponibles. Les scripts du défi et de l’inscription se chargent en parallèle. Vous pouvez commencer une partie pendant le chargement du formulaire, et inversement.
 
 ## Fichiers et polices

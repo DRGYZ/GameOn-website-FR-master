@@ -59,6 +59,8 @@
 
   const duel = document.querySelector("#duel");
   const target = document.querySelector("#duel-target");
+  const challengeLabel = duel.textContent;
+  let previousSeries;
   let previousMedian;
   let opponent;
   let bestMedian;
@@ -82,17 +84,41 @@
     display("idle", "Réessayer", message);
   }
 
+  function recordTime(elapsed) {
+    times.push(elapsed);
+    const score = document.createElement("li");
+    score.textContent = elapsed + " ms";
+    scores.append(score);
+  }
+
   function resetRounds() {
     delete button.dataset.result;
     times.length = 0;
     scores.replaceChildren();
     duel.hidden = true;
+    duel.textContent = challengeLabel;
   }
 
   // The next player starts their own timer after the device changes hands.
   duel.addEventListener("click", () => {
+    if (previousSeries) {
+      cancel("");
+      resetRounds();
+      previousSeries.times.forEach(recordTime);
+      button.dataset.result = previousSeries.result;
+      previousSeries = undefined;
+      opponent = undefined;
+      duel.hidden = false;
+      target.hidden = true;
+      display("idle", "Rejouer", "Défi annulé · Résultat précédent : " + button.dataset.result);
+      button.focus();
+      return;
+    }
+    previousSeries = { times: [...times], result: button.dataset.result };
     opponent = previousMedian;
     resetRounds();
+    duel.textContent = "Annuler le défi";
+    duel.hidden = false;
     target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
     target.hidden = false;
     display("idle", "J2 · Jouer", "Passez la main. La médiane la plus basse en trois manches gagne.");
@@ -112,10 +138,7 @@
     }
     if (phase === "ready") {
       const elapsed = Math.round(pressedAt - start);
-      times.push(elapsed);
-      const score = document.createElement("li");
-      score.textContent = elapsed + " ms";
-      scores.append(score);
+      recordTime(elapsed);
       if (times.length === 3) {
         const median = [...times].sort((a, b) => a - b)[1];
         const improved = bestMedian !== undefined && median < bestMedian;
@@ -128,6 +151,8 @@
         button.dataset.result = opponent == null
           ? median + " ms"
           : "J1 " + opponent + " ms · J2 " + median + " ms";
+        previousSeries = undefined;
+        duel.textContent = challengeLabel;
         previousMedian = median;
         duel.hidden = false;
         target.hidden = true;

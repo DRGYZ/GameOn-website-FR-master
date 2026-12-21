@@ -271,7 +271,8 @@ test("a local challenge compares the last series, keeps the record and handles t
   assert(!duel.hidden);
   duel.click();
   assert.equal(button.dataset.phase, "idle");
-  assert(button.focused && duel.hidden && !target.hidden);
+  assert(button.focused && !duel.hidden && !target.hidden);
+  assert.equal(duel.textContent, "Annuler le défi");
   assert.match(target.textContent, /280 ms/);
   assert.deepEqual(scores, []);
   events.click();
@@ -326,4 +327,21 @@ test("the optional pass result belongs to a completed solo series or both duel p
   assert.equal(button.dataset.result, "J1 220 ms · J2 202 ms");
   run(222);
   assert.equal(button.dataset.result, undefined);
+});
+
+test("cancelling a partial challenge restores the entire prior series and its pass", () => {
+  const { run, duel, button, target, events, paint, scores } = game();
+  [310, 260, 320].forEach(run);
+  duel.click();
+  run(120);
+  events.click();
+  duel.click();
+  paint();
+  assert.equal(button.dataset.phase, "idle");
+  assert.deepEqual(scores, ["310 ms", "260 ms", "320 ms"]);
+  assert.equal(button.dataset.result, "310 ms");
+  assert(target.hidden);
+  assert(!duel.hidden);
+  events.click();
+  assert.deepEqual(scores, []);
 });
