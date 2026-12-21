@@ -10,8 +10,9 @@ function game() {
     getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 80 }),
     addEventListener: (key, fn) => { events[key] = fn; } };
   const scores = [];
+  const best = { hidden: true };
   const status = {};
-  const elements = { "#reaction": button, "#reaction-status": status,
+  const elements = { "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
@@ -22,7 +23,7 @@ function game() {
     setTimeout: fn => { signal = fn; },
     clearTimeout: () => { signal = null; },
   });
-  return { events, button, status, scores, advance(ms) { now += ms; }, go() { signal(); }, run(ms) {
+  return { events, button, status, best, scores, advance(ms) { now += ms; }, go() { signal(); }, run(ms) {
     events.click();
     signal();
     now += ms;
@@ -108,4 +109,23 @@ test("cancelled gestures and releases outside the target do not score or restart
   events.click({ detail: 1 });
   assert.deepEqual(scores, ["182 ms"]);
   assert.equal(button.dataset.phase, "idle");
+});
+
+test("only complete sets can improve the best median on this page", () => {
+  const { run, events, best, status } = game();
+  run(201);
+  run(280);
+  assert(best.hidden);
+  run(410);
+  assert.equal(best.hidden, false);
+  assert.match(best.textContent, /280 ms/);
+  events.click();
+  events.blur();
+  [100, 308, 315].forEach(run);
+  assert.match(best.textContent, /280 ms/);
+  assert.doesNotMatch(status.textContent, /Nouvelle/);
+  [220, 270, 320].forEach(run);
+  assert.match(best.textContent, /270 ms/);
+  assert.match(status.textContent, /Nouvelle/);
+  assert(game().best.hidden);
 });

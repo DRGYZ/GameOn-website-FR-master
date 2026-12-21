@@ -4,6 +4,8 @@
   button.disabled = false;
   const status = document.querySelector("#reaction-status");
   const scores = document.querySelector("#reaction-scores");
+  const best = document.querySelector("#reaction-best");
+  let bestMedian;
   const times = [];
   let phase = "idle";
   let timer;
@@ -35,7 +37,12 @@
       scores.append(score);
       if (times.length === 3) {
         const median = [...times].sort((a, b) => a - b)[1];
-        display("idle", "Rejouer", "Temps médian : " + median + " ms · Record : " + Math.min(...times) + " ms");
+        const improved = bestMedian !== undefined && median < bestMedian;
+        bestMedian = Math.min(bestMedian ?? median, median);
+        best.hidden = false;
+        best.textContent = "Meilleure médiane · " + bestMedian + " ms";
+        const result = "Médiane " + median + " ms · Meilleur temps " + Math.min(...times) + " ms";
+        display("idle", "Rejouer", improved ? result + " · Nouvelle meilleure série !" : result);
       } else {
         display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3");
       }

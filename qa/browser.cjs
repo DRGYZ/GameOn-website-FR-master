@@ -47,6 +47,15 @@ async function check(page) {
   await page.mouse.up()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   assert.equal(await page.locator('#reaction-scores li').count(), 0)
+  // Advance only this tab's clock, leaving the random delay intact.
+  await page.clock.install()
+  for (let i = 0; i < 3; i++) {
+    await play.press('Enter')
+    await page.clock.fastForward(4100)
+    await play.press('Space')
+  }
+  assert.equal(await page.locator('#reaction-scores li').count(), 3)
+  assert.match(await page.locator('#reaction-best').innerText(), /Meilleure médiane/)
   await page.locator('[data-location="New York"]').click()
   await page.emulateMedia({ forcedColors: 'active' })
   const thickness = await page.locator('.city-option label').evaluateAll(labels =>

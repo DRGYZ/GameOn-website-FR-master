@@ -1152,6 +1152,7 @@ dialog.bground::backdrop {
 #reaction[data-phase="waiting"] { background: var(--surface-muted); }
 #reaction[data-phase="ready"] { background: #86efac; }
 #reaction-status { margin-top: 14px; }
+#reaction-best { color: var(--yellow); margin-top: .5rem; }
 #reaction-scores { display: flex; justify-content: center; gap: .5rem; list-style: none; flex-wrap: wrap; }
 #reaction-scores li { padding: .3rem .6rem; background: #30323b; border-radius: 6px; margin-top: .5rem; }
 @media (max-width: 760px) { .warmup { grid-template-columns: 1fr; gap: 14px; } }
