@@ -7,8 +7,8 @@ const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
 function syncNavigation() {
-  const stage = document.getElementById(location.hash.slice(1));
-  const tourStop = stage?.matches(".stop-card") ? stage : null;
+  // Use the browser's decoded target, just like the city chooser and pass.
+  const tourStop = document.querySelector(".stop-card:target");
   const missing = location.hash.startsWith("#etape-") && !tourStop;
   const notice = document.querySelector("#stage-notice");
   notice.hidden = !missing;
