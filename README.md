@@ -52,3 +52,5 @@ node qa/browser.cjs webkit
 Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
 
 Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
+
+Les polices variables Space Grotesk, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `fonts/`. Le navigateur charge les polices depuis le site.
