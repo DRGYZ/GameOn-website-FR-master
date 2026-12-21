@@ -1202,3 +1202,19 @@ dialog.bground::backdrop {
   .success-message { color: black; }
   .success-badge { color: black; border: 2px solid black; }
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  padding: 12px 16px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: #14171c;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+}
+.skip-link:focus { transform: none; }

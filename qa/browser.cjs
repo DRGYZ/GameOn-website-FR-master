@@ -7,6 +7,10 @@ const root = path.resolve(__dirname, '..')
 
 async function check(page) {
   await page.goto(origin)
+  await page.keyboard.press('Tab')
+  await page.locator('.skip-link:focus').waitFor()
+  await page.keyboard.press('Enter')
+  await page.locator('main:focus').waitFor()
   const play = page.locator('#reaction')
   await play.focus()
   await page.keyboard.press('Space')
