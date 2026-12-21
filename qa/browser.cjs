@@ -318,6 +318,11 @@ async function check(page) {
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
 
+  await page.locator('#clear-times').press('Enter')
+  await page.locator('#reaction:focus').waitFor()
+  assert.equal(await play.getAttribute('data-result'), null)
+  assert(await page.locator('#duel-scores').isHidden())
+  assert(await page.locator('#reaction-best').isHidden())
   await page.locator('.stop-card').first().click()
   await page.locator('#fill-example').click()
   assert(!(await showArcade.isChecked()))
@@ -369,6 +374,7 @@ async function check(page) {
   }
   await count.fill('99')
   await submit.click()
+  assert(await page.locator('#arcade-choice').isHidden())
   assert.equal(await page.locator('#ticket-qty').innerText(), '99')
   assert.match(await page.locator('#ticket-name').innerText(), /Ève$/)
   await page.keyboard.press('Escape')

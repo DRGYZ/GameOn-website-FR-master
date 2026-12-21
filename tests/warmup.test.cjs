@@ -14,11 +14,12 @@ function game(AudioContext) {
   const status = {};
   const sound = { parentElement: {}, addEventListener(key, fn) { this[key] = fn; } };
   const soundStatus = {};
+  const clearTimes = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
   const cells = Array.from({ length: 8 }, () => ({}));
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
-  const elements = { "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
+  const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
@@ -41,7 +42,7 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -386,4 +387,29 @@ test("a solo replay can be undone until all three new rounds finish", () => {
   assert(scoreboard.hidden);
   duel.click();
   assert.match(target.textContent, /110 ms/);
+});
+
+test("clear times cancels a queued rematch and removes both players from the next pass", () => {
+  const { clearTimes, run, duel, scores, best, cells, target, events, button, expire, paint } = game();
+  assert.ok(clearTimes.hidden);
+  run(150);
+  assert.ok(!clearTimes.hidden);
+  clearTimes.click();
+  assert.deepEqual(scores, []);
+  [180, 170, 140].forEach(run);
+  duel.click();
+  [210, 230, 220].forEach(run);
+  duel.click();
+  events.click();
+  expire();
+  clearTimes.click();
+  paint();
+  assert.equal(button.dataset.phase, "idle");
+  assert.equal(button.dataset.result, undefined);
+  assert.ok(best.hidden && target.hidden && duel.hidden && clearTimes.hidden);
+  assert.ok(cells.every(cell => cell.textContent === ""));
+  assert.deepEqual(scores, []);
+  [300, 410, 350].forEach(run);
+  assert.equal(button.dataset.result, "350 ms");
+  assert.match(best.textContent, /350 ms/);
 });

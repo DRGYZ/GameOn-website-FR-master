@@ -1196,7 +1196,7 @@ dialog.bground::backdrop {
 #reaction:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 #reaction[data-phase="waiting"] { background: var(--surface-muted); }
 #reaction[data-phase="ready"] { background: #86efac; }
-#duel {
+#duel, #clear-times {
   margin-top: .75rem;
   padding: .5rem .85rem;
   min-height: 44px;
@@ -1207,8 +1207,10 @@ dialog.bground::backdrop {
   cursor: pointer;
   font: inherit;
 }
-#duel:hover { color: var(--yellow); }
-#duel:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#clear-times { display: block; margin-inline: auto; margin-top: .25rem; border: 0; text-decoration: underline; }
+#clear-times[hidden] { display: none; }
+#duel:hover, #clear-times:hover { color: var(--yellow); }
+#duel:focus-visible, #clear-times:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 #duel-scores {
   width: 100%;
   margin-top: 1rem;

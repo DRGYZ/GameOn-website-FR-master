@@ -57,6 +57,7 @@
     }
   }
 
+  const clearTimes = document.querySelector("#clear-times");
   const duel = document.querySelector("#duel");
   const target = document.querySelector("#duel-target");
   const scoreboard = document.querySelector("#duel-scores");
@@ -103,6 +104,7 @@
 
   function recordTime(elapsed) {
     times.push(elapsed);
+    clearTimes.hidden = false;
     const score = document.createElement("li");
     score.textContent = elapsed + " ms";
     scores.append(score);
@@ -116,6 +118,19 @@
     duel.hidden = true;
     duel.textContent = challengeLabel;
   }
+
+  // A new group can use the same device without inheriting a pass score,
+  // the previous duel or a record, even halfway through a rematch.
+  clearTimes.addEventListener("click", () => {
+    interrupt();
+    resetRounds();
+    previousSeries = previousMedian = opponent = bestMedian = undefined;
+    best.hidden = target.hidden = clearTimes.hidden = true;
+    best.textContent = target.textContent = "";
+    scoreboard.querySelectorAll("td").forEach(cell => { cell.textContent = ""; });
+    display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
+    button.focus();
+  });
 
   function beginReplay(challenge) {
     previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
