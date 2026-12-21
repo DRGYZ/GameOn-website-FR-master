@@ -635,6 +635,8 @@ input:focus-visible,
   font-weight: 700;
 }
 
+.stop-card__city, .stop-card__meta { display: block; }
+
 .stop-card__city {
   font-family: var(--font-display);
   font-size: 20px;
@@ -649,6 +651,8 @@ input:focus-visible,
 }
 
 .stop-card__footer {
+  flex-wrap: wrap;
+  gap: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;

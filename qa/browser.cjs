@@ -52,6 +52,21 @@ async function check(page) {
   await page.emulateMedia({ media: 'screen' })
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+
+  const stops = await page.locator('.stop-card').all()
+  assert.equal(stops.length, 6)
+  for (const stop of stops) {
+    await stop.click()
+    assert.equal(await page.locator('#email').inputValue(), '')
+    await page.locator('#fill-example').click()
+    await page.locator('label[for=checkbox1]').click()
+    await submit.click()
+    assert.equal(await page.locator('#ticket-city').innerText(), await stop.getAttribute('data-location'))
+    assert.equal(await page.locator('#ticket-venue').innerText(), await stop.locator('.stop-card__meta').first().innerText())
+    assert.equal(await page.locator('#ticket-format').innerText(), await stop.locator('.stop-card__meta').last().innerText())
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+  }
 }
 
 async function run() {
