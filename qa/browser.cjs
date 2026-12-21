@@ -408,7 +408,7 @@ async function check(page) {
   }
   await date.fill('2000-02-29')
   const surname = page.locator('#last')
-  for (const invalid of ['E\u0301', 'A\u200b', '\u200b\u200e', '👩‍🎨']) {
+  for (const invalid of ['E\u0301', 'A\u200b', 'A\u3164', 'A\u2800', '\u200b\u200e', '👩‍🎨']) {
     await surname.fill(invalid)
     assert.match(await page.locator('#last-error').innerText(), /deux caractères visibles/)
   }

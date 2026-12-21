@@ -197,7 +197,10 @@ function hasTwoCharacters(value) {
   let count = 0;
   for (const part of graphemes ? graphemes.segment(name) : name) {
     const character = graphemes ? part.segment : part;
-    if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(character)) continue;
+    // Hangul fillers are letters and the empty Braille cell is a symbol.
+    // Ignore blank characters for counting only, preserving the entered name.
+    const visible = character.replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu, "");
+    if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(visible)) continue;
     count++;
     if (count === 2) return true;
   }
