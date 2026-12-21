@@ -6,7 +6,7 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 ## Démarrage
 
-Depuis la racine du dépôt, lancer `python -m http.server 8000` puis ouvrir `http://localhost:8000`. Aucun paquet ni build nécessaire.
+Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1` puis ouvrir `http://127.0.0.1:8000`. Aucun paquet ni build nécessaire.
 
 La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.
 
@@ -41,7 +41,8 @@ Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médi
 - `index.html` : page, menu mobile et formulaire.
 - `modal.css` : styles de la page et de la fenêtre d’inscription.
 - `modal.js` : ouverture, navigation et validation du formulaire.
-- `DM_Sans/` : police locale et licence.
+- `warmup.js` gère les manches, les faux départs et les chronos.
+- `fonts/` contient les polices utilisées et leurs licences. Le dossier `DM_Sans/` conserve les fichiers d’origine.
 
 Les polices variables Space Grotesk, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `fonts/`. Le navigateur charge les polices depuis le site.
 
@@ -66,6 +67,8 @@ npm install --prefix qa --no-save --package-lock=false playwright-core@1.66.1
 node qa/node_modules/playwright-core/cli.js install chromium --only-shell
 node qa/browser.cjs
 ```
+
+Pour contrôler aussi l’accessibilité de quatre écrans à chaque largeur de bureau, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
 

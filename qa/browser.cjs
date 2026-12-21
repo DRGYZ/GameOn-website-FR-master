@@ -7,6 +7,19 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
+async function audit(page, state) {
+  if (!process.argv.includes('--axe')) return
+  if (!await page.evaluate(() => Boolean(window.axe))) {
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  }
+  const issues = await page.evaluate(async () => {
+    const { violations } = await window.axe.run()
+    return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => [node.target, node.failureSummary]) }))
+  })
+  console.log(engine, page.viewportSize().width, state, 'axe', issues.length)
+  assert.deepEqual(issues, [])
+}
+
 async function check(page) {
   // Hold one request open until the independent interaction succeeds.
   let release
@@ -55,6 +68,7 @@ async function check(page) {
   assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
   assert.equal(page.url(), origin + '/?source=test#top')
   assert(await page.locator('dialog').isHidden())
+  await audit(page, 'Programme')
   await page.locator('#tour-share summary').click()
   const menu = page.locator('.topnav .icon')
   if (await menu.isVisible()) {
@@ -84,6 +98,7 @@ async function check(page) {
   assert(await page.locator('#print-tour').isVisible())
   const play = page.locator('#reaction')
   await play.focus()
+  await audit(page, 'Échauffement')
   await page.keyboard.press('Space')
   await page.keyboard.press('Space')
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
@@ -124,6 +139,7 @@ async function check(page) {
   await submit.click()
   assert(await page.locator('#first').evaluate(el => el.matches(':focus')))
   assert.equal(await page.locator('.issue-links button').count(), 6)
+  await audit(page, 'Erreurs de saisie')
   await page.locator('#first').fill('Ada')
   await page.locator('#fill-example').click()
   assert.equal(await page.locator('#email').inputValue(), 'camille.laurent@example.org')
@@ -137,6 +153,7 @@ async function check(page) {
   await submit.click()
   assert.equal(await page.locator('.dialog-body').evaluate(el => el.scrollTop), 0)
   assert.match(await page.locator('#ticket-venue').innerText(), /Pier 57/)
+  await audit(page, 'Pass')
   await page.locator('#edit-pass').click()
   await page.locator('label[for=location5]').click()
   await submit.click()
