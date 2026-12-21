@@ -93,6 +93,41 @@ async function check(page) {
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
 
+  await page.locator('.stop-card').first().click()
+  await page.locator('#fill-example').click()
+  const date = page.locator('#birthdate')
+  const limit = await date.getAttribute('max')
+  assert.equal(limit, await page.evaluate(() => {
+    const now = new Date()
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+  }))
+  await date.fill('2099-12-31')
+  await page.locator('#last').fill('E\u0301')
+  const count = page.locator('#quantity')
+  await count.fill('1.5')
+  await page.locator('label[for=checkbox1]').click()
+  await submit.click()
+  assert.equal(await page.locator('.issue-links button').count(), 3)
+  await page.getByRole('button', { name: 'Naissance' }).click()
+  assert(await date.evaluate(el => el.matches(':focus')))
+  assert.match(await page.locator('#birthdate-error').innerText(), /futur/)
+  assert.match(await page.locator('#quantity-error').innerText(), /entier/)
+  if (await date.evaluate(el => el.type === 'text')) {
+    await date.fill('2025-02-29')
+    assert.match(await page.locator('#birthdate-error').innerText(), /date valide/)
+  }
+  await date.fill('2000-02-29')
+  await page.locator('#last').fill('Dufour')
+  for (const invalid of ['-1', '100']) {
+    await count.fill(invalid)
+    assert.match(await page.locator('#quantity-error').innerText(), /0 et 99/)
+  }
+  await count.fill('99')
+  await submit.click()
+  assert.equal(await page.locator('#ticket-qty').innerText(), '99')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+
   const stops = await page.locator('.stop-card').all()
   assert.equal(stops.length, 6)
   for (const stop of stops) {

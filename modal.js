@@ -113,10 +113,19 @@ const ticketReminder = document.querySelector("#ticket-reminder");
 const issues = form.querySelector(".form-issues");
 let attempted = false;
 
+// The native date picker uses local calendar dates. Refresh the limit if the
+// page stays open past midnight or is restored from browser history.
+function updateBirthdateLimit() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  birthdate.max = `${today.getFullYear()}-${month}-${day}`;
+}
+
 const names = (input, label) => ({
   controls: [input],
   error: () =>
-    input.value.trim().length < 2
+    Array.from(input.value.trim().normalize("NFC")).length < 2
       ? `Le champ ${label} doit contenir au moins deux caractères.`
       : "",
 });
@@ -134,10 +143,15 @@ const fields = [
   {
     controls: [birthdate],
     error: () => {
+      updateBirthdateLimit();
+      if (birthdate.validity.badInput) return "Saisissez une date valide.";
       if (!birthdate.value) return "Saisissez votre date de naissance.";
-      const date = new Date(`${birthdate.value}T00:00:00`);
-      if (Number.isNaN(date.getTime())) return "Saisissez une date valide.";
-      return date > new Date()
+      // Some engines expose date as plain text and ignore max.
+      const date = new Date(birthdate.value + "T00:00:00Z");
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthdate.value) {
+        return "Saisissez une date valide au format AAAA-MM-JJ.";
+      }
+      return birthdate.value > birthdate.max
         ? "La date de naissance ne peut pas être dans le futur."
         : "";
     },
@@ -249,6 +263,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     const stop = venues.get(button.dataset.location);
     if (stop) stop.radio.checked = true;
     updateVenue();
+    updateBirthdateLimit();
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
   });
@@ -295,7 +310,7 @@ form.addEventListener("submit", (event) => {
     ticketCity.textContent = locations.value;
   }
   if (ticketQty) {
-    ticketQty.textContent = quantity.value;
+    ticketQty.textContent = String(quantity.valueAsNumber);
   }
 
   const stop = venues.get(locations.value);

@@ -41,6 +41,8 @@ Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, test
 
 Tests du chronomètre avec horloge simulée : `node --test`.
 
+Le calendrier s’arrête à la date locale du jour. Le parcours de test couvre une date future, le 29 février 2000, un nom saisi avec un accent décomposé et les limites de 0 à 99 participations.
+
 ### Test de régression du pass
 
 Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tournoi. Valider, choisir « Modifier », passer à Boston et vérifier le nouveau lieu sur le pass. Fermer avec Échap puis vérifier que le bouton principal ouvre un formulaire vide et que le pass précédent a été effacé.
