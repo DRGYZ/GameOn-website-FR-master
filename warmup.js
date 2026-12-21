@@ -189,6 +189,8 @@
       }
       return;
     }
+    // Keyboard focus can stay on the button after scrolling away.
+    button.scrollIntoView?.({ block: "nearest", behavior: "instant" });
     if (times.length === 3) beginReplay(false);
     display("waiting", "Patientez…", "Manche " + (times.length + 1) + " sur 3");
     timer = setTimeout(() => {
@@ -277,6 +279,13 @@
     press = undefined;
     cancel("Manche interrompue. Vos temps sont conservés.");
   };
+  // Scrolling does not blur a focused button. Do not start a timer or
+  // sound a cue for a signal that has left the screen.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(entries => {
+      if (phase !== "idle" && !entries.at(-1).isIntersecting) interrupt();
+    }).observe(button);
+  }
   button.addEventListener("blur", interrupt);
   window.addEventListener("blur", interrupt);
   document.addEventListener("visibilitychange", () => {
