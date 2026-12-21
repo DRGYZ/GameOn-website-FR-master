@@ -35,7 +35,34 @@ async function audit(page, state) {
   assert.deepEqual(issues, [])
 }
 
+async function checkPosterFonts(page) {
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  const hold = async route => {
+    await pending
+    await route.fallback()
+  }
+  await page.route('**/*.woff2', hold)
+  const poster = page.locator('#tour-share .poster')
+  try {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' })
+    await page.locator('#tour-share summary').click()
+    await poster.waitFor()
+    await page.locator('#tour-city').selectOption('Boston')
+    assert.equal(await poster.getAttribute('download'), 'gameon-etape-boston.png')
+  } finally {
+    release()
+  }
+  await page.evaluate(() => document.fonts.ready)
+  await page.unroute('**/*.woff2', hold)
+  const recovered = await poster.getAttribute('href')
+  await page.locator('#tour-city').selectOption('New York')
+  await page.locator('#tour-city').selectOption('Boston')
+  assert(recovered === await poster.getAttribute('href'), 'Late fonts must give the same Boston poster as a fresh render')
+}
+
 async function check(page) {
+  if (page.viewportSize().width === 320) await checkPosterFonts(page)
   // Hold one request open until the independent interaction succeeds.
   let release
   const pending = new Promise(resolve => { release = resolve })

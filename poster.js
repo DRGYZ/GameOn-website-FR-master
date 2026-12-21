@@ -81,6 +81,7 @@
   for (const link of document.querySelectorAll(".poster")) {
     const details = link.closest("details");
     const field = details.querySelector("input");
+    let waitingForFonts = false;
     function refresh() {
       link.hidden = true;
       if (!details.open || !field.value) return;
@@ -94,6 +95,16 @@
         link.href = image;
         link.querySelector("img").src = image;
         link.download = filename;
+        // Canvas pixels do not follow a CSS font swap. Keep the early
+        // download usable and redraw the current city once fonts settle.
+        if (document.fonts?.status === "loading" && !waitingForFonts) {
+          waitingForFonts = true;
+          document.fonts.ready.then(() => {
+            waitingForFonts = false;
+            link.removeAttribute("download");
+            refresh();
+          });
+        }
       }
       link.hidden = false;
     }
