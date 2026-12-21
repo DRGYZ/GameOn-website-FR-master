@@ -48,6 +48,8 @@ Le signal sonore est facultatif et désactivé par défaut. Si le navigateur pre
 
 « Annuler le défi » rétablit les trois temps précédents et le résultat disponible sur le pass tant que le deuxième joueur n’a pas fini.
 
+« Jouer sans fermer mon pass » ouvre le même défi avec les champs et le pass masqués. Échap interrompt la manche en cours. Hors manche, Échap ou « Retour au pass » retrouve le pass. Le résultat reste facultatif.
+
 Après une série complète, le pass propose d’ajouter la médiane solo ou les deux médianes du duel à l’impression. C’est facultatif et décoché à chaque nouveau pass. Le résultat ne figure jamais dans le lien de la ville. Pendant une nouvelle partie, cette option disparaît. « Annuler la reprise » rétablit la série précédente, son éventuel tableau de duel et le résultat disponible sur le pass. Terminer trois nouvelles manches remplace la série précédente.
 
 ## Fichiers et polices

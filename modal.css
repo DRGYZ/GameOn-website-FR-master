@@ -1365,6 +1365,27 @@ dialog.bground::backdrop {
   border-radius: 6px 6px 0 0;
   border-bottom: 2px dashed var(--ink);
 }
+body:has(#reaction:disabled) #play-pass { display: none; }
+#play-pass, #back-to-pass {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--yellow);
+  font: 700 1rem var(--font-display);
+  cursor: pointer;
+}
+#back-to-pass { margin-bottom: 12px; }
+#pass-arcade .warmup {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  box-shadow: none;
+}
+#pass-arcade #warmup-title { font-size: 1.8rem; }
+#pass-arcade .warmup-console { padding: 12px; overflow-wrap: anywhere; }
 .pass-actions { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
 #edit-pass { background: white; color: var(--ink); }
 #print-pass { background: var(--ink); color: white; padding-inline: .5rem; }

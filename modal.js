@@ -376,7 +376,10 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
 });
 
 dialog.querySelectorAll(".close, .btn-close").forEach((button) => {
-  button.addEventListener("click", () => dialog.close());
+  button.addEventListener("click", () => {
+    if (arcadePanel.hidden) dialog.close();
+    else returnToPass();
+  });
 });
 
 dialog.addEventListener("click", (event) => {
@@ -409,7 +412,55 @@ function updatePrivacy() {
 }
 hideName.addEventListener("change", updatePrivacy);
 
+// Move the existing console so both entry points share one timer, one
+// audio context and one result. Keep its page slot while the dialog is open.
+const arcade = document.querySelector("#arcade");
+const arcadePanel = document.querySelector("#pass-arcade");
+const slot = document.createElement("div");
+const playPass = document.querySelector("#play-pass");
+const reaction = document.querySelector("#reaction");
+
+function syncResult() {
+  const result = reaction.dataset.result || "";
+  if (result !== resultLabel.textContent) showArcade.checked = false;
+  resultLabel.textContent = result;
+  arcadeChoice.hidden = !result;
+  updateArcadeRow();
+}
+
+function restoreConsole() {
+  if (arcadePanel.hidden) return;
+  slot.replaceWith(arcade);
+  arcadePanel.hidden = true;
+}
+
+function returnToPass() {
+  restoreConsole();
+  syncResult();
+  showPass(true);
+  playPass.focus();
+}
+
+playPass.addEventListener("click", () => {
+  slot.style.height = arcade.getBoundingClientRect().height + "px";
+  arcade.replaceWith(slot);
+  arcadePanel.append(arcade);
+  arcadePanel.hidden = false;
+  confirmation.hidden = true;
+  dialogTitle.textContent = "Défi réflexes";
+  dismiss.setAttribute("aria-label", "Retour au pass");
+  dialog.querySelector(".dialog-body").scrollTop = 0;
+  reaction.focus();
+});
+document.querySelector("#back-to-pass").addEventListener("click", returnToPass);
+dialog.addEventListener("cancel", event => {
+  if (arcadePanel.hidden) return;
+  event.preventDefault();
+  returnToPass();
+});
+
 function clearPass() {
+  restoreConsole();
   showArcade.checked = false;
   resultLabel.textContent = "";
   arcadeChoice.hidden = true;
@@ -464,10 +515,7 @@ form.addEventListener("submit", (event) => {
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
   ticketReminder.textContent = reminder.checked ? "Oui" : "Non";
-  const result = document.querySelector("#reaction").dataset.result;
-  resultLabel.textContent = result || "";
-  arcadeChoice.hidden = !result;
-  updateArcadeRow();
+  syncResult();
   showPass(true);
   dialog.querySelector(".dialog-body").scrollTop = 0;
   confirmation.querySelector("p").focus({ preventScroll: true });

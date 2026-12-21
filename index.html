@@ -558,6 +558,7 @@
                 <input type="text" id="stage-url" readonly />
                 <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche de l’étape · PNG</span></a>
               </details>
+              <button type="button" id="play-pass">Jouer sans fermer mon pass</button>
               <label class="print-choice" id="arcade-choice" hidden>
                 <input type="checkbox" id="show-arcade" autocomplete="off" />
                 <span>Ajouter au pass ce résultat d’arcade<br><strong id="arcade-result"></strong></span>
@@ -571,6 +572,9 @@
                 <button type="button" class="btn-submit" id="print-pass">Imprimer le pass</button>
               </div>
               <button type="button" class="btn-close">Fermer et effacer le pass</button>
+            </div>
+            <div id="pass-arcade" hidden>
+              <button type="button" id="back-to-pass">← Retour au pass</button>
             </div>
           </div>
         </div>
