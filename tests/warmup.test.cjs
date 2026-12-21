@@ -20,7 +20,7 @@ function game() {
     setTimeout: fn => { signal = fn; },
     clearTimeout: () => { signal = null; },
   });
-  return { events, button, status, scores, run(ms) {
+  return { events, button, status, scores, advance(ms) { now += ms; }, go() { signal(); }, run(ms) {
     events.click();
     signal();
     now += ms;
@@ -48,4 +48,27 @@ test("three rounds report median and best, then replay clears the board", () => 
   assert.deepEqual(scores, ["310 ms", "450 ms", "204 ms"]);
   events.click();
   assert.deepEqual(scores, []);
+});
+
+test("a press held before GO is a false start even when released after it", () => {
+  const { events, advance, go, status, scores } = game();
+  events.click();
+  events.pointerdown({ isPrimary: true, button: 0 });
+  advance(500);
+  go();
+  advance(20);
+  events.click({ detail: 1 });
+  assert.match(status.textContent, /Trop tôt/);
+  assert.deepEqual(scores, []);
+});
+
+test("press duration does not inflate the recorded reaction", () => {
+  const { events, advance, go, scores } = game();
+  events.click();
+  go();
+  advance(180);
+  events.pointerdown({ isPrimary: true, button: 0 });
+  advance(150);
+  events.click({ detail: 1 });
+  assert.deepEqual(scores, ["180 ms"]);
 });

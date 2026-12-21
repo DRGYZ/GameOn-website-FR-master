@@ -23,7 +23,7 @@ Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tour
 
 ## Échauffement arcade
 
-Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
+Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Le temps est mesuré au début de la pression. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
 
 Tests du chronomètre avec horloge simulée : `node --test`.
 

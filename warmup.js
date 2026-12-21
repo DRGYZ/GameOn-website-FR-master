@@ -21,13 +21,13 @@
     display("idle", "Réessayer", message);
   }
 
-  function play() {
-    if (phase === "waiting") {
+  function play(pressedAt = performance.now()) {
+    if (phase === "waiting" || (phase === "ready" && pressedAt < start)) {
       cancel("Trop tôt ! Cette tentative ne compte pas.");
       return;
     }
     if (phase === "ready") {
-      const elapsed = Math.round(performance.now() - start);
+      const elapsed = Math.round(pressedAt - start);
       times.push(elapsed);
       const score = document.createElement("li");
       score.textContent = elapsed + " ms";
@@ -51,13 +51,27 @@
     }, 1400 + Math.random() * 2600);
   }
 
-  button.addEventListener("click", play);
+  // Use the time of the press, like keyboard input, but wait for a click
+  // to commit it. Scrolling or dragging off the target never scores.
+  let pointerStart;
+  button.addEventListener("pointerdown", event => {
+    pointerStart = event.isPrimary && event.button === 0 ? performance.now() : undefined;
+  });
+  button.addEventListener("pointercancel", () => { pointerStart = undefined; });
+  button.addEventListener("click", event => {
+    const pressedAt = event?.detail ? pointerStart : undefined;
+    pointerStart = undefined;
+    play(pressedAt);
+  });
   button.addEventListener("keydown", (event) => {
     if (!["Enter", " "].includes(event.key)) return;
     event.preventDefault();
     if (!event.repeat) play();
   });
-  const interrupt = () => cancel("Manche interrompue. Vos temps sont conservés.");
+  const interrupt = () => {
+    pointerStart = undefined;
+    cancel("Manche interrompue. Vos temps sont conservés.");
+  };
   button.addEventListener("blur", interrupt);
   window.addEventListener("blur", interrupt);
   document.addEventListener("visibilitychange", () => {
