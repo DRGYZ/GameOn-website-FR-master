@@ -205,6 +205,11 @@ async function check(page) {
   await page.keyboard.press('Space')
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   await play.click()
+  // Keep the bottom edge in view while scrolling the signal itself away.
+  await play.evaluate(el => scrollBy({ top: el.getBoundingClientRect().bottom - 5, behavior: 'instant' }))
+  await page.getByText(/Manche interrompue/).waitFor()
+  await play.press('Enter')
+  assert.equal(await play.getAttribute('data-phase'), 'waiting')
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
   await page.getByText(/Manche interrompue/).waitFor()
   assert.equal(await play.getAttribute('data-phase'), 'idle')

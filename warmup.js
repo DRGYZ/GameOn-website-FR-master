@@ -84,11 +84,16 @@
   let bestMedian;
   const times = [];
   let phase = "idle";
+  let visibility;
   let timer;
   let frame;
   let start;
 
   function display(next, label, message) {
+    if (next === "idle") {
+      visibility?.takeRecords();
+      visibility?.disconnect();
+    }
     phase = next;
     button.dataset.phase = next;
     button.textContent = label;
@@ -206,6 +211,9 @@
     }
     // Keyboard focus can stay on the button after scrolling away.
     button.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+    // A restart and another scroll can occur before the next paint.
+    // Request a fresh observation even if both frames end off screen.
+    visibility?.observe(button);
     if (times.length === 3) beginReplay(false);
     display("waiting", "Patientez…", "Manche " + (times.length + 1) + " sur 3");
     timer = setTimeout(() => {
@@ -299,12 +307,13 @@
     press = undefined;
     cancel("Manche interrompue. Vos temps sont conservés.");
   };
-  // Scrolling does not blur a focused button. Do not start a timer or
-  // sound a cue for a signal that has left the screen.
+  // Scrolling does not blur a focused button. A sliver of the button
+  // still intersects the viewport even when the central GO is invisible.
   if (window.IntersectionObserver) {
-    new IntersectionObserver(entries => {
-      if (phase !== "idle" && !entries.at(-1).isIntersecting) interrupt();
-    }).observe(button);
+    const threshold = 0.75;
+    visibility = new IntersectionObserver(entries => {
+      if (phase !== "idle" && entries.at(-1).intersectionRatio < threshold) interrupt();
+    }, { threshold });
   }
   button.addEventListener("blur", interrupt);
   window.addEventListener("blur", interrupt);
