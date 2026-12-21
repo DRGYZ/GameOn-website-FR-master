@@ -11,6 +11,10 @@ const ticketQty = document.querySelector("#ticket-qty");
 function syncNavigation() {
   const stage = document.getElementById(location.hash.slice(1));
   const tourStop = stage?.matches(".stop-card") ? stage : null;
+  const missing = location.hash.startsWith("#etape-") && !tourStop;
+  const notice = document.querySelector("#stage-notice");
+  notice.hidden = !missing;
+  if (missing && !dialog.open) notice.scrollIntoView({ block: "nearest" });
   const section = tourStop ? "#evenement" : location.hash || "#top";
   const signup = document.querySelector(".btn-signup");
   const city = tourStop?.querySelector(".stop-card__city").textContent;
@@ -105,22 +109,28 @@ function stageLink(stop) {
 
 function updateTourLink() {
   const stop = venues.get(tourCity.value);
+  if (!stop) {
+    tourUrl.value = "";
+    document.getElementById("tour-summary").textContent = "Sélectionnez une ville pour obtenir son lien.";
+    return;
+  }
   tourUrl.value = stageLink(stop);
   document.getElementById("tour-summary").textContent = stageSummary(tourCity.value, stop);
 }
-for (const [city, stop] of venues) {
-  tourCity.add(new Option(city, city, false, location.hash === "#" + stop.anchor));
+for (const city of venues.keys()) {
+  tourCity.add(new Option(city, city));
 }
 // Following a stage link can reuse the current document. Keep the public
 // link in sync without changing the private form or its selected city.
-window.addEventListener("hashchange", () => {
+function syncTourCity() {
   const target = document.querySelector(".stop-card:target");
-  if (!target) return;
-  tourCity.value = target.dataset.location;
+  if (target) tourCity.value = target.dataset.location;
+  else if (location.hash.startsWith("#etape-")) tourCity.selectedIndex = -1;
   updateTourLink();
-});
+}
+window.addEventListener("hashchange", syncTourCity);
 tourCity.addEventListener("change", updateTourLink);
-updateTourLink();
+syncTourCity();
 document.querySelector("#tour-share").hidden = false;
 
 for (const field of [stageUrl, tourUrl]) {

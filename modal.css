@@ -246,6 +246,11 @@ input:focus-visible,
 }
 
 /* ================= HERO POSTER SPREAD ================= */
+.stage-notice {
+  padding-block: 14px;
+  line-height: 1.5;
+}
+.stage-notice a { color: var(--cobalt-ink); font-weight: 700; }
 .hero-section {
   padding: 36px 0 32px;
 }
@@ -1266,7 +1271,7 @@ dialog.bground::backdrop {
   body { background: white; }
   /* Until a pass is ready, print the six original cards as a single programme. */
   .topnav .main-navbar, .skip-link, .hero-img, .hero-text, .hero-actions,
-  #arcade, #format, #questions, #print-tour, #footer-contact, .stop-card__footer,
+  .stage-notice, #arcade, #format, #questions, #print-tour, #footer-contact, .stop-card__footer,
   #evenement .section-hint span, #evenement .section-kicker { display: none !important; }
   .container { padding: 0; }
   .topnav__bar { min-height: 15mm; }

@@ -291,6 +291,16 @@ async function check(page) {
   assert.deepEqual(restored, ['', 'San Francisco'])
   await page.keyboard.press('Escape')
 
+  await page.goto(origin + '/#etape-boston')
+  await page.waitForFunction(() => document.querySelector('#tour-city').value === 'Boston')
+  await page.goto(origin + '/#etape-unknown')
+  await page.locator('#stage-notice').waitFor()
+  await page.waitForFunction(() => !document.querySelector('#tour-url').value)
+  await page.locator('.btn-signup').click()
+  assert.equal(await page.locator('[name=location]:checked').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.locator('#stage-notice a').click()
+  await page.locator('#stage-notice').waitFor({ state: 'hidden' })
   const stops = await page.locator('.stop-card').all()
   assert.equal(stops.length, 6)
   for (const stop of stops) {

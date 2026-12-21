@@ -10,6 +10,8 @@ Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1
 
 La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.
 
+Un lien d’étape inconnu propose de revenir aux six villes. Le formulaire s’ouvre sans ville cochée et la zone de partage attend un choix explicite.
+
 Pour partager une ville sans remplir le formulaire, ouvrez « Partager une étape sans créer de pass » sous le programme. Vérifiez les dates, la salle et le format avant de copier le lien. Si vous ouvrez un autre lien d’étape dans le même onglet, la ville et le récapitulatif suivent la nouvelle destination. Le choix du pass reste indépendant.
 
 Sur mobile, les liens de navigation restent accessibles pendant le chargement du formulaire, si son script échoue ou si JavaScript est désactivé. Échap ferme le menu actif et rend le focus au bouton Menu.
