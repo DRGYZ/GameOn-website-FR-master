@@ -1226,8 +1226,47 @@ dialog.bground::backdrop {
 }
 .print-choice input { width: 18px; height: 18px; accent-color: var(--ink); }
 
+#print-tour {
+  min-height: 44px;
+  margin-left: .5em;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink);
+}
+
 @media print {
   body { background: white; }
+  /* Until a pass is ready, print the six original cards as a single programme. */
+  .topnav .main-navbar, .skip-link, .hero-img, .hero-text, .hero-actions,
+  #arcade, #format, #questions, #print-tour, #footer-contact, .stop-card__footer,
+  #evenement .section-hint span, #evenement .section-kicker { display: none !important; }
+  .container { padding: 0; }
+  .topnav__bar { min-height: 15mm; }
+  .hero-section, #evenement { padding: 5mm 0; }
+  .hero-grid { display: block; }
+  .hero-content { padding: 0; gap: 5mm; border: 0; box-shadow: none; }
+  .hero-headline { margin-top: 2mm; font-size: 24pt; }
+  .eyebrow-pill, .stop-card__slots { color: black; background: white; }
+  .hero-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .metric-box { display: block; }
+  .metric-box + .metric-box { border-top: 0; border-left: 1px dashed var(--muted); }
+  .metric-box__value { text-align: left; }
+  #evenement .section-head { border-top: 2px dashed; padding-top: 4mm; }
+  #evenement .stops-grid { grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+  .stop-card, .stop-card:hover {
+    padding: 4mm;
+    box-shadow: none;
+    break-inside: avoid;
+    transform: none;
+  }
+  .stop-card:target { border-width: 3px; }
+  .stop-card__meta { font-size: 10.5pt; color: black; }
+  .stop-card__city { font-size: 16pt; }
+  .stop-card__top { color: black; }
   .stage-link, .print-choice, .success-message:has(#hide-name:checked) .success-ticket__row:has(#ticket-name) {
     display: none;
   }

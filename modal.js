@@ -102,7 +102,11 @@ function selectStageUrl() {
 stageUrl.addEventListener("focus", selectStageUrl);
 stageUrl.addEventListener("click", selectStageUrl);
 const ticketFormat = document.querySelector("#ticket-format");
-document.querySelector("#print-pass").addEventListener("click", () => window.print());
+const printTour = document.querySelector("#print-tour");
+printTour.hidden = false;
+for (const button of [printTour, document.querySelector("#print-pass")]) {
+  button.addEventListener("click", () => window.print());
+}
 
 function updateVenue() {
   const stop = venues.get(locations.value);

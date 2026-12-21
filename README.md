@@ -26,6 +26,8 @@ Après une tentative invalide, le récapitulatif des champs à corriger permet d
 
 Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étape » sur le pass et copiez le lien sélectionné. Une adresse comme `#etape-boston` met en évidence la carte de Boston. Le bouton principal reprend alors la ville partagée. Les champs personnels restent vierges et le destinataire peut choisir une autre étape. Le lien exclut les paramètres de recherche et les données du pass.
 
+« Imprimer le programme » réunit les six étapes sur une feuille. Le programme utilise les mêmes cartes que le site et reste disponible avant de remplir le formulaire.
+
 Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
 
 ## Échauffement arcade
