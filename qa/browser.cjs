@@ -192,13 +192,33 @@ async function check(page) {
   }
 }
 
+async function checkTouch(page) {
+  await page.goto(origin)
+  await page.locator('.topnav .icon').tap()
+  const tour = page.locator('#nav-links [href="#evenement"]')
+  assert.equal((await tour.boundingBox()).width, (await page.locator('#nav-links').boundingBox()).width)
+  await tour.tap()
+  await page.locator('.stop-card').first().tap()
+  const close = page.locator('.close')
+  assert((await close.boundingBox()).width >= 44)
+  await close.tap()
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  const play = page.locator('#reaction')
+  await play.tap()
+  assert.equal(await play.getAttribute('data-phase'), 'waiting')
+  await play.tap()
+  assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
+}
+
 async function run() {
   const browser = await browserType.launch({
     executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
-    for (const width of [320, 1366]) {
-      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+    const cases = [{ width: 320 }, { width: 1366 }]
+    if (engine === 'chromium') cases.push({ width: 360, touch: true })
+    for (const { width, touch = false } of cases) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, reducedMotion: 'reduce' })
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -211,11 +231,15 @@ async function run() {
         if (!file.startsWith(root + path.sep)) return route.abort()
         return route.fulfill({ path: file })
       })
-      await check(page)
+      if (touch) {
+        await checkTouch(page)
+      } else {
+        await check(page)
+      }
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()
-      console.log(engine, width + 'px OK')
+      console.log(engine, width + 'px', touch ? 'touch OK' : 'OK')
     }
   } finally {
     await browser.close()

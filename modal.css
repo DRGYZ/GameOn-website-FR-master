@@ -230,6 +230,7 @@ input:focus-visible,
     order: 3;
     flex-basis: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding-top: 12px;
     margin-top: 4px;
@@ -240,6 +241,7 @@ input:focus-visible,
     width: 100%;
     padding: 10px 12px;
     font-size: 15px;
+    white-space: normal;
   }
 }
 
@@ -1277,4 +1279,14 @@ body:has(#reaction:disabled) .warmup-link,
 #reaction:disabled { display: none; }
 @media (scripting: none) {
   #arcade, #signup-demo { display: none; }
+}
+
+@media screen and (pointer: coarse) {
+  .brand-link, .icon, #nav-links a, .warmup-link, .sample-pass button,
+  .issue-links button, .check-row .checkbox2-label { min-height: 44px; }
+  .issue-links button { min-width: 44px; }
+  .close { min-width: 44px; min-height: 44px; }
+  #questions details { padding-block: .35rem; }
+  #questions summary, .stage-link summary { padding-block: .75rem; }
+  .text-control { font-size: 16px; }
 }
