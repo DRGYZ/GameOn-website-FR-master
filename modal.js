@@ -73,6 +73,10 @@ document.querySelector("#edit-pass").addEventListener("click", () => {
 });
 
 const terms = document.querySelector("#checkbox1");
+const reminder = document.querySelector("#checkbox2");
+const ticketReminder = document.querySelector("#ticket-reminder");
+const issues = form.querySelector(".form-issues");
+let attempted = false;
 
 const names = (input, label) => ({
   controls: [input],
@@ -96,7 +100,9 @@ const fields = [
     controls: [birthdate],
     error: () => {
       if (!birthdate.value) return "Saisissez votre date de naissance.";
-      return new Date(`${birthdate.value}T00:00:00`) > new Date()
+      const date = new Date(`${birthdate.value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return "Saisissez une date valide.";
+      return date > new Date()
         ? "La date de naissance ne peut pas être dans le futur."
         : "";
     },
@@ -133,7 +139,9 @@ for (const field of fields) {
   for (const control of field.controls) {
     control.setAttribute("aria-describedby", error.id);
     const clearOnEdit = () => {
-      if (!error.hidden) validateField(field);
+      if (!attempted) return;
+      validateField(field);
+      updateIssues();
     };
     control.addEventListener("input", clearOnEdit);
     control.addEventListener("change", clearOnEdit);
@@ -151,7 +159,30 @@ function validateField({ controls, error, message }) {
   return !text;
 }
 
+function updateIssues() {
+  const invalid = fields.filter(({ message }) => !message.hidden);
+  const count = invalid.length;
+  issues.hidden = count === 0;
+  const heading = issues.querySelector("p");
+  const label = count === 1 ? "1 champ à corriger" : count + " champs à corriger";
+  if (heading.textContent !== label) heading.textContent = label;
+  const buttons = invalid.map(({ controls }) => {
+    const input = controls[0];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = ({
+      first: "Prénom", last: "Nom", email: "E-mail", birthdate: "Naissance",
+      quantity: "Tournois", location1: "Ville", checkbox1: "Conditions",
+    })[input.id];
+    button.addEventListener("click", () => input.focus());
+    return button;
+  });
+  issues.querySelector(".issue-links").replaceChildren(...buttons);
+}
+
 function clearValidationErrors() {
+  attempted = false;
+  issues.hidden = true;
   for (const field of fields) {
     field.message.textContent = "";
     field.message.hidden = true;
@@ -192,7 +223,7 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   form.reset();
-  for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, summary]) field.textContent = "";
+  for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, ticketReminder, summary]) field.textContent = "";
   clearValidationErrors();
   confirmation.hidden = true;
   formBody.hidden = false;
@@ -200,7 +231,9 @@ dialog.addEventListener("close", () => {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  attempted = true;
   const invalid = fields.filter((field) => !validateField(field));
+  updateIssues();
   if (invalid.length) {
     invalid[0].controls[0].focus();
     return;
@@ -217,6 +250,7 @@ form.addEventListener("submit", (event) => {
   }
 
   ticketVenue.textContent = venues.get(locations.value);
+  ticketReminder.textContent = reminder.checked ? "Oui" : "Non";
   formBody.hidden = true;
   confirmation.hidden = false;
   confirmation.querySelector("p").focus();

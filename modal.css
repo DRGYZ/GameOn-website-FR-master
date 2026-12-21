@@ -1100,3 +1100,25 @@ dialog.bground::backdrop {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.form-issues {
+  border: 1px solid var(--error-border);
+  color: var(--error-ink);
+  background: var(--error-bg);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.issue-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.issue-links button {
+  min-height: 32px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: .85rem;
+  color: var(--error-ink);
+}

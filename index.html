@@ -355,6 +355,10 @@
           <div class="dialog-body">
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
+                <div class="form-issues" hidden>
+                  <p role="alert"></p>
+                  <div class="issue-links"></div>
+                </div>
                 <div class="form-grid-2">
                   <div class="formData">
                     <label for="first">Prénom</label>
@@ -516,7 +520,7 @@
                       id="checkbox2"
                     />
                     <label class="checkbox2-label" for="checkbox2">
-                      Je souhaite être prévenu des prochains évènements.
+                      Simuler un rappel des prochains évènements (aucun e-mail envoyé).
                     </label>
                   </div>
                 </div>
@@ -547,6 +551,10 @@
                 <div class="success-ticket__row">
                   <span>Tournois précédents</span>
                   <strong id="ticket-qty">-</strong>
+                </div>
+                <div class="success-ticket__row">
+                  <span>Rappel simulé</span>
+                  <strong id="ticket-reminder">-</strong>
                 </div>
               </div>
               <button type="button" class="btn-submit" id="edit-pass">Modifier mon inscription</button>

@@ -26,3 +26,5 @@ Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tour
 Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
 
 Tests du chronomètre avec horloge simulée : `node --test`.
+
+Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
