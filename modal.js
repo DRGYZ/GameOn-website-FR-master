@@ -104,11 +104,21 @@ function stageLink(stop) {
 }
 
 function updateTourLink() {
-  tourUrl.value = stageLink(venues.get(tourCity.value));
+  const stop = venues.get(tourCity.value);
+  tourUrl.value = stageLink(stop);
+  document.getElementById("tour-summary").textContent = stageSummary(tourCity.value, stop);
 }
 for (const [city, stop] of venues) {
   tourCity.add(new Option(city, city, false, location.hash === "#" + stop.anchor));
 }
+// Following a stage link can reuse the current document. Keep the public
+// link in sync without changing the private form or its selected city.
+window.addEventListener("hashchange", () => {
+  const target = document.querySelector(".stop-card:target");
+  if (!target) return;
+  tourCity.value = target.dataset.location;
+  updateTourLink();
+});
 tourCity.addEventListener("change", updateTourLink);
 updateTourLink();
 document.querySelector("#tour-share").hidden = false;
@@ -131,10 +141,14 @@ for (const button of [printTour, document.querySelector("#print-pass")]) {
   button.addEventListener("click", () => window.print());
 }
 
+function stageSummary(city, stop) {
+  return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
+}
+
 function updateVenue() {
   const stop = venues.get(locations.value);
   summary.textContent = stop
-    ? `${locations.value} ${edition} · ${stop.venue} · ${stop.format}`
+    ? stageSummary(locations.value, stop)
     : "Choisissez une ville pour voir les dates et le lieu.";
 }
 
