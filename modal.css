@@ -216,17 +216,17 @@ input:focus-visible,
     display: none;
   }
 
-  .topnav.responsive .topnav__bar {
+  .topnav:is(.responsive, :has(.icon:disabled)) .topnav__bar {
     flex-wrap: wrap;
     padding-top: 14px;
     padding-bottom: 14px;
   }
 
-  .topnav.responsive .main-navbar {
+  .topnav:is(.responsive, :has(.icon:disabled)) .main-navbar {
     display: contents;
   }
 
-  .topnav.responsive #nav-links {
+  .topnav:is(.responsive, :has(.icon:disabled)) #nav-links {
     order: 3;
     flex-basis: 100%;
     display: grid;
@@ -237,7 +237,7 @@ input:focus-visible,
     border-top: 2px solid var(--ink);
   }
 
-  .topnav.responsive #nav-links a {
+  .topnav:is(.responsive, :has(.icon:disabled)) #nav-links a {
     width: 100%;
     padding: 10px 12px;
     font-size: 15px;

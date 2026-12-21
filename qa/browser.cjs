@@ -32,10 +32,13 @@ async function check(page) {
     await page.goto(origin, { waitUntil: 'domcontentloaded' })
     await page.locator('#reaction:enabled').waitFor()
     assert.equal(await page.locator('.stop-card:disabled').count(), 6)
+    assert.equal(await page.locator('#nav-links a:visible').count(), 4)
+    await page.locator('#nav-links a').last().focus()
   } finally {
     release()
   }
   await page.locator('.btn-signup:enabled').waitFor()
+  assert(await page.locator('#nav-links a:focus').isVisible())
 
   await page.route('**/modal.js', route => route.fulfill({ status: 503 }))
   await page.goto(origin)

@@ -7,14 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="Logo.png" type="image/png" />
     <link rel="stylesheet" href="modal.css" />
-    <noscript>
-      <style>
-        @media (max-width: 900px) {
-          .topnav__bar { flex-direction: column; padding-block: 16px; }
-          #nav-links { display: grid; }
-        }
-      </style>
-    </noscript>
   </head>
   <body>
     <a class="skip-link" href="#top">Aller au contenu</a>
@@ -567,7 +559,6 @@
       // Either feature can start before the other script finishes.
       window.addEventListener("load", () => {
         if (document.querySelector(".btn-signup").disabled) {
-          document.querySelector(".topnav").classList.add("responsive");
           document.querySelector("#signup-demo").textContent =
             "Pass indisponible. Rechargez la page pour réessayer.";
         }

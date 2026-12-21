@@ -406,5 +406,7 @@ form.addEventListener("submit", (event) => {
   confirmation.querySelector("p").focus({ preventScroll: true });
 });
 
+// Do not collapse the fallback links around someone already using them.
+if (mobileMenu.matches && document.activeElement.matches("#nav-links a")) setMenu(true);
 menuButton.disabled = false;
 for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled = false;
