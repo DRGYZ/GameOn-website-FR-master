@@ -190,11 +190,29 @@ if (birthdate.type === "text") {
   birthdate.setAttribute("aria-describedby", "birthdate-hint");
 }
 
+// Count visible characters, including letters made from several code points.
+// Spaces and invisible formatting alone cannot satisfy the two-character rule.
+const graphemes = typeof Intl.Segmenter === "function"
+  ? new Intl.Segmenter("fr", { granularity: "grapheme" })
+  : null;
+
+function hasTwoCharacters(value) {
+  const name = value.trim().normalize("NFC");
+  let count = 0;
+  for (const part of graphemes ? graphemes.segment(name) : name) {
+    const character = graphemes ? part.segment : part;
+    if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(character)) continue;
+    count++;
+    if (count === 2) return true;
+  }
+  return false;
+}
+
 const names = (input, label) => ({
   controls: [input],
   error: () =>
-    Array.from(input.value.trim().normalize("NFC")).length < 2
-      ? `Le champ ${label} doit contenir au moins deux caractères.`
+    !hasTwoCharacters(input.value)
+      ? `Le champ ${label} doit contenir au moins deux caractères visibles.`
       : "",
 });
 
@@ -395,7 +413,7 @@ form.addEventListener("submit", (event) => {
   }
 
   if (ticketName) {
-    ticketName.textContent = `${first.value.trim()} ${last.value.trim()}`;
+    ticketName.textContent = `${first.value.trim()} ${last.value.trim()}`.normalize("NFC");
   }
   if (ticketCity) {
     ticketCity.textContent = locations.value;

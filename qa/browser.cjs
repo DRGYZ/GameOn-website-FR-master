@@ -242,7 +242,15 @@ async function check(page) {
     assert(await page.locator('#birthdate-error').isHidden())
   }
   await date.fill('2000-02-29')
-  await page.locator('#last').fill('Dufour')
+  const surname = page.locator('#last')
+  for (const invalid of ['E\u0301', 'A\u200b', '\u200b\u200e', '👩‍🎨']) {
+    await surname.fill(invalid)
+    assert.match(await page.locator('#last-error').innerText(), /deux caractères visibles/)
+  }
+  for (const valid of ['Li', '王芳', 'آن', 'O’Neil', 'E\u0300ve']) {
+    await surname.fill(valid)
+    assert(await page.locator('#last-error').isHidden())
+  }
   for (const invalid of ['-1', '100']) {
     await count.fill(invalid)
     assert.match(await page.locator('#quantity-error').innerText(), /0 et 99/)
@@ -250,6 +258,7 @@ async function check(page) {
   await count.fill('99')
   await submit.click()
   assert.equal(await page.locator('#ticket-qty').innerText(), '99')
+  assert.match(await page.locator('#ticket-name').innerText(), /Ève$/)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
 
