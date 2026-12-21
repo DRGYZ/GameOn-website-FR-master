@@ -151,6 +151,18 @@ function stageSummary(city, stop) {
   return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
 }
 
+const dialogTitle = dialog.querySelector("#dialog-title");
+const formTitle = dialogTitle.textContent;
+const dismiss = dialog.querySelector(".close");
+const formDismiss = dismiss.getAttribute("aria-label");
+
+function showPass(ready) {
+  formBody.hidden = ready;
+  confirmation.hidden = !ready;
+  dialogTitle.textContent = ready ? "Pass · " + locations.value : formTitle;
+  dismiss.setAttribute("aria-label", ready ? "Effacer le pass et fermer" : formDismiss);
+}
+
 function updateVenue() {
   const stop = venues.get(locations.value);
   summary.textContent = stop
@@ -160,8 +172,7 @@ function updateVenue() {
 
 for (const radio of locations) radio.addEventListener("change", updateVenue);
 document.querySelector("#edit-pass").addEventListener("click", () => {
-  confirmation.hidden = true;
-  formBody.hidden = false;
+  showPass(false);
   form.querySelector(":checked[name=location]").focus();
 });
 
@@ -409,8 +420,7 @@ function clearPass() {
   hideName.checked = false;
   for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, ticketFormat, ticketStage, ticketReminder, summary]) field.textContent = "";
   clearValidationErrors();
-  confirmation.hidden = true;
-  formBody.hidden = false;
+  showPass(false);
 }
 
 dialog.addEventListener("close", () => {
@@ -458,8 +468,7 @@ form.addEventListener("submit", (event) => {
   resultLabel.textContent = result || "";
   arcadeChoice.hidden = !result;
   updateArcadeRow();
-  formBody.hidden = true;
-  confirmation.hidden = false;
+  showPass(true);
   dialog.querySelector(".dialog-body").scrollTop = 0;
   confirmation.querySelector("p").focus({ preventScroll: true });
 });
