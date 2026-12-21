@@ -8,6 +8,7 @@
     <link rel="icon" href="Logo.png" type="image/png" />
     <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="modal.css" />
+    <script defer src="poster.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#top">Aller au contenu</a>
@@ -310,6 +311,7 @@
             <p id="tour-summary" role="status"></p>
             <label for="tour-url">Lien vers cette étape</label>
             <input id="tour-url" type="text" readonly />
+            <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche de l’étape · PNG</span></a>
           </details>
         </div>
       </section>
@@ -558,6 +560,7 @@
                 <summary>Partager cette étape</summary>
                 <label for="stage-url">Lien vers la ville, sans vos données ni votre pass</label>
                 <input type="text" id="stage-url" readonly />
+                <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche de l’étape · PNG</span></a>
               </details>
               <label class="print-choice" id="arcade-choice" hidden>
                 <input type="checkbox" id="show-arcade" autocomplete="off" />

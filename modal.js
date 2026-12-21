@@ -80,10 +80,12 @@ function updateTourLink() {
   const stop = venues.get(tourCity.value);
   if (!stop) {
     tourUrl.value = "";
+    tourUrl.dispatchEvent(new Event("change"));
     document.getElementById("tour-summary").textContent = "Sélectionnez une ville pour obtenir son lien.";
     return;
   }
   tourUrl.value = stageLink(stop);
+  tourUrl.dispatchEvent(new Event("change"));
   document.getElementById("tour-summary").textContent = stageSummary(tourCity.value, stop);
 }
 for (const city of venues.keys()) {
@@ -419,6 +421,7 @@ form.addEventListener("submit", (event) => {
 
   const stop = venues.get(locations.value);
   stageUrl.value = stageLink(stop);
+  stageUrl.dispatchEvent(new Event("change"));
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;

@@ -1282,6 +1282,19 @@ dialog.bground::backdrop {
 
 .stage-link { font-size: 14px; text-align: left; }
 .stage-link summary { cursor: pointer; font-weight: 700; padding-block: 6px; }
+.poster:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  min-height: 44px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.5;
+}
+.poster img { border: 1px solid currentColor; border-radius: 4px; }
 .stage-link label { display: block; margin-block: 6px; }
 #tour-summary { margin: 12px 0; font-weight: 600; line-height: 1.5; }
 #tour-share { margin-top: 16px; max-width: 38rem; }

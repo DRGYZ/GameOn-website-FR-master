@@ -104,6 +104,23 @@ async function check(page) {
   assert.equal(page.url(), origin + '/?source=test#top')
   assert(await page.locator('dialog').isHidden())
   assert.match(await page.locator('#tour-summary').innerText(), /Boston.*Seaport/)
+  const poster = page.locator('#tour-share .poster')
+  await poster.waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const dimensions = await poster.locator('img').evaluate(async image => {
+    await image.decode()
+    return [image.naturalWidth, image.naturalHeight]
+  })
+  assert.deepEqual(dimensions, [1080, 1350])
+  assert.equal(await poster.getAttribute('download'), 'gameon-etape-boston.png')
+  if (engine === 'chromium') {
+    const pendingDownload = page.waitForEvent('download')
+    await poster.click()
+    const download = await pendingDownload
+    assert.equal(download.suggestedFilename(), 'gameon-etape-boston.png')
+    assert.equal(require('node:fs').readFileSync(await download.path()).toString('base64'),
+      (await poster.getAttribute('href')).split(',')[1])
+  }
   await audit(page, 'Programme')
   await page.locator('#tour-share summary').click()
   const menu = page.locator('.topnav .icon')
@@ -244,6 +261,16 @@ async function check(page) {
   assert.match(await page.locator('#ticket-stage').innerText(), /05.*2026/)
   await page.locator('.success-message .stage-link summary').click()
   const url = page.locator('#stage-url')
+  const ticketPoster = page.locator('.success-message .poster')
+  await ticketPoster.waitFor()
+  assert.equal(await ticketPoster.getAttribute('download'), 'gameon-etape-boston.png')
+  if (engine === 'chromium') {
+    // The public graphic must be identical when a name and a score are present.
+    assert(await page.evaluate(() => {
+      const [tour, pass] = document.querySelectorAll('.poster')
+      return tour.href.startsWith('data:image/png') && tour.href === pass.href
+    }))
+  }
   await url.click()
   assert.equal(await url.inputValue(), origin + '/#etape-boston')
   await page.waitForFunction(() => {
@@ -421,6 +448,10 @@ async function check(page) {
     await signup.filter({ hasText: city }).waitFor()
     await page.waitForFunction(expected => document.querySelector('#tour-city').value === expected, city)
     assert.equal(await publicLink.inputValue(), link)
+    await page.locator('#tour-share summary').click()
+    await poster.waitFor()
+    assert.equal(await poster.getAttribute('download'), 'gameon-' + (await stop.getAttribute('id')) + '.png')
+    await page.locator('#tour-share summary').click()
     assert((await page.locator('#tour-summary').textContent()).includes(await stop.locator('.stop-card__meta').first().textContent()))
     await signup.click()
     assert.equal(await page.locator('[name=location]:checked').inputValue(), city)

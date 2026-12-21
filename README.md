@@ -6,6 +6,10 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 Depuis l’affiche, le nom de chaque ville mène à sa fiche dans le programme, sans ouvrir de formulaire. Les six liens sont construits à partir des étapes affichées.
 
+Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). La page la dessine localement à partir du programme public. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
+
+![Les six affiches générées depuis le programme](docs/screenshots/affiches.png)
+
 ## Démarrage
 
 Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1` puis ouvrir `http://127.0.0.1:8000`. Aucun paquet ni build nécessaire.
