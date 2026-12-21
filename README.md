@@ -28,3 +28,15 @@ Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médi
 Tests du chronomètre avec horloge simulée : `node --test`.
 
 Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
+
+## Parcours navigateur facultatif
+
+Avec Node.js 24, depuis la racine du dépôt, Playwright vérifie le parcours à 320 et 1366 px sans serveur ni requêtes externes. Le moteur de test reste séparé de l’application.
+
+```sh
+npm install --prefix qa --no-save --package-lock=false playwright-core@1.66.1
+node qa/node_modules/playwright-core/cli.js install chromium --only-shell
+node qa/browser.cjs
+```
+
+Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.

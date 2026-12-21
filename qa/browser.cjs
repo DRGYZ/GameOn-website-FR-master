@@ -1,0 +1,66 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const { chromium } = require('playwright-core')
+
+const origin = 'http://localhost'
+const root = path.resolve(__dirname, '..')
+
+async function check(page) {
+  await page.goto(origin)
+  const play = page.locator('#reaction')
+  await play.focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Space')
+  assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
+  await page.locator('[data-location="New York"]').click()
+  const submit = page.locator('input[type=submit]')
+  await submit.click()
+  assert(await page.locator('#first').evaluate(el => el.matches(':focus')))
+  assert.equal(await page.locator('.issue-links button').count(), 6)
+  const fields = { first: 'Ada', last: 'Test', email: 'demo@example.org', birthdate: '2000-01-01', quantity: '0' }
+  for (const [id, value] of Object.entries(fields)) await page.locator('#' + id).fill(value)
+  await page.locator('label[for=checkbox1]').click()
+  await submit.click()
+  assert.match(await page.locator('#ticket-venue').innerText(), /Pier 57/)
+  await page.locator('#edit-pass').click()
+  await page.locator('label[for=location5]').click()
+  await submit.click()
+  assert.match(await page.locator('#ticket-venue').innerText(), /Seaport/)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+}
+
+async function run() {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  })
+  try {
+    for (const width of [320, 1366]) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+      page.setDefaultTimeout(5000)
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      // Serve only the checkout. The test never depends on remote services.
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin) return route.abort()
+        const relative = decodeURIComponent(url.pathname)
+        const file = path.resolve(root, '.' + relative, relative.endsWith('/') ? 'index.html' : '')
+        if (!file.startsWith(root + path.sep)) return route.abort()
+        return route.fulfill({ path: file })
+      })
+      await check(page)
+      assert.deepEqual(errors, [])
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.close()
+      console.log(width + 'px OK')
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

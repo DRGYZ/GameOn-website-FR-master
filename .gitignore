@@ -1,2 +1,4 @@
 /graphify-out/
 /.playwright-cli/
+/qa/node_modules/
+/debug.log
