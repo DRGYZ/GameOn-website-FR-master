@@ -200,3 +200,16 @@ test("blur during a held press also consumes its trailing click", () => {
   assert.equal(button.dataset.phase, "idle");
   assert.match(status.textContent, /interrompue/);
 });
+
+test("browser shortcuts never start a round or interrupt a signal", () => {
+  const { events, button, go } = game();
+  for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+    events.keydown({ key: "Enter", [modifier]: true, preventDefault: assert.fail });
+    events.click({ detail: 0 });
+  }
+  assert.equal(button.dataset.phase, undefined);
+  events.click();
+  go();
+  events.keydown({ key: " ", ctrlKey: true, preventDefault: assert.fail });
+  assert.equal(button.dataset.phase, "ready");
+});

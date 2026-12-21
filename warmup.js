@@ -69,6 +69,7 @@
   // button, but measure from pointerdown so a pre-signal hold cannot score.
   let press;
   let handledRelease = false;
+  let shortcut = false;
   // WebKit can move focus to the parent section on mousedown. Keep a
   // keyboard-to-mouse switch inside the same round without suppressing blur
   // when the player actually leaves the game.
@@ -95,6 +96,8 @@
         event.clientY >= rect.top && event.clientY < rect.bottom) play(pressedAt);
   });
   button.addEventListener("click", event => {
+    // Firefox may omit modifier flags from the native keyboard click.
+    if (event && !event.detail && (shortcut || event.altKey || event.ctrlKey || event.metaKey)) return;
     // Keep native activation for assistive technology and click-only devices.
     if (event?.detail && handledRelease) {
       handledRelease = false;
@@ -106,6 +109,8 @@
   });
   button.addEventListener("keydown", (event) => {
     if (!["Enter", " "].includes(event.key)) return;
+    shortcut = event.altKey || event.ctrlKey || event.metaKey;
+    if (shortcut) return;
     event.preventDefault();
     if (event.repeat) return;
     // A held pointer released after a keyboard score belongs to the old round.
@@ -115,7 +120,14 @@
     }
     play();
   });
+  button.addEventListener("keyup", event => {
+    // The default Space click follows keyup, Enter fires before it.
+    if (shortcut && ["Enter", " "].includes(event.key)) {
+      setTimeout(() => { shortcut = false; }, 0);
+    }
+  });
   const interrupt = () => {
+    shortcut = false;
     if (press) handledRelease = true;
     press = undefined;
     cancel("Manche interrompue. Vos temps sont conservés.");

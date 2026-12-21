@@ -320,6 +320,8 @@ function clearValidationErrors() {
 
 document.querySelectorAll(".modal-btn").forEach((button) => {
   button.addEventListener("click", () => {
+    // A previous close event may still be queued when another stop opens.
+    clearPass();
     // An explicit tour card always takes precedence over a shared destination.
     const linked = document.querySelector(".stop-card:target");
     const stop = venues.get(button.dataset.location ?? linked?.dataset.location);
@@ -356,7 +358,9 @@ function clearPass() {
   formBody.hidden = false;
 }
 
-dialog.addEventListener("close", clearPass);
+dialog.addEventListener("close", () => {
+  if (!dialog.open) clearPass();
+});
 // A cached history entry can retain the complete DOM, including the hidden pass.
 // Clear it synchronously before suspension, without reacting to tab switches.
 window.addEventListener("pagehide", () => {

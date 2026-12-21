@@ -99,6 +99,9 @@ async function check(page) {
   assert(await page.locator('#print-tour').isVisible())
   const play = page.locator('#reaction')
   await play.focus()
+  await play.press('Control+Enter')
+  await play.press('Control+Space')
+  assert.equal(await play.getAttribute('data-phase'), null)
   await audit(page, 'Échauffement')
   await page.keyboard.press('Space')
   await page.keyboard.press('Space')
@@ -251,6 +254,21 @@ async function check(page) {
     document.querySelector('#email')?.value === '' && !document.querySelector('dialog').open)
   await page.locator('.stop-card').first().click()
   assert.equal(await page.locator('#email').inputValue(), '')
+  await page.keyboard.press('Escape')
+
+  // Close and reopen before the browser delivers the first close event.
+  await page.locator('.stop-card').first().click()
+  await page.locator('#email').fill('transient@example.org')
+  const restored = await page.evaluate(async () => {
+    const dialog = document.querySelector('dialog')
+    const closed = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }))
+    dialog.close()
+    document.querySelectorAll('.stop-card')[1].click()
+    const email = document.querySelector('#email').value
+    await closed
+    return [email, document.querySelector('[name=location]:checked')?.value]
+  })
+  assert.deepEqual(restored, ['', 'San Francisco'])
   await page.keyboard.press('Escape')
 
   const stops = await page.locator('.stop-card').all()
