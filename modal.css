@@ -152,6 +152,8 @@ input:focus-visible,
 
 #nav-links {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 4px;
 }
@@ -502,7 +504,7 @@ input:focus-visible,
   }
 
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -512,6 +514,7 @@ input:focus-visible,
   }
 
   .hero-headline {
+    overflow-wrap: anywhere;
     font-size: 2rem;
   }
 

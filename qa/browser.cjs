@@ -11,6 +11,10 @@ async function check(page) {
   await page.locator('.skip-link:focus').waitFor()
   await page.keyboard.press('Enter')
   await page.locator('main:focus').waitFor()
+  const spacing = await page.addStyleTag({ content:
+    'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await spacing.evaluate(el => el.remove())
   const play = page.locator('#reaction')
   await play.focus()
   await page.keyboard.press('Space')
