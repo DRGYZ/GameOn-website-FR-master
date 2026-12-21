@@ -8,6 +8,22 @@ const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
 async function check(page) {
+  // Hold one request open until the independent interaction succeeds.
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route('**/modal.js', async route => {
+    await pending
+    await route.fallback()
+  }, { times: 1 })
+  try {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' })
+    await page.locator('#reaction:enabled').waitFor()
+    assert.equal(await page.locator('.stop-card:disabled').count(), 6)
+  } finally {
+    release()
+  }
+  await page.locator('.btn-signup:enabled').waitFor()
+
   await page.route('**/modal.js', route => route.fulfill({ status: 503 }))
   await page.goto(origin)
   assert.equal(await page.locator('.stop-card:disabled').count(), 6)

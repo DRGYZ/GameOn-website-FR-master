@@ -553,20 +553,21 @@
       </div>
     </footer>
 
-    <script src="modal.js"></script>
-    <script src="warmup.js"></script>
+    <script src="modal.js" async></script>
+    <script src="warmup.js" async></script>
     <script>
-      // autocomplete="off" prevents Firefox from restoring a previously enabled button.
-      // Either feature can still be used if the other script fails.
-      if (document.querySelector(".btn-signup").disabled) {
-        document.querySelector(".topnav").classList.add("responsive");
-        document.querySelector("#signup-demo").textContent =
-          "Pass indisponible. Rechargez la page pour réessayer.";
-      }
-      if (document.querySelector("#reaction").disabled) {
-        document.querySelector("#reaction-status").textContent =
-          "Défi indisponible. Rechargez la page pour réessayer.";
-      }
+      // Either feature can start before the other script finishes.
+      window.addEventListener("load", () => {
+        if (document.querySelector(".btn-signup").disabled) {
+          document.querySelector(".topnav").classList.add("responsive");
+          document.querySelector("#signup-demo").textContent =
+            "Pass indisponible. Rechargez la page pour réessayer.";
+        }
+        if (document.querySelector("#reaction").disabled) {
+          document.querySelector("#reaction-status").textContent =
+            "Défi indisponible. Rechargez la page pour réessayer.";
+        }
+      });
     </script>
   </body>
 </html>

@@ -32,7 +32,7 @@ Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le fo
 
 ## Échauffement arcade
 
-Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Un faux départ ou une perte de focus annule la manche en cours. Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
+Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Un faux départ ou une perte de focus annule la manche en cours. Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. Les scripts du défi et de l’inscription se chargent en parallèle. Vous pouvez commencer une partie pendant le chargement du formulaire, et inversement.
 
 ## Fichiers et polices
 
