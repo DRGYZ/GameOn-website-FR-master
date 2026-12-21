@@ -477,3 +477,9 @@ form.addEventListener("submit", (event) => {
 if (mobileMenu.matches && document.activeElement.matches("#nav-links a")) setMenu(true);
 menuButton.disabled = false;
 for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled = false;
+
+// A shared stage can receive the browser's fragment scroll while its button
+// is still disabled. Restore keyboard access without taking focus from a visitor.
+if (document.activeElement === document.body) {
+  document.querySelector(".stop-card:target")?.focus({ preventScroll: true });
+}
