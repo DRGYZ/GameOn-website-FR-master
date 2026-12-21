@@ -26,8 +26,9 @@
   --surface-muted: #ede8dc;
   --ink: #121316;
   --muted: #4b505c;
-  --red: #fe142f;
-  --red-hover: #dc0f27;
+  --red: #ce1028;
+  --red-text: #b40f25;
+  --red-hover: #ae0c21;
   --yellow: #fde047;
   --cobalt-bg: #dbeafe;
   --cobalt-ink: #1e3a8a;
@@ -552,7 +553,7 @@ input:focus-visible,
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .section-title {
@@ -640,7 +641,7 @@ input:focus-visible,
 }
 
 .stop-card__cta {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 @media (max-width: 860px) {
@@ -673,7 +674,7 @@ input:focus-visible,
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .pillar-card__title {
@@ -1095,4 +1096,7 @@ dialog.bground::backdrop {
 #reaction-scores { display: flex; justify-content: center; gap: .5rem; list-style: none; flex-wrap: wrap; }
 #reaction-scores li { padding: .3rem .6rem; background: #30323b; border-radius: 6px; margin-top: .5rem; }
 @media (max-width: 760px) { .warmup { grid-template-columns: 1fr; gap: 14px; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

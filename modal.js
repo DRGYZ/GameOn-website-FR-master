@@ -36,6 +36,14 @@ nav.querySelectorAll("#nav-links a").forEach((link) => {
   });
 });
 
+nav.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !nav.contains(event.relatedTarget)) setMenu(false);
+});
+
+document.addEventListener("click", (event) => {
+  if (!nav.contains(event.target)) setMenu(false);
+});
+
 nav.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
     setMenu(false);
