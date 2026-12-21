@@ -36,7 +36,7 @@ Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étap
 
 « Imprimer le programme » réunit les six étapes sur une feuille. Le programme utilise les mêmes cartes que le site et reste disponible avant de remplir le formulaire.
 
-Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
+Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour voir le pass anonyme à l’écran avant de l’imprimer. Même après un changement de ville, le pass masque aussi les participations et le rappel. Les champs restent disponibles dans « Modifier » jusqu’à la fermeture du pass. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
 
 ## Échauffement arcade
 

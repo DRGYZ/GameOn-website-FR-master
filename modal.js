@@ -399,6 +399,15 @@ function updateArcadeRow() {
 }
 showArcade.addEventListener("change", updateArcadeRow);
 
+const hideName = document.querySelector("#hide-name");
+function updatePrivacy() {
+  const anonymous = hideName.checked;
+  ticketName.closest(".success-ticket__row").hidden = anonymous;
+  ticketName.textContent = anonymous ? "" : `${first.value.trim()} ${last.value.trim()}`.normalize("NFC");
+  for (const row of confirmation.querySelectorAll(".private-row")) row.hidden = anonymous;
+}
+hideName.addEventListener("change", updatePrivacy);
+
 function clearPass() {
   showArcade.checked = false;
   resultLabel.textContent = "";
@@ -407,7 +416,7 @@ function clearPass() {
   form.reset();
   stageUrl.value = "";
   stageUrl.closest("details").open = false;
-  document.querySelector("#hide-name").checked = false;
+  hideName.checked = false;
   for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, ticketFormat, ticketStage, ticketReminder, summary]) field.textContent = "";
   clearValidationErrors();
   confirmation.hidden = true;
@@ -440,9 +449,7 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  if (ticketName) {
-    ticketName.textContent = `${first.value.trim()} ${last.value.trim()}`.normalize("NFC");
-  }
+  updatePrivacy();
   if (ticketCity) {
     ticketCity.textContent = locations.value;
   }

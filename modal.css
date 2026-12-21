@@ -1332,7 +1332,7 @@ dialog.bground::backdrop {
   .stop-card__meta { font-size: 10.5pt; color: black; }
   .stop-card__city { font-size: 16pt; }
   .stop-card__top { color: black; }
-  .stage-link, .print-choice, .success-message:has(#hide-name:checked) .success-ticket__row:has(#ticket-name) {
+  .stage-link, .print-choice {
     display: none;
   }
   body:has(.success-message:not([hidden])) > :not(main),
