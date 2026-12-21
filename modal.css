@@ -517,7 +517,25 @@ input:focus-visible,
 
   .hero-metrics {
     grid-template-columns: 1fr;
+    gap: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
   }
+
+  .metric-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 0;
+  }
+  .metric-box + .metric-box { border-top: 1px dashed var(--muted); }
+  .metric-box__value { font-size: 14px; margin: 0; text-align: right; }
+  .hero-text { font-size: 15px; }
+  .warmup-link { margin: auto; }
 
   .hero-actions .btn-signup,
   .hero-actions .btn-secondary {
@@ -1122,3 +1140,13 @@ dialog.bground::backdrop {
   font-size: .85rem;
   color: var(--error-ink);
 }
+
+.warmup-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: .9rem;
+  font-weight: 700;
+  padding: .5rem;
+}
+#arcade { scroll-margin-top: 6rem; }
