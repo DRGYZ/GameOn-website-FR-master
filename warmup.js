@@ -117,9 +117,18 @@
     duel.textContent = challengeLabel;
   }
 
+  function beginReplay(challenge) {
+    previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
+    opponent = challenge ? previousMedian : undefined;
+    resetRounds();
+    duel.textContent = challenge ? "Annuler le défi" : "Annuler la reprise";
+    duel.hidden = false;
+  }
+
   // The next player starts their own timer after the device changes hands.
   duel.addEventListener("click", () => {
     if (previousSeries) {
+      const message = opponent == null ? "Reprise annulée" : "Défi annulé";
       cancel("");
       resetRounds();
       previousSeries.times.forEach(recordTime);
@@ -129,15 +138,11 @@
       opponent = undefined;
       duel.hidden = false;
       target.hidden = true;
-      display("idle", "Rejouer", "Défi annulé · Résultat précédent : " + button.dataset.result);
+      display("idle", "Rejouer", message + " · Résultat précédent · " + button.dataset.result);
       button.focus();
       return;
     }
-    previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
-    opponent = previousMedian;
-    resetRounds();
-    duel.textContent = "Annuler le défi";
-    duel.hidden = false;
+    beginReplay(true);
     target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
     target.hidden = false;
     display("idle", "J2 · Jouer", "Passez la main. La médiane la plus basse en trois manches gagne.");
@@ -170,7 +175,7 @@
         button.dataset.result = opponent == null
           ? median + " ms"
           : "J1 " + opponent + " ms · J2 " + median + " ms";
-        if (previousSeries) compareRounds(median);
+        if (opponent != null) compareRounds(median);
         previousSeries = undefined;
         duel.textContent = challengeLabel;
         previousMedian = median;
@@ -184,7 +189,7 @@
       }
       return;
     }
-    if (times.length === 3) resetRounds();
+    if (times.length === 3) beginReplay(false);
     display("waiting", "Patientez…", "Manche " + (times.length + 1) + " sur 3");
     timer = setTimeout(() => {
       // A timer can fire between frames. Start with the rendering update

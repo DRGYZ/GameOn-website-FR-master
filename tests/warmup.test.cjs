@@ -370,3 +370,20 @@ test("a finished duel shows both series in playing order and survives a cancelle
   run(201);
   assert(scoreboard.hidden);
 });
+
+test("a solo replay can be undone until all three new rounds finish", () => {
+  const { run, button, duel, scores, scoreboard, target } = game();
+  [310, 260, 320].forEach(run);
+  [170, 140].forEach(run);
+  assert.equal(duel.textContent, "Annuler la reprise");
+  assert(target.hidden && scoreboard.hidden);
+  assert.equal(button.dataset.result, undefined);
+  duel.click();
+  assert.deepEqual(scores, ["310 ms", "260 ms", "320 ms"]);
+  assert.equal(button.dataset.result, "310 ms");
+  [102, 110, 150].forEach(run);
+  assert.equal(button.dataset.result, "110 ms");
+  assert(scoreboard.hidden);
+  duel.click();
+  assert.match(target.textContent, /110 ms/);
+});

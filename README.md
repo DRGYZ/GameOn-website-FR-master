@@ -42,7 +42,7 @@ Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le fo
 
 Le signal sonore est facultatif et désactivé par défaut. Si le navigateur prend en charge Web Audio, cochez « Bip au signal » avant la manche. Le bip dure un dixième de seconde. La latence audio dépend du matériel. La page libère le contexte audio quand vous décochez la case ou quittez la page.
 
-Après une série complète, le pass propose d’ajouter la médiane solo ou les deux médianes du duel à l’impression. C’est facultatif et décoché à chaque nouveau pass. Le résultat ne figure jamais dans le lien de la ville. Une nouvelle partie retire le résultat précédent de cette option.
+Après une série complète, le pass propose d’ajouter la médiane solo ou les deux médianes du duel à l’impression. C’est facultatif et décoché à chaque nouveau pass. Le résultat ne figure jamais dans le lien de la ville. Pendant une nouvelle partie, cette option disparaît. « Annuler la reprise » rétablit la série précédente, son éventuel tableau de duel et le résultat disponible sur le pass. Terminer trois nouvelles manches remplace la série précédente.
 
 **Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. Les trois manches de chacun restent visibles côte à côte après le duel. La médiane la plus basse gagne, avec égalité possible. Si vous relancez un défi, le dernier joueur devient J1. Annuler rétablit le tableau précédent. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
 
