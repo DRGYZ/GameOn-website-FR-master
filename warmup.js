@@ -1,6 +1,7 @@
 // One native button handles keyboard, touch and mouse without global shortcuts.
 (() => {
   const button = document.querySelector("#reaction");
+  button.disabled = false;
   const status = document.querySelector("#reaction-status");
   const scores = document.querySelector("#reaction-scores");
   const times = [];

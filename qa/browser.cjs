@@ -8,7 +8,19 @@ const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
 async function check(page) {
-  await page.goto(origin + "/?source=test")
+  await page.route('**/modal.js', route => route.fulfill({ status: 503 }))
+  await page.goto(origin)
+  assert.equal(await page.locator('.stop-card:disabled').count(), 6)
+  assert(await page.locator('#reaction').isEnabled())
+  assert.match(await page.locator('#signup-demo').innerText(), /indisponible/)
+  await page.unroute('**/modal.js')
+  await page.route('**/warmup.js', route => route.fulfill({ status: 503 }))
+  await page.reload()
+  assert(await page.locator('#reaction').isDisabled())
+  assert.equal(await page.locator('.stop-card:enabled').count(), 6)
+  assert.match(await page.locator('#reaction-status').innerText(), /indisponible/)
+  await page.unroute('**/warmup.js')
+  await page.goto(origin + '/?source=test')
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })
   // WebKit on Windows omits anchors from the default Tab sequence.

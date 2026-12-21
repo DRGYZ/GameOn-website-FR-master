@@ -1281,3 +1281,13 @@ dialog.bground::backdrop {
     border: 5px solid Highlight;
   }
 }
+
+.topnav .icon:disabled,
+.btn-signup:disabled,
+.stop-card:disabled .stop-card__cta { display: none; }
+.stop-card:disabled { cursor: default; opacity: 1; transform: none; }
+body:has(#reaction:disabled) .warmup-link,
+#reaction:disabled { display: none; }
+@media (scripting: none) {
+  #arcade, #signup-demo { display: none; }
+}

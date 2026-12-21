@@ -22,7 +22,7 @@
         <nav class="main-navbar" aria-label="Navigation principale">
           <button
             type="button"
-            class="icon"
+            class="icon" autocomplete="off" disabled
             aria-label="Menu"
             aria-expanded="false"
             aria-controls="nav-links"
@@ -88,7 +88,7 @@
             <div class="hero-actions">
               <button
                 type="button"
-                class="btn-signup modal-btn"
+                class="btn-signup modal-btn" autocomplete="off" disabled
                 aria-haspopup="dialog"
                 aria-describedby="signup-demo"
               >
@@ -96,6 +96,7 @@
               </button>
               <a href="#evenement" class="btn-secondary">Voir les 6 tournois</a>
               <a href="#arcade" class="warmup-link">Jouer au défi réflexes ↓</a>
+              <noscript>Le programme reste disponible. Activez JavaScript pour le pass et le défi réflexes.</noscript>
               <p class="signup-demo" id="signup-demo">Inscription de démonstration, sans envoi de données.</p>
             </div>
           </div>
@@ -131,7 +132,7 @@
           <p id="warmup-help">Lancez une manche. Dès que « GO ! » apparaît, cliquez ou appuyez sur Espace.</p>
         </div>
         <div class="warmup-console">
-          <button type="button" id="reaction" aria-describedby="warmup-help">Jouer</button>
+          <button type="button" id="reaction" autocomplete="off" disabled aria-describedby="warmup-help">Jouer</button>
           <p id="reaction-status" role="status">Prêt pour la première manche ?</p>
           <ol id="reaction-scores" aria-label="Temps par manche"></ol>
         </div>
@@ -152,7 +153,7 @@
           <div class="stops-grid">
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-new-york"
               aria-haspopup="dialog"
             >
@@ -173,7 +174,7 @@
 
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-san-francisco"
               aria-haspopup="dialog"
             >
@@ -194,7 +195,7 @@
 
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-seattle"
               aria-haspopup="dialog"
             >
@@ -215,7 +216,7 @@
 
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-chicago"
               aria-haspopup="dialog"
             >
@@ -236,7 +237,7 @@
 
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-boston"
               aria-haspopup="dialog"
             >
@@ -257,7 +258,7 @@
 
             <button
               type="button"
-              class="stop-card modal-btn"
+              class="stop-card modal-btn" autocomplete="off" disabled
               id="etape-portland"
               aria-haspopup="dialog"
             >
@@ -544,5 +545,17 @@
 
     <script src="modal.js"></script>
     <script src="warmup.js"></script>
+    <script>
+      // autocomplete="off" prevents Firefox from restoring a previously enabled button.
+      // Either feature can still be used if the other script fails.
+      if (document.querySelector(".btn-signup").disabled) {
+        document.querySelector("#signup-demo").textContent =
+          "Pass indisponible. Rechargez la page pour réessayer.";
+      }
+      if (document.querySelector("#reaction").disabled) {
+        document.querySelector("#reaction-status").textContent =
+          "Défi indisponible. Rechargez la page pour réessayer.";
+      }
+    </script>
   </body>
 </html>

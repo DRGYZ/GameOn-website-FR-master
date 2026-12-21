@@ -329,3 +329,6 @@ form.addEventListener("submit", (event) => {
   dialog.querySelector(".dialog-body").scrollTop = 0;
   confirmation.querySelector("p").focus({ preventScroll: true });
 });
+
+menuButton.disabled = false;
+for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled = false;
