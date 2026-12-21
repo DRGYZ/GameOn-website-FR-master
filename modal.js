@@ -209,6 +209,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     }
     updateVenue();
     dialog.showModal();
+    dialog.querySelector(".dialog-body").scrollTop = 0;
   });
 });
 
@@ -217,9 +218,12 @@ dialog.querySelectorAll(".close, .btn-close").forEach((button) => {
 });
 
 dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) {
-    dialog.close();
-  }
+  if (event.target !== dialog) return;
+  // A stray tap outside the form must not discard a partially completed pass.
+  // Escape and the explicit close button always dismiss and clear it.
+  if (!formBody.hidden && (terms.checked || reminder.checked ||
+      [first, last, email, birthdate, quantity].some(input => input.value))) return;
+  dialog.close();
 });
 
 dialog.addEventListener("close", () => {
@@ -257,5 +261,6 @@ form.addEventListener("submit", (event) => {
   ticketReminder.textContent = reminder.checked ? "Oui" : "Non";
   formBody.hidden = true;
   confirmation.hidden = false;
-  confirmation.querySelector("p").focus();
+  dialog.querySelector(".dialog-body").scrollTop = 0;
+  confirmation.querySelector("p").focus({ preventScroll: true });
 });

@@ -19,8 +19,12 @@ async function check(page) {
   assert.equal(await page.locator('.issue-links button').count(), 6)
   const fields = { first: 'Ada', last: 'Test', email: 'demo@example.org', birthdate: '2000-01-01', quantity: '0' }
   for (const [id, value] of Object.entries(fields)) await page.locator('#' + id).fill(value)
+  await page.mouse.click(2, 2)
+  assert(await page.locator('dialog').isVisible())
+  assert.equal(await page.locator('#first').inputValue(), 'Ada')
   await page.locator('label[for=checkbox1]').click()
   await submit.click()
+  assert.equal(await page.locator('.dialog-body').evaluate(el => el.scrollTop), 0)
   assert.match(await page.locator('#ticket-venue').innerText(), /Pier 57/)
   await page.locator('#edit-pass').click()
   await page.locator('label[for=location5]').click()
