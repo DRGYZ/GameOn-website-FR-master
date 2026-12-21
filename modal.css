@@ -1236,3 +1236,9 @@ dialog.bground::backdrop {
   font-weight: 700;
 }
 .skip-link:focus { transform: none; }
+
+@media (forced-colors: active) {
+  .city-option .checkbox-input:checked + .checkbox-label::before {
+    border: 5px solid Highlight;
+  }
+}

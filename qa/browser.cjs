@@ -13,6 +13,7 @@ async function check(page) {
   await page.locator('main:focus').waitFor()
   const spacing = await page.addStyleTag({ content:
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await spacing.evaluate(el => el.remove())
   const play = page.locator('#reaction')
@@ -29,6 +30,11 @@ async function check(page) {
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   assert.equal(await page.locator('#reaction-scores li').count(), 0)
   await page.locator('[data-location="New York"]').click()
+  await page.emulateMedia({ forcedColors: 'active' })
+  const thickness = await page.locator('.city-option label').evaluateAll(labels =>
+    labels.map(label => parseFloat(getComputedStyle(label, '::before').borderTopWidth)))
+  assert(thickness[0] > thickness[1])
+  await page.emulateMedia({ forcedColors: 'none' })
   const submit = page.locator('input[type=submit]')
   await submit.click()
   assert(await page.locator('#first').evaluate(el => el.matches(':focus')))
