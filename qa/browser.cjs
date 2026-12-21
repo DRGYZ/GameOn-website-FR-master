@@ -176,6 +176,29 @@ async function check(page) {
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
 
+  await page.locator('.stop-card').first().click()
+  await page.locator('#fill-example').click()
+  await page.locator('label[for=checkbox1]').click()
+  await submit.click()
+  assert(await page.locator('#ticket-name').innerText())
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+  assert(await page.locator('dialog').isHidden())
+  assert.equal(await page.locator('#ticket-name').textContent(), '')
+  assert.equal(await page.locator('#email').inputValue(), '')
+  assert.equal(await url.inputValue(), '')
+  assert(!await page.locator('#checkbox1').isChecked())
+
+  // History traversal can restore input values after a fresh document loads.
+  await page.locator('.stop-card').first().click()
+  await page.locator('#email').fill('history@example.org')
+  await page.goto(origin + '/?visit=other')
+  await page.goBack()
+  await page.waitForFunction(() => document.readyState === 'complete' &&
+    document.querySelector('#email')?.value === '' && !document.querySelector('dialog').open)
+  await page.locator('.stop-card').first().click()
+  assert.equal(await page.locator('#email').inputValue(), '')
+  await page.keyboard.press('Escape')
+
   const stops = await page.locator('.stop-card').all()
   assert.equal(stops.length, 6)
   for (const stop of stops) {

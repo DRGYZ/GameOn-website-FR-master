@@ -18,7 +18,7 @@ Choisissez Boston, utilisez les données fictives et validez les conditions pour
 
 ![Pass de démonstration pour le tournoi Universités à Boston, au Seaport Lab](docs/screenshots/pass.png)
 
-Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
+Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Fermer la fenêtre ou quitter la page efface les champs et le pass. Changer d’onglet conserve la saisie. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
 
 Sans sélecteur de date natif, la date de naissance accepte les formats JJ/MM/AAAA et AAAA-MM-JJ.
 

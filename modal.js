@@ -297,7 +297,7 @@ dialog.addEventListener("click", (event) => {
   dialog.close();
 });
 
-dialog.addEventListener("close", () => {
+function clearPass() {
   form.reset();
   stageUrl.value = "";
   stageUrl.closest("details").open = false;
@@ -306,6 +306,20 @@ dialog.addEventListener("close", () => {
   clearValidationErrors();
   confirmation.hidden = true;
   formBody.hidden = false;
+}
+
+dialog.addEventListener("close", clearPass);
+// A cached history entry can retain the complete DOM, including the hidden pass.
+// Clear it synchronously before suspension, without reacting to tab switches.
+window.addEventListener("pagehide", () => {
+  if (dialog.open) dialog.close();
+  clearPass();
+});
+// WebKit can restore control values after pageshow, even without a cached DOM.
+window.addEventListener("pageshow", () => {
+  setTimeout(() => {
+    if (!dialog.open) clearPass();
+  }, 0);
 });
 
 form.addEventListener("submit", (event) => {
@@ -332,7 +346,8 @@ form.addEventListener("submit", (event) => {
   const link = new URL(location.href);
   link.search = "";
   link.hash = stop.anchor;
-  stageUrl.value = link.href;
+  // Opening the static file directly must never expose the local folder name.
+  stageUrl.value = link.protocol === "file:" ? "index.html" + link.hash : link.href;
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
