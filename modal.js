@@ -26,6 +26,12 @@ function setMenu(open) {
   menuButton.setAttribute("aria-expanded", String(open));
 }
 
+// Crossing the desktop breakpoint must not leave the menu expanded on return.
+const mobileMenu = matchMedia("(max-width: 900px)");
+mobileMenu.addEventListener("change", () => {
+  setMenu(mobileMenu.matches && document.activeElement.matches("#nav-links a"));
+});
+
 menuButton.addEventListener("click", () => {
   setMenu(menuButton.getAttribute("aria-expanded") !== "true");
 });
