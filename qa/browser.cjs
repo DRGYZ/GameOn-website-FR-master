@@ -338,6 +338,7 @@ async function check(page) {
     assert.equal(link, origin + '/#' + await stop.getAttribute('id'))
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+    assert(await stop.evaluate(el => el.matches(':focus')), 'Return to the stage that opened the pass')
     await page.goto(link)
     await page.locator('.stop-card:target').waitFor()
     assert(await page.locator('dialog').isHidden())

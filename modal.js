@@ -357,6 +357,9 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     updateVenue();
     updateBirthdateLimit();
     // Start above the example and privacy notice, even on a short screen.
+    // WebKit does not always focus a clicked button. Give the native
+    // dialog a reliable return target before moving focus inside it.
+    button.focus({ preventScroll: true });
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
   });
