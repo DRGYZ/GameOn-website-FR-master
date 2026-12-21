@@ -367,10 +367,10 @@ dialog.querySelectorAll(".close, .btn-close").forEach((button) => {
 
 dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
-  // A stray tap outside the form must not discard a partially completed pass.
-  // Escape and the explicit close button always dismiss and clear it.
-  if (!formBody.hidden && (locations.value || terms.checked || reminder.checked ||
-      [first, last, email, birthdate, quantity].some(input => input.value || input.validity.badInput))) return;
+  // Only an untouched form is safe to dismiss from the backdrop.
+  // Completed passes also remain editable until explicitly closed.
+  if (formBody.hidden || locations.value || terms.checked || reminder.checked ||
+      [first, last, email, birthdate, quantity].some(input => input.value || input.validity.badInput)) return;
   dialog.close();
 });
 
