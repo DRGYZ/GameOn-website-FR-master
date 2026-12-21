@@ -263,6 +263,11 @@ async function check(page) {
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await scoreboard.isVisible())
   const medians = await scoreboard.locator('tfoot td').allTextContents()
+  assert(await page.locator('#median-help').isVisible())
+  for (const [index, median] of medians.entries()) {
+    const marked = scoreboard.locator('tbody td[data-median=true]:nth-child(' + (index + 2) + ')')
+    assert.deepEqual(await marked.allTextContents(), [median])
+  }
   assert.equal(await play.getAttribute('data-result'), 'J1 ' + medians[0] + ' ms · J2 ' + medians[1] + ' ms')
   await page.locator('[data-location="New York"]').click()
   await page.emulateMedia({ forcedColors: 'active' })

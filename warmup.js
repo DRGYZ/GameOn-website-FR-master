@@ -72,7 +72,10 @@
     const second = [...times, median];
     scoreboard.querySelectorAll("td").forEach((cell, index) => {
       const player = index % 2 ? second : first;
-      cell.textContent = String(player[Math.floor(index / 2)]);
+      const round = Math.floor(index / 2);
+      cell.textContent = String(player[round]);
+      // Mark one observed round per player, even when times are tied.
+      cell.dataset.median = String(round === player.indexOf(player[3]));
     });
     showScoreboard(true);
   }
@@ -132,7 +135,10 @@
     previousSeries = previousMedian = opponent = bestMedian = undefined;
     best.hidden = target.hidden = clearTimes.hidden = true;
     best.textContent = target.textContent = "";
-    scoreboard.querySelectorAll("td").forEach(cell => { cell.textContent = ""; });
+    scoreboard.querySelectorAll("td").forEach(cell => {
+      cell.textContent = "";
+      delete cell.dataset.median;
+    });
     display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
     button.focus();
   });

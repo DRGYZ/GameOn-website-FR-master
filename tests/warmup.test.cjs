@@ -17,7 +17,7 @@ function game(AudioContext) {
   const clearTimes = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
-  const cells = Array.from({ length: 8 }, () => ({}));
+  const cells = Array.from({ length: 8 }, () => ({ dataset: {} }));
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
@@ -428,4 +428,17 @@ test("Escape interrupts a signal without throwing away completed rounds or accep
   events.keydown({ key: "Escape", preventDefault: assert.fail });
   run(300);
   assert.deepEqual(scores, ["222 ms", "300 ms"]);
+});
+
+test("the marked rounds explain a median win even when the other player is fastest", () => {
+  const { run, cells, duel, status, clearTimes } = game();
+  [104, 330, 340].forEach(run);
+  duel.click();
+  [245, 245, 300].forEach(run);
+  assert.match(status.textContent, /J2 gagne de 85 ms/);
+  const marked = cells.filter(cell => cell.dataset.median === "true");
+  assert.deepEqual(marked, [cells[1], cells[2]]);
+  assert.deepEqual(marked.map(cell => cell.textContent), ["245", "330"]);
+  clearTimes.click();
+  assert(cells.every(cell => cell.dataset.median === undefined));
 });
