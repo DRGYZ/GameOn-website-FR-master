@@ -148,6 +148,11 @@ async function check(page) {
     return [image.naturalWidth, image.naturalHeight]
   })
   assert.deepEqual(dimensions, [1080, 1350])
+  const displayed = await poster.locator('img').boundingBox()
+  assert(displayed.width >= 200 && Math.abs(displayed.height - displayed.width * 1.25) < 1)
+  const larger = await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  assert(await page.locator('.tour-kit').evaluate(panel => panel.scrollWidth <= panel.clientWidth))
+  await larger.evaluate(style => style.remove())
   assert.equal(await poster.getAttribute('download'), 'gameon-etape-boston.png')
   if (engine === 'chromium') {
     const pendingDownload = page.waitForEvent('download')

@@ -1407,7 +1407,44 @@ body:has(#reaction:disabled) #play-pass { display: none; }
 .poster img { border: 1px solid currentColor; border-radius: 4px; }
 .stage-link label { display: block; margin-block: 6px; }
 #tour-summary { margin: 12px 0; font-weight: 600; line-height: 1.5; }
-#tour-share { margin-top: 16px; max-width: 38rem; }
+#tour-share { margin-top: 16px; }
+#tour-share summary { font-size: 1rem; }
+.tour-kit {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  max-width: 52rem;
+  margin: 8px 4px 12px 0;
+  padding: clamp(12px, 3vw, 28px);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 4px 4px var(--ink);
+}
+.tour-kit label { font-weight: 700; }
+.tour-kit .poster {
+  margin: 0;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  justify-self: center;
+  width: min(100%, 252px);
+}
+.tour-kit .poster img { width: 100%; height: auto; border: 0; }
+.tour-kit .poster span {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--ink);
+  padding: 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  border-radius: 6px;
+}
+.tour-kit .poster:hover span { background: var(--ink); color: var(--surface); }
+@media (min-width: 740px) {
+  .tour-kit:has(.poster:not([hidden])) { grid-template-columns: minmax(0, 1fr) 252px; gap: 36px; }
+  .tour-kit #tour-summary { margin: 20px 0; font-size: 1.25rem; }
+}
 #tour-share :is(select, input) { min-height: 44px; font-size: 16px; background: var(--surface); color: var(--ink); }
 .stage-link input, .stage-link select {
   width: 100%;

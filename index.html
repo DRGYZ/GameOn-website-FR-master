@@ -302,12 +302,16 @@
           </div>
           <details class="stage-link" id="tour-share" hidden>
             <summary>Partager une étape sans créer de pass</summary>
-            <label for="tour-city">Ville</label>
-            <select id="tour-city" autocomplete="off"></select>
-            <p id="tour-summary" role="status"></p>
-            <label for="tour-url">Lien vers cette étape</label>
-            <input id="tour-url" type="text" readonly />
-            <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche de l’étape · PNG</span></a>
+            <div class="tour-kit">
+              <div>
+                <label for="tour-city">Ville</label>
+                <select id="tour-city" autocomplete="off"></select>
+                <p id="tour-summary" role="status"></p>
+                <label for="tour-url">Lien vers cette étape</label>
+                <input id="tour-url" type="text" readonly />
+              </div>
+              <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche · PNG</span></a>
+            </div>
           </details>
         </div>
       </section>
