@@ -1,5 +1,3 @@
-const nav = document.querySelector(".topnav");
-const menuButton = nav.querySelector(".icon");
 const dialog = document.querySelector("dialog");
 const form = document.querySelector("#reservation");
 const formBody = document.querySelector(".modal-body");
@@ -19,7 +17,7 @@ function syncNavigation() {
   const signup = document.querySelector(".btn-signup");
   const city = tourStop?.querySelector(".stop-card__city").textContent;
   signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
-  for (const link of nav.querySelectorAll("#nav-links a")) {
+  for (const link of document.querySelectorAll("#nav-links a")) {
     const current = link.hash === section;
     link.classList.toggle("active", current);
     if (current) link.setAttribute("aria-current", "location");
@@ -28,44 +26,6 @@ function syncNavigation() {
 }
 window.addEventListener("hashchange", syncNavigation);
 syncNavigation();
-
-function setMenu(open) {
-  nav.classList.toggle("responsive", open);
-  menuButton.setAttribute("aria-expanded", String(open));
-}
-
-// Crossing the desktop breakpoint must not leave the menu expanded on return.
-const mobileMenu = matchMedia("(max-width: 900px)");
-mobileMenu.addEventListener("change", () => {
-  setMenu(mobileMenu.matches && document.activeElement.matches("#nav-links a"));
-});
-
-menuButton.addEventListener("click", () => {
-  setMenu(menuButton.getAttribute("aria-expanded") !== "true");
-});
-
-nav.querySelectorAll("#nav-links a").forEach((link) => {
-  link.addEventListener("click", () => {
-    if (menuButton.getAttribute("aria-expanded") === "true") {
-      setMenu(false);
-    }
-  });
-});
-
-nav.addEventListener("focusout", (event) => {
-  if (event.relatedTarget && !nav.contains(event.relatedTarget)) setMenu(false);
-});
-
-document.addEventListener("click", (event) => {
-  if (!nav.contains(event.target)) setMenu(false);
-});
-
-nav.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
-    setMenu(false);
-    menuButton.focus();
-  }
-});
 
 const { first, last, email, birthdate, quantity } = form.elements;
 // The visible tour cards supply the same choices, dates and formats everywhere.
@@ -473,9 +433,6 @@ form.addEventListener("submit", (event) => {
   confirmation.querySelector("p").focus({ preventScroll: true });
 });
 
-// Do not collapse the fallback links around someone already using them.
-if (mobileMenu.matches && document.activeElement.matches("#nav-links a")) setMenu(true);
-menuButton.disabled = false;
 for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled = false;
 
 // A shared stage can receive the browser's fragment scroll while its button

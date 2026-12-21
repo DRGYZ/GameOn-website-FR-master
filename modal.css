@@ -216,17 +216,17 @@ input:focus-visible,
     display: none;
   }
 
-  .topnav:is(.responsive, :has(.icon:disabled)) .topnav__bar {
+  .topnav:is(.responsive, html:not(.js) .topnav) .topnav__bar {
     flex-wrap: wrap;
     padding-top: 14px;
     padding-bottom: 14px;
   }
 
-  .topnav:is(.responsive, :has(.icon:disabled)) .main-navbar {
+  .topnav:is(.responsive, html:not(.js) .topnav) .main-navbar {
     display: contents;
   }
 
-  .topnav:is(.responsive, :has(.icon:disabled)) #nav-links {
+  .topnav:is(.responsive, html:not(.js) .topnav) #nav-links {
     order: 3;
     flex-basis: 100%;
     display: grid;
@@ -237,7 +237,7 @@ input:focus-visible,
     border-top: 2px solid var(--ink);
   }
 
-  .topnav:is(.responsive, :has(.icon:disabled)) #nav-links a {
+  .topnav:is(.responsive, html:not(.js) .topnav) #nav-links a {
     width: 100%;
     padding: 10px 12px;
     font-size: 15px;
@@ -1251,6 +1251,9 @@ dialog.bground::backdrop {
   font-size: .85rem;
 }
 
+@media (min-width: 821px) {
+  .warmup-link { flex-basis: 100%; }
+}
 .warmup-link {
   color: var(--ink);
   text-decoration: underline;
@@ -1387,15 +1390,13 @@ dialog.bground::backdrop {
   }
 }
 
-.topnav .icon:disabled,
-.btn-signup:disabled,
-.stop-card:disabled .stop-card__cta { display: none; }
-.stop-card:disabled { cursor: default; opacity: 1; transform: none; }
-body:has(#reaction:disabled) .warmup-link,
-#reaction:disabled { display: none; }
-@media (scripting: none) {
-  #arcade, #signup-demo { display: none; }
+.topnav .icon:disabled { display: none; }
+.btn-signup:disabled, #reaction:disabled, .stop-card:disabled .stop-card__cta {
+  cursor: default;
+  opacity: .65;
 }
+.stop-card:disabled { cursor: default; opacity: 1; transform: none; }
+html:not(.js) :is(#arcade, #signup-demo, .btn-signup, .warmup-link, .stop-card__cta) { display: none; }
 
 @media screen and (pointer: coarse) {
   .brand-link, .icon, #nav-links a, .warmup-link, .sample-pass button,

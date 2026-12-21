@@ -47,6 +47,8 @@ async function check(page) {
     await page.goto(origin, { waitUntil: 'domcontentloaded' })
     await page.locator('#reaction:enabled').waitFor()
     assert.equal(await page.locator('.stop-card:disabled').count(), 6)
+    const earlyMenu = page.locator('.topnav .icon')
+    if (await earlyMenu.isVisible()) await earlyMenu.click()
     assert.equal(await page.locator('#nav-links a:visible').count(), 4)
     await page.locator('#nav-links a').last().focus()
   } finally {
@@ -61,6 +63,7 @@ async function check(page) {
   assert(await page.locator('#reaction').isEnabled())
   assert.match(await page.locator('#signup-demo').innerText(), /indisponible/)
   const questions = page.locator('#nav-links [href="#questions"]')
+  if (await questions.isHidden()) await page.locator('.topnav .icon').click()
   await questions.click()
   assert(page.url().endsWith('#questions'))
   const retryPass = page.getByRole('button', { name: 'Réessayer · Pass' })
