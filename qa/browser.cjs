@@ -7,6 +7,21 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
+// Chromium emits readable page dictionaries. Check pagination without
+// writing files or adding a PDF parser to the project.
+async function checkPaper(page, label) {
+  if (engine !== 'chromium' || page.viewportSize().width !== 320) return
+  await page.evaluate(() => document.fonts.ready)
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({
+      format, margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' },
+    })
+    const count = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
+    assert.equal(count, 1, label + ' on ' + format)
+    console.log(format, label, count)
+  }
+}
+
 async function audit(page, state) {
   if (!process.argv.includes('--axe')) return
   if (!await page.evaluate(() => Boolean(window.axe))) {
@@ -112,6 +127,7 @@ async function check(page) {
   assert(await page.locator('#edition').isVisible())
   assert(await page.locator('#print-tour').isHidden())
   assert(await page.locator('#arcade').isHidden())
+  await checkPaper(page, 'programme')
   await page.emulateMedia({ media: 'screen' })
   assert(await page.locator('#print-tour').isVisible())
   const play = page.locator('#reaction')
@@ -187,6 +203,11 @@ async function check(page) {
   assert.equal(await page.locator('.issue-links button').count(), 1)
   assert(await page.locator('#checkbox1').evaluate(el => !el.checked && el.matches(':focus')))
   assert(!(await page.locator('#checkbox2').isChecked()))
+  await page.emulateMedia({ media: 'print' })
+  assert(await page.locator('dialog').isHidden())
+  assert.equal(await page.locator('.stop-card:visible').count(), 6)
+  await page.emulateMedia({ media: 'screen' })
+  assert.equal(await page.locator('#email').inputValue(), 'camille.laurent@example.org')
   await page.mouse.click(2, 2)
   assert(await page.locator('dialog').isVisible())
   assert.equal(await page.locator('#first').inputValue(), 'Ada')
@@ -221,6 +242,7 @@ async function check(page) {
   assert(await page.locator('#ticket-qty').isHidden())
   assert(await page.locator('#email').isHidden())
   assert(await page.locator('.hero-section').isHidden())
+  await checkPaper(page, 'pass')
   await page.emulateMedia({ media: 'screen' })
   await page.locator('#hide-name').check()
   await page.emulateMedia({ media: 'print' })
@@ -228,6 +250,7 @@ async function check(page) {
   assert(await ticketArcade.isVisible())
   assert(await showArcade.isHidden())
   assert(await page.locator('#ticket-venue').isVisible())
+  await checkPaper(page, 'anonymous pass')
   await page.emulateMedia({ media: 'screen' })
   assert(await page.locator('#ticket-name').isVisible())
   await page.keyboard.press('Escape')
