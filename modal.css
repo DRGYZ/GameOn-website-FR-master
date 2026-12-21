@@ -864,6 +864,8 @@ dialog.bground::backdrop {
   padding: 0;
 }
 
+.form-hint { margin-top: 5px; font-size: 13px; }
+.terms-group .field-error { margin-bottom: 12px; }
 .text-control {
   width: 100%;
   height: 44px;
@@ -872,7 +874,7 @@ dialog.bground::backdrop {
   border: 2px solid var(--ink);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
@@ -912,6 +914,7 @@ dialog.bground::backdrop {
 .city-option .checkbox-label {
   margin: 0;
   padding: 9px 10px;
+  min-height: 44px;
   border-radius: 7px;
   border: 1.5px solid var(--ink);
   background: var(--surface-2);
@@ -1100,7 +1103,10 @@ dialog.bground::backdrop {
 }
 #questions details[open] summary { margin-bottom: .5rem; }
 #stop-summary {
-  margin-top: 1rem;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--ink);
   font: 600 .85rem/1.5 var(--font-mono);
 }
 .success-ticket strong {

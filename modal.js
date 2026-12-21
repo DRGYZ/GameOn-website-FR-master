@@ -183,10 +183,12 @@ for (const field of fields) {
   error.id = `${firstControl.id}-error`;
   error.className = "field-error";
   error.hidden = true;
-  firstControl.closest(".formData").append(error);
+  if (firstControl === terms) firstControl.closest(".check-row").after(error);
+  else firstControl.closest(".formData").append(error);
   field.message = error;
   for (const control of field.controls) {
-    control.setAttribute("aria-describedby", error.id);
+    const hint = control.getAttribute("aria-describedby");
+    control.setAttribute("aria-describedby", hint ? `${hint} ${error.id}` : error.id);
     const clearOnEdit = () => {
       if (!attempted) return;
       const wasValid = error.hidden;

@@ -350,7 +350,7 @@
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
                 <div class="sample-pass">
-                  <p>Pour essayer le pass, utilisez des données fictives. Rien n’est envoyé.</p>
+                  <p>Utilisez des données fictives. Tous les champs sont obligatoires sauf le rappel. Rien n’est envoyé.</p>
                   <button type="button" id="fill-example">Compléter les champs vides avec un exemple</button>
                 </div>
                 <div class="form-issues" hidden>
@@ -421,6 +421,8 @@
                       type="number"
                       class="text-control"
                       id="quantity"
+                      inputmode="numeric"
+                      aria-describedby="quantity-hint"
                       name="quantity"
                       min="0"
                       max="99"
@@ -428,14 +430,16 @@
                       placeholder="0 à 99"
                       required
                     />
+                    <p class="form-hint" id="quantity-hint">Première participation ? Indiquez 0.</p>
                   </div>
                 </div>
 
                 <fieldset class="formData location-group">
                   <legend class="text-label">
-                    À quel tournoi souhaitez-vous participer cette année ?
+                    Choisissez votre étape
                   </legend>
                   <div class="city-radios"></div>
+                  <p id="stop-summary" aria-live="polite" aria-atomic="true"></p>
                   <template id="city-template">
                     <div class="city-option">
                       <input class="checkbox-input" type="radio" name="location" required />
@@ -463,12 +467,11 @@
                       id="checkbox2"
                     />
                     <label class="checkbox2-label" for="checkbox2">
-                      Simuler un rappel des prochains évènements (aucun e-mail envoyé).
+                      Simuler un rappel des prochains évènements (facultatif, aucun e-mail envoyé).
                     </label>
                   </div>
                 </div>
 
-                <p id="stop-summary" aria-live="polite"></p>
                 <div class="dialog-actions">
                   <input class="btn-submit" type="submit" value="C'est parti" />
                 </div>

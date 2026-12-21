@@ -112,6 +112,9 @@ async function check(page) {
   assert(await date.evaluate(el => el.matches(':focus')))
   assert.match(await page.locator('#birthdate-error').innerText(), /futur/)
   assert.match(await page.locator('#quantity-error').innerText(), /entier/)
+  assert.equal(await count.getAttribute('aria-describedby'), 'quantity-hint quantity-error')
+  assert(await page.locator('.location-group #stop-summary').isVisible())
+  assert(await page.locator('dialog').evaluate(el => el.scrollWidth === el.clientWidth))
   if (await date.evaluate(el => el.type === 'text')) {
     await date.fill('2025-02-29')
     assert.match(await page.locator('#birthdate-error').innerText(), /date valide/)
