@@ -8,7 +8,7 @@ const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
 async function check(page) {
-  await page.goto(origin)
+  await page.goto(origin + "/?source=test")
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })
   // WebKit on Windows omits anchors from the default Tab sequence.
@@ -68,9 +68,18 @@ async function check(page) {
   await submit.click()
   assert.match(await page.locator('#ticket-venue').innerText(), /Seaport/)
   assert.match(await page.locator('#ticket-stage').innerText(), /05/)
+  await page.locator('.stage-link summary').click()
+  const url = page.locator('#stage-url')
+  await url.click()
+  assert.equal(await url.inputValue(), origin + '/#etape-boston')
+  await page.waitForFunction(() => {
+    const field = document.querySelector('#stage-url')
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length
+  })
   await page.emulateMedia({ media: 'print' })
   assert(await page.locator('#ticket-name').isVisible())
   assert(await page.locator('.success-badge').isVisible())
+  assert(await url.isHidden())
   assert(await page.locator('#ticket-qty').isHidden())
   assert(await page.locator('#email').isHidden())
   assert(await page.locator('.hero-section').isHidden())
@@ -88,6 +97,7 @@ async function check(page) {
   assert.equal(stops.length, 6)
   for (const stop of stops) {
     await stop.click()
+    assert.equal(await url.inputValue(), '')
     assert.equal(await page.locator('#email').inputValue(), '')
     await page.locator('#fill-example').click()
     await page.locator('label[for=checkbox1]').click()
@@ -95,8 +105,14 @@ async function check(page) {
     assert.equal(await page.locator('#ticket-city').innerText(), await stop.locator('.stop-card__city').textContent())
     assert.equal(await page.locator('#ticket-venue').innerText(), await stop.locator('.stop-card__meta').first().innerText())
     assert.equal(await page.locator('#ticket-format').innerText(), await stop.locator('.stop-card__meta').last().innerText())
+    const link = await url.inputValue()
+    assert.equal(link, origin + '/#' + await stop.getAttribute('id'))
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+    await page.goto(link)
+    await page.locator('.stop-card:target').waitFor()
+    assert(await page.locator('dialog').isHidden())
+    assert.equal(await page.locator('#nav-links [aria-current]').getAttribute('href'), '#evenement')
   }
 }
 

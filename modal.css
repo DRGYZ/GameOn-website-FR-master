@@ -626,6 +626,13 @@ input:focus-visible,
   transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
+.stop-card:target {
+  scroll-margin-block: 6rem;
+  background: #fff6cf;
+  box-shadow: 5px 5px 0 var(--red);
+  border-style: dashed;
+}
+
 .stop-card:hover {
   transform: translate(-1px, -2px);
   box-shadow: 6px 6px 0 var(--ink);
@@ -1201,6 +1208,18 @@ dialog.bground::backdrop {
 #edit-pass { background: white; color: var(--ink); }
 #print-pass { background: var(--ink); color: white; padding-inline: .5rem; }
 
+.stage-link { font-size: 14px; text-align: left; }
+.stage-link summary { cursor: pointer; font-weight: 700; padding-block: 6px; }
+.stage-link label { display: block; margin-block: 6px; }
+.stage-link input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+
 .print-choice {
   display: flex;
   align-items: center;
@@ -1213,7 +1232,7 @@ dialog.bground::backdrop {
 
 @media print {
   body { background: white; }
-  .print-choice, .success-message:has(#hide-name:checked) .success-ticket__row:has(#ticket-name) {
+  .stage-link, .print-choice, .success-message:has(#hide-name:checked) .success-ticket__row:has(#ticket-name) {
     display: none;
   }
   body:has(.success-message:not([hidden])) > :not(main),

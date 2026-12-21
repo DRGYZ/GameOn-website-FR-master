@@ -9,8 +9,10 @@ const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
 function syncNavigation() {
+  const stage = document.getElementById(location.hash.slice(1));
+  const section = stage?.matches(".stop-card") ? "#evenement" : location.hash || "#top";
   for (const link of nav.querySelectorAll("#nav-links a")) {
-    const current = link.hash === (location.hash || "#top");
+    const current = link.hash === section;
     link.classList.toggle("active", current);
     if (current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -67,6 +69,7 @@ document.querySelectorAll(".stop-card").forEach((card, index) => {
   card.dataset.location = city;
   venues.set(city, {
     radio,
+    anchor: card.id,
     venue: card.querySelector(".stop-card__meta").textContent,
     format: card.querySelector(".stop-card__meta:last-child").textContent,
     stage: card.querySelector(".stop-card__top span").textContent,
@@ -77,6 +80,16 @@ const locations = form.elements.namedItem("location");
 const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
 const ticketStage = document.querySelector("#ticket-stage");
+const stageUrl = document.querySelector("#stage-url");
+function selectStageUrl() {
+  stageUrl.focus();
+  // WebKit can move the caret after the click handler returns.
+  requestAnimationFrame(() => {
+    if (document.activeElement === stageUrl) stageUrl.select();
+  });
+}
+stageUrl.addEventListener("focus", selectStageUrl);
+stageUrl.addEventListener("click", selectStageUrl);
 const ticketFormat = document.querySelector("#ticket-format");
 document.querySelector("#print-pass").addEventListener("click", () => window.print());
 
@@ -256,6 +269,8 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   form.reset();
+  stageUrl.value = "";
+  stageUrl.closest("details").open = false;
   document.querySelector("#hide-name").checked = false;
   for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, ticketFormat, ticketStage, ticketReminder, summary]) field.textContent = "";
   clearValidationErrors();
@@ -284,6 +299,10 @@ form.addEventListener("submit", (event) => {
   }
 
   const stop = venues.get(locations.value);
+  const link = new URL(location.href);
+  link.search = "";
+  link.hash = stop.anchor;
+  stageUrl.value = link.href;
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage;
   ticketFormat.textContent = stop.format;
