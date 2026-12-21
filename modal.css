@@ -1365,7 +1365,10 @@ dialog.bground::backdrop {
   border-radius: 6px 6px 0 0;
   border-bottom: 2px dashed var(--ink);
 }
-body:has(#reaction:disabled) #play-pass { display: none; }
+#play-pass span:last-child,
+body:has(#reaction:disabled) #play-pass span:first-child,
+body:has(#reaction:disabled):not(:has(#arcade .feature-retry:not([hidden]))) #play-pass { display: none; }
+body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
 #play-pass, #back-to-pass {
   min-height: 44px;
   padding: 8px 12px;

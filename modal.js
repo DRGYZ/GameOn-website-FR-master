@@ -450,7 +450,15 @@ playPass.addEventListener("click", () => {
   dialogTitle.textContent = "Défi réflexes";
   dismiss.setAttribute("aria-label", "Retour au pass");
   dialog.querySelector(".dialog-body").scrollTop = 0;
-  reaction.focus();
+  // The same recovery control works inside the pass. On success the
+  // loader moves focus to Play only if the visitor stayed on Retry.
+  const retry = arcade.querySelector(".feature-retry:not([hidden])");
+  if (reaction.disabled && retry) {
+    retry.focus();
+    retry.click();
+  } else {
+    reaction.focus();
+  }
 });
 document.querySelector("#back-to-pass").addEventListener("click", returnToPass);
 dialog.addEventListener("cancel", event => {
