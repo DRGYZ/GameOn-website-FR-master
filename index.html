@@ -97,7 +97,7 @@
               <a href="#evenement" class="btn-secondary">Voir les 6 tournois</a>
               <a href="#arcade" class="warmup-link">Jouer au défi réflexes ↓</a>
               <noscript>Le programme reste disponible. Activez JavaScript pour le pass et le défi réflexes.</noscript>
-              <p class="signup-demo" id="signup-demo">Inscription de démonstration, sans envoi de données.</p>
+              <p class="signup-demo" id="signup-demo" role="status">Inscription de démonstration, sans envoi de données.</p>
             </div>
           </div>
 
@@ -558,20 +558,51 @@
       </div>
     </footer>
 
-    <script src="modal.js" async></script>
-    <script src="warmup.js" async></script>
     <script>
-      // Either feature can start before the other script finishes.
-      window.addEventListener("load", () => {
-        if (document.querySelector(".btn-signup").disabled) {
-          document.querySelector("#signup-demo").textContent =
-            "Pass indisponible. Rechargez la page pour réessayer.";
+      // Only a failed network load is safe to retry. An incomplete script
+      // may already have registered listeners, so never execute it twice.
+      function loadFeature(source, control, status, label) {
+        const original = status.textContent;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.hidden = true;
+        retry.className = "feature-retry";
+        retry.textContent = "Réessayer · " + label;
+        status.after(retry);
+
+        function request() {
+          const script = document.createElement("script");
+          script.src = source;
+          script.onerror = () => {
+            script.remove();
+            status.textContent = label + " indisponible.";
+            retry.hidden = false;
+            retry.removeAttribute("aria-disabled");
+          };
+          script.onload = () => {
+            if (control.disabled) {
+              status.textContent = label + " indisponible. Rechargez la page pour réessayer.";
+            } else if (!retry.hidden) {
+              status.textContent = original;
+              if (document.activeElement === retry) control.focus();
+            }
+            retry.remove();
+          };
+          document.body.append(script);
         }
-        if (document.querySelector("#reaction").disabled) {
-          document.querySelector("#reaction-status").textContent =
-            "Défi indisponible. Rechargez la page pour réessayer.";
-        }
-      });
+
+        retry.addEventListener("click", () => {
+          if (retry.hasAttribute("aria-disabled")) return;
+          retry.setAttribute("aria-disabled", "true");
+          status.textContent = "Chargement…";
+          request();
+        });
+        request();
+      }
+      loadFeature("modal.js", document.querySelector(".btn-signup"),
+        document.querySelector("#signup-demo"), "Pass");
+      loadFeature("warmup.js", document.querySelector("#reaction"),
+        document.querySelector("#reaction-status"), "Défi");
     </script>
   </body>
 </html>

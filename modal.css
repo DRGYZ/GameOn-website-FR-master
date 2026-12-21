@@ -1127,6 +1127,18 @@ dialog.bground::backdrop {
   cursor: pointer;
 }
 #reaction-sound { width: 20px; height: 20px; accent-color: var(--ink); }
+.feature-retry {
+  min-height: 44px;
+  padding: .5rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border: none;
+}
+.feature-retry[aria-disabled] { cursor: progress; }
 .warmup-console {
   padding: 18px;
   text-align: center;
