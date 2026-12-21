@@ -1118,6 +1118,15 @@ dialog.bground::backdrop {
   box-shadow: 5px 5px var(--ink);
 }
 #warmup-help { margin-top: 12px; max-width: 46ch; line-height: 1.5; }
+.sound-option:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  margin-top: .5rem;
+  cursor: pointer;
+}
+#reaction-sound { width: 20px; height: 20px; accent-color: var(--ink); }
 .warmup-console {
   padding: 18px;
   text-align: center;

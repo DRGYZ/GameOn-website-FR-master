@@ -5,6 +5,58 @@
   const status = document.querySelector("#reaction-status");
   const scores = document.querySelector("#reaction-scores");
   const best = document.querySelector("#reaction-best");
+  const sound = document.querySelector("#reaction-sound");
+  const soundStatus = document.querySelector("#sound-status");
+  let audio;
+
+  function disableSound() {
+    sound.checked = false;
+    const previous = audio;
+    audio = undefined;
+    previous?.close().catch(() => {});
+  }
+
+  function unavailable() {
+    disableSound();
+    soundStatus.textContent = "Son indisponible. Le signal visuel reste actif.";
+  }
+
+  sound.checked = false;
+  sound.parentElement.hidden = !window.AudioContext;
+  sound.addEventListener("change", () => {
+    soundStatus.textContent = "";
+    if (!sound.checked) return disableSound();
+    try {
+      const context = new window.AudioContext();
+      audio = context;
+      context.resume().catch(() => {
+        if (context === audio) unavailable();
+      });
+    } catch {
+      unavailable();
+    }
+  });
+  window.addEventListener("pagehide", disableSound);
+
+  function beep() {
+    if (!audio) return;
+    if (audio.state !== "running") return unavailable();
+    try {
+      const tone = audio.createOscillator();
+      const volume = audio.createGain();
+      const now = audio.currentTime;
+      tone.frequency.value = 660;
+      volume.gain.setValueAtTime(0, now);
+      volume.gain.linearRampToValueAtTime(0.08, now + 0.008);
+      volume.gain.linearRampToValueAtTime(0, now + 0.1);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + 0.1);
+    } catch {
+      unavailable();
+    }
+  }
+
   let bestMedian;
   const times = [];
   let phase = "idle";
@@ -61,6 +113,7 @@
       frame = requestAnimationFrame(() => {
         display("ready", "GO !", "Maintenant !");
         start = performance.now();
+        beep();
       });
     }, 1400 + Math.random() * 2600);
   }

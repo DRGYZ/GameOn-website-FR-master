@@ -130,6 +130,11 @@
           <div class="section-kicker">Arcade libre · 3 manches</div>
           <h2 class="section-title" id="warmup-title">Testez vos réflexes</h2>
           <p id="warmup-help">Lancez une manche. Dès que « GO ! » apparaît, cliquez ou appuyez sur Espace.</p>
+          <label class="sound-option" hidden>
+            <input id="reaction-sound" type="checkbox" autocomplete="off">
+            Bip au signal « GO ! »
+          </label>
+          <p id="sound-status" role="status"></p>
         </div>
         <div class="warmup-console">
           <button type="button" id="reaction" autocomplete="off" disabled aria-describedby="warmup-help">Jouer</button>

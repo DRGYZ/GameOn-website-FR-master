@@ -4,7 +4,7 @@ const { runInNewContext } = require("node:vm");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 
-function game() {
+function game(AudioContext) {
   const events = {};
   const button = { dataset: {},
     getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 80 }),
@@ -12,7 +12,9 @@ function game() {
   const scores = [];
   const best = { hidden: true };
   const status = {};
-  const elements = { "#reaction-best": best, "#reaction": button, "#reaction-status": status,
+  const sound = { parentElement: {}, addEventListener(key, fn) { this[key] = fn; } };
+  const soundStatus = {};
+  const elements = { "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
@@ -28,14 +30,14 @@ function game() {
   }
   runInNewContext(readFileSync(path.join(__dirname, "../warmup.js"), "utf8"), {
     document: { querySelector: key => elements[key], createElement: () => ({}), addEventListener() {} },
-    window: { addEventListener() {} },
+    window: { AudioContext, addEventListener(key, fn) { events["window-" + key] = fn; } },
     performance: { now: () => now },
     setTimeout: fn => { signal = fn; },
     clearTimeout: () => { signal = null; },
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { events, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -212,4 +214,50 @@ test("browser shortcuts never start a round or interrupt a signal", () => {
   go();
   events.keydown({ key: " ", ctrlKey: true, preventDefault: assert.fail });
   assert.equal(button.dataset.phase, "ready");
+});
+
+test("sound requires opt-in and fires once per painted signal, never on a false start", () => {
+  const calls = [];
+  class AudioContext {
+    state = "running";
+    currentTime = 2;
+    resume() { calls.push("resume"); return Promise.resolve(); }
+    close() { calls.push("close"); return Promise.resolve(); }
+    createGain() {
+      return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} };
+    }
+    createOscillator() {
+      return { frequency: {}, connect: target => target,
+        start: t => calls.push(t), stop: t => calls.push(t) };
+    }
+  }
+  const { sound, events, run, expire, paint } = game(AudioContext);
+  run(222);
+  assert.deepEqual(calls, []);
+  sound.checked = true;
+  sound.change();
+  events.click();
+  expire();
+  events.click();
+  paint();
+  assert.deepEqual(calls, ["resume"]);
+  run(201);
+  events["window-pagehide"]();
+  assert.equal(sound.checked, false);
+  assert.deepEqual(calls, ["resume", 2, 2.1, "close"]);
+});
+
+test("blocked audio leaves the visual game playable", async () => {
+  assert(game().sound.parentElement.hidden);
+  const { sound, soundStatus, run, scores } = game(class {
+    resume() { return Promise.reject(new Error("blocked")); }
+    close() { return Promise.resolve(); }
+  });
+  sound.checked = true;
+  sound.change();
+  await Promise.resolve();
+  assert.equal(sound.checked, false);
+  assert.match(soundStatus.textContent, /indisponible/);
+  run(301);
+  assert.deepEqual(scores, ["301 ms"]);
 });
