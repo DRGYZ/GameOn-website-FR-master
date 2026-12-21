@@ -154,8 +154,15 @@ async function check(page) {
   assert(await page.locator('.location-group #stop-summary').isVisible())
   assert(await page.locator('dialog').evaluate(el => el.scrollWidth === el.clientWidth))
   if (await date.evaluate(el => el.type === 'text')) {
-    await date.fill('2025-02-29')
-    assert.match(await page.locator('#birthdate-error').innerText(), /date valide/)
+    assert(await page.locator('#birthdate-hint').isVisible())
+    for (const invalid of ['2025-02-29', '29/02/2025', '12/31/2001', '01/01/0000']) {
+      await date.fill(invalid)
+      assert.match(await page.locator('#birthdate-error').innerText(), /date valide/)
+    }
+    await date.fill('31/12/2099')
+    assert.match(await page.locator('#birthdate-error').innerText(), /futur/)
+    await date.fill('29/02/2000')
+    assert(await page.locator('#birthdate-error').isHidden())
   }
   await date.fill('2000-02-29')
   await page.locator('#last').fill('Dufour')

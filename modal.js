@@ -128,6 +128,12 @@ function updateBirthdateLimit() {
   birthdate.max = `${today.getFullYear()}-${month}-${day}`;
 }
 
+// WebKit on some platforms falls back to a plain text field.
+if (birthdate.type === "text") {
+  document.querySelector("#birthdate-hint").hidden = false;
+  birthdate.setAttribute("aria-describedby", "birthdate-hint");
+}
+
 const names = (input, label) => ({
   controls: [input],
   error: () =>
@@ -152,12 +158,12 @@ const fields = [
       updateBirthdateLimit();
       if (birthdate.validity.badInput) return "Saisissez une date valide.";
       if (!birthdate.value) return "Saisissez votre date de naissance.";
-      // Some engines expose date as plain text and ignore max.
-      const date = new Date(birthdate.value + "T00:00:00Z");
-      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthdate.value) {
-        return "Saisissez une date valide au format AAAA-MM-JJ.";
+      const iso = birthdate.value.trim().replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1");
+      const date = new Date(iso + "T00:00:00Z");
+      if (iso.startsWith("0000") || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
+        return "Saisissez une date valide.";
       }
-      return birthdate.value > birthdate.max
+      return iso > birthdate.max
         ? "La date de naissance ne peut pas être dans le futur."
         : "";
     },

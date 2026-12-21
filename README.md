@@ -20,6 +20,8 @@ Choisissez Boston, utilisez les données fictives et validez les conditions pour
 
 Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
 
+Sans sélecteur de date natif, la date de naissance accepte les formats JJ/MM/AAAA et AAAA-MM-JJ.
+
 Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
 
 Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étape » sur le pass et copiez le lien sélectionné. Une adresse comme `#etape-boston` met en évidence la carte de Boston. Le destinataire ouvre son propre formulaire vierge. Le lien exclut les paramètres de recherche et les données du pass.
