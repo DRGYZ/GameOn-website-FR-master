@@ -20,3 +20,9 @@ Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, test
 ### Test de régression du pass
 
 Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tournoi. Valider, choisir « Modifier mon inscription », passer à Boston et vérifier le nouveau lieu sur le pass. Fermer avec Échap puis vérifier que le bouton principal ouvre un formulaire vide et que le pass précédent a été effacé.
+
+## Échauffement arcade
+
+Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
+
+Tests du chronomètre avec horloge simulée : `node --test`.

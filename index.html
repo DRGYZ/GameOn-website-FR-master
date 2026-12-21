@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>GameOn · Marathon national de jeux vidéos</title>
+    <title>GameOn · Marathon national de jeux vidéo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="Logo.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,7 +66,7 @@
               </div>
 
               <h1 class="hero-headline">
-                Marathon national de <span>jeux vidéos</span>
+                Marathon national de <span>jeux vidéo</span>
               </h1>
 
               <p class="hero-text">
@@ -119,7 +119,7 @@
               <div class="hero-stage__scrim">
                 <div class="hero-stage__caption-kicker">Aperçu du pass</div>
                 <div class="hero-stage__caption-title">
-                  Six scènes arcade, un pass officiel à réserver
+                  Six scènes arcade, un pass à personnaliser
                 </div>
                 <div class="hero-stage__caption-sub">
                   New York · San Francisco · Seattle · Chicago · Boston · Portland
@@ -127,6 +127,19 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="container warmup" aria-labelledby="warmup-title">
+        <div>
+          <div class="section-kicker">Arcade libre · 3 manches</div>
+          <h2 class="section-title" id="warmup-title">Testez vos réflexes</h2>
+          <p id="warmup-help">Lancez une manche. Dès que « GO ! » apparaît, cliquez ou appuyez sur Espace.</p>
+        </div>
+        <div class="warmup-console">
+          <button type="button" id="reaction" aria-describedby="warmup-help">Jouer</button>
+          <p id="reaction-status" role="status">Prêt pour la première manche ?</p>
+          <ol id="reaction-scores" aria-label="Temps par manche"></ol>
         </div>
       </section>
 
@@ -547,7 +560,7 @@
     <footer id="footer-contact">
       <div class="container footer-inner">
         <p class="copyrights">
-          Copyright 2014 - 2026, GameOn Inc. · Marathon national de jeux vidéos
+          Copyright 2014 - 2026, GameOn Inc. · Marathon national de jeux vidéo
         </p>
         <p class="footer-meta">
           Navigation clavier préservée · Échap pour fermer le menu ou le formulaire
@@ -556,5 +569,6 @@
     </footer>
 
     <script src="modal.js"></script>
+    <script src="warmup.js"></script>
   </body>
 </html>
