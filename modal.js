@@ -131,7 +131,7 @@ const fields = [
   },
   {
     controls: [terms],
-    error: () => (terms.checked ? "" : "Acceptez les conditions pour continuer."),
+    error: () => (terms.checked ? "" : "Confirmez que vous avez compris le fonctionnement de la démo."),
   },
 ];
 
@@ -167,6 +167,22 @@ function validateField({ controls, error, message }) {
   return !text;
 }
 
+document.querySelector("#fill-example").addEventListener("click", () => {
+  const example = [
+    [first, "Camille"], [last, "Laurent"], [email, "camille.laurent@example.org"],
+    [birthdate, "2000-01-01"], [quantity, "0"],
+  ];
+  for (const [field, value] of example) {
+    if (!field.value && !field.validity.badInput) field.value = value;
+  }
+  if (attempted) {
+    fields.forEach(validateField);
+    updateIssues();
+  }
+  const invalid = fields.find(field => field.error());
+  (invalid?.controls[0] ?? form.querySelector("[type=submit]")).focus();
+});
+
 function updateIssues() {
   const invalid = fields.filter(({ message }) => !message.hidden);
   const count = invalid.length;
@@ -180,7 +196,7 @@ function updateIssues() {
     button.type = "button";
     button.textContent = ({
       first: "Prénom", last: "Nom", email: "E-mail", birthdate: "Naissance",
-      quantity: "Tournois", location1: "Ville", checkbox1: "Conditions",
+      quantity: "Tournois", location1: "Ville", checkbox1: "Pass démo",
     })[input.id];
     button.addEventListener("click", () => input.focus());
     return button;

@@ -918,7 +918,7 @@ dialog.bground::backdrop {
   box-shadow: inset 0 0 0 3px var(--green-bg);
 }
 
-.city-option .checkbox-input:focus-visible + .checkbox-label {
+.city-option .checkbox-input:focus + .checkbox-label {
   outline: 2px solid var(--red);
   outline-offset: 2px;
 }
@@ -1039,6 +1039,13 @@ dialog.bground::backdrop {
   cursor: pointer;
 }
 
+@media (max-height: 500px) {
+  .dialog-header { padding: 8px 12px; }
+  .dialog-kicker { display: none; }
+  .dialog-title { font-size: 16px; }
+  .dialog-body { padding: 12px; }
+}
+
 @media (max-width: 620px) {
   dialog.bground {
     width: calc(100% - 20px);
@@ -1130,7 +1137,14 @@ dialog.bground::backdrop {
   font-weight: 700;
 }
 .issue-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.issue-links button {
+.sample-pass {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.sample-pass button { color: var(--cobalt-ink); text-align: left; }
+.issue-links button { color: var(--error-ink); }
+.sample-pass button, .issue-links button {
   min-height: 32px;
   cursor: pointer;
   border: none;
@@ -1138,7 +1152,6 @@ dialog.bground::backdrop {
   text-decoration: underline;
   text-underline-offset: 3px;
   font-size: .85rem;
-  color: var(--error-ink);
 }
 
 .warmup-link {

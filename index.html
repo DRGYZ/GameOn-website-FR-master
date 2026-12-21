@@ -355,6 +355,10 @@
           <div class="dialog-body">
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
+                <div class="sample-pass">
+                  <p>Pour essayer le pass, utilisez des données fictives. Rien n’est envoyé.</p>
+                  <button type="button" id="fill-example">Compléter les champs vides avec un exemple</button>
+                </div>
                 <div class="form-issues" hidden>
                   <p role="alert"></p>
                   <div class="issue-links"></div>
@@ -397,7 +401,7 @@
                     id="email"
                     name="email"
                     autocomplete="email"
-                    placeholder="camille.laurent@exemple.fr"
+                    placeholder="camille.laurent@example.org"
                     required
                   />
                 </div>
@@ -510,7 +514,7 @@
                       required
                     />
                     <label class="checkbox2-label" for="checkbox1">
-                      J'ai lu et accepté les conditions d'utilisation.
+                      Je comprends que ce pass de démonstration ne réserve aucune place.
                     </label>
                   </div>
                   <div class="check-row">
