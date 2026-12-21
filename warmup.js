@@ -259,7 +259,7 @@
   });
   button.addEventListener("click", event => {
     // Firefox may omit modifier flags from the native keyboard click.
-    if (event && !event.detail && (shortcut || event.altKey || event.ctrlKey || event.metaKey)) return;
+    if (event && !event.detail && (shortcut || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)) return;
     // Keep native activation for assistive technology and click-only devices.
     if (event?.detail && handledRelease) {
       handledRelease = false;
@@ -271,7 +271,7 @@
   });
   button.addEventListener("keydown", (event) => {
     if (!["Enter", " "].includes(event.key)) return;
-    shortcut = event.altKey || event.ctrlKey || event.metaKey;
+    shortcut = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
     if (shortcut) return;
     event.preventDefault();
     if (event.repeat) return;

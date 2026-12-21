@@ -210,7 +210,7 @@ test("blur during a held press also consumes its trailing click", () => {
 
 test("browser shortcuts never start a round or interrupt a signal", () => {
   const { events, button, go } = game();
-  for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+  for (const modifier of ["shiftKey", "altKey", "ctrlKey", "metaKey"]) {
     events.keydown({ key: "Enter", [modifier]: true, preventDefault: assert.fail });
     events.click({ detail: 0 });
   }

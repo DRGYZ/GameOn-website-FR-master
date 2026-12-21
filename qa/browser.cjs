@@ -191,6 +191,8 @@ async function check(page) {
   await play.focus()
   await play.press('Control+Enter')
   await play.press('Control+Space')
+  await play.press('Shift+Space')
+  await play.press('Shift+Enter')
   assert.equal(await play.getAttribute('data-phase'), null)
   await audit(page, 'Échauffement')
   await page.keyboard.press('Space')
