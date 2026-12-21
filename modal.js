@@ -92,15 +92,38 @@ const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
 const ticketStage = document.querySelector("#ticket-stage");
 const stageUrl = document.querySelector("#stage-url");
-function selectStageUrl() {
-  stageUrl.focus();
-  // WebKit can move the caret after the click handler returns.
-  requestAnimationFrame(() => {
-    if (document.activeElement === stageUrl) stageUrl.select();
-  });
+const tourCity = document.querySelector("#tour-city");
+const tourUrl = document.querySelector("#tour-url");
+
+function stageLink(stop) {
+  const link = new URL(location.href);
+  link.search = "";
+  link.hash = stop.anchor;
+  // Do not share the local folder name when opening index.html directly.
+  return link.protocol === "file:" ? "index.html" + link.hash : link.href;
 }
-stageUrl.addEventListener("focus", selectStageUrl);
-stageUrl.addEventListener("click", selectStageUrl);
+
+function updateTourLink() {
+  tourUrl.value = stageLink(venues.get(tourCity.value));
+}
+for (const [city, stop] of venues) {
+  tourCity.add(new Option(city, city, false, location.hash === "#" + stop.anchor));
+}
+tourCity.addEventListener("change", updateTourLink);
+updateTourLink();
+document.querySelector("#tour-share").hidden = false;
+
+for (const field of [stageUrl, tourUrl]) {
+  const selectLink = () => {
+    field.focus();
+    // WebKit can move the caret after the click handler returns.
+    requestAnimationFrame(() => {
+      if (document.activeElement === field) field.select();
+    });
+  };
+  field.addEventListener("focus", selectLink);
+  field.addEventListener("click", selectLink);
+}
 const ticketFormat = document.querySelector("#ticket-format");
 const printTour = document.querySelector("#print-tour");
 printTour.hidden = false;
@@ -354,11 +377,7 @@ form.addEventListener("submit", (event) => {
   }
 
   const stop = venues.get(locations.value);
-  const link = new URL(location.href);
-  link.search = "";
-  link.hash = stop.anchor;
-  // Opening the static file directly must never expose the local folder name.
-  stageUrl.value = link.protocol === "file:" ? "index.html" + link.hash : link.href;
+  stageUrl.value = stageLink(stop);
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;

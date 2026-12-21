@@ -1207,7 +1207,9 @@ dialog.bground::backdrop {
 .stage-link { font-size: 14px; text-align: left; }
 .stage-link summary { cursor: pointer; font-weight: 700; padding-block: 6px; }
 .stage-link label { display: block; margin-block: 6px; }
-.stage-link input {
+#tour-share { margin-top: 16px; max-width: 38rem; }
+#tour-share :is(select, input) { min-height: 44px; font-size: 16px; background: var(--surface); color: var(--ink); }
+.stage-link input, .stage-link select {
   width: 100%;
   min-width: 0;
   font: inherit;
