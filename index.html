@@ -123,9 +123,7 @@
                 <div class="hero-stage__caption-title">
                   Six scènes arcade, un pass à personnaliser
                 </div>
-                <div class="hero-stage__caption-sub">
-                  New York · San Francisco · Seattle · Chicago · Boston · Portland
-                </div>
+                <div class="hero-stage__caption-sub"></div>
               </div>
             </div>
           </div>
@@ -161,7 +159,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="New York"
               aria-haspopup="dialog"
             >
               <span>
@@ -182,7 +179,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="San Francisco"
               aria-haspopup="dialog"
             >
               <span>
@@ -203,7 +199,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="Seattle"
               aria-haspopup="dialog"
             >
               <span>
@@ -224,7 +219,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="Chicago"
               aria-haspopup="dialog"
             >
               <span>
@@ -245,7 +239,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="Boston"
               aria-haspopup="dialog"
             >
               <span>
@@ -266,7 +259,6 @@
             <button
               type="button"
               class="stop-card modal-btn"
-              data-location="Portland"
               aria-haspopup="dialog"
             >
               <span>
@@ -442,69 +434,13 @@
                   <legend class="text-label">
                     À quel tournoi souhaitez-vous participer cette année ?
                   </legend>
-                  <div class="city-radios">
+                  <div class="city-radios"></div>
+                  <template id="city-template">
                     <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location1"
-                        name="location"
-                        value="New York"
-                        required
-                      />
-                      <label class="checkbox-label" for="location1">New York</label>
+                      <input class="checkbox-input" type="radio" name="location" required />
+                      <label class="checkbox-label"></label>
                     </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location2"
-                        name="location"
-                        value="San Francisco"
-                      />
-                      <label class="checkbox-label" for="location2">San Francisco</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location3"
-                        name="location"
-                        value="Seattle"
-                      />
-                      <label class="checkbox-label" for="location3">Seattle</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location4"
-                        name="location"
-                        value="Chicago"
-                      />
-                      <label class="checkbox-label" for="location4">Chicago</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location5"
-                        name="location"
-                        value="Boston"
-                      />
-                      <label class="checkbox-label" for="location5">Boston</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location6"
-                        name="location"
-                        value="Portland"
-                      />
-                      <label class="checkbox-label" for="location6">Portland</label>
-                    </div>
-                  </div>
+                  </template>
                 </fieldset>
 
                 <div class="formData terms-group">

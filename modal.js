@@ -52,14 +52,28 @@ nav.addEventListener("keydown", (event) => {
 });
 
 const { first, last, email, birthdate, quantity } = form.elements;
-const locations = form.elements.namedItem("location");
-const venues = new Map(Array.from(document.querySelectorAll(".stop-card"), (card) => [
-  card.dataset.location, {
+// The visible tour cards supply the same choices, dates and formats everywhere.
+const venues = new Map();
+const options = document.querySelector(".city-radios");
+const template = document.querySelector("#city-template");
+document.querySelectorAll(".stop-card").forEach((card, index) => {
+  const city = card.querySelector(".stop-card__city").textContent.trim();
+  const option = template.content.cloneNode(true);
+  const radio = option.querySelector("input");
+  const label = option.querySelector("label");
+  radio.id = label.htmlFor = `location${index + 1}`;
+  radio.value = label.textContent = city;
+  options.append(option);
+  card.dataset.location = city;
+  venues.set(city, {
+    radio,
     venue: card.querySelector(".stop-card__meta").textContent,
     format: card.querySelector(".stop-card__meta:last-child").textContent,
     stage: card.querySelector(".stop-card__top span").textContent,
-  },
-]));
+  });
+});
+document.querySelector(".hero-stage__caption-sub").textContent = [...venues.keys()].join(" · ");
+const locations = form.elements.namedItem("location");
 const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
 const ticketStage = document.querySelector("#ticket-stage");
@@ -67,8 +81,9 @@ const ticketFormat = document.querySelector("#ticket-format");
 document.querySelector("#print-pass").addEventListener("click", () => window.print());
 
 function updateVenue() {
-  summary.textContent = venues.has(locations.value)
-    ? locations.value + " · " + venues.get(locations.value).venue
+  const stop = venues.get(locations.value);
+  summary.textContent = stop
+    ? `${locations.value} · ${stop.venue} · ${stop.format}`
     : "Choisissez une ville pour voir les dates et le lieu.";
 }
 
@@ -218,11 +233,8 @@ function clearValidationErrors() {
 
 document.querySelectorAll(".modal-btn").forEach((button) => {
   button.addEventListener("click", () => {
-    const preselectedCity = button.dataset.location;
-    if (preselectedCity) {
-      const radio = Array.from(locations).find((item) => item.value === preselectedCity);
-      if (radio) radio.checked = true;
-    }
+    const stop = venues.get(button.dataset.location);
+    if (stop) stop.radio.checked = true;
     updateVenue();
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
@@ -237,8 +249,8 @@ dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
   // A stray tap outside the form must not discard a partially completed pass.
   // Escape and the explicit close button always dismiss and clear it.
-  if (!formBody.hidden && (terms.checked || reminder.checked ||
-      [first, last, email, birthdate, quantity].some(input => input.value))) return;
+  if (!formBody.hidden && (locations.value || terms.checked || reminder.checked ||
+      [first, last, email, birthdate, quantity].some(input => input.value || input.validity.badInput))) return;
   dialog.close();
 });
 

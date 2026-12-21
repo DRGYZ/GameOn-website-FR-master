@@ -13,7 +13,7 @@ Depuis la racine du dépôt, lancer `python -m http.server 8000` puis ouvrir `ht
 - `modal.js` : ouverture, navigation et validation du formulaire.
 - `DM_Sans/` : police locale et licence.
 
-Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Les dates et lieux du pass proviennent des cartes de tournoi. Le joueur peut corriger sa sélection avant fermeture. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
+Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
 
 Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, tester un formulaire vide, une inscription valide et la fermeture avec Échap. Sur mobile, vérifier aussi l’ouverture du menu au clavier.
 
