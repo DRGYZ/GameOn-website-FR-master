@@ -93,17 +93,25 @@ for (const city of venues.keys()) {
 }
 // Following a stage link can reuse the current document. Keep the public
 // link in sync without changing the private form or its selected city.
-function syncTourCity() {
+const tourShare = document.querySelector("#tour-share");
+tourShare.hidden = false;
+function syncTourCity(saved) {
   const target = document.querySelector(".stop-card:target");
-  if (target) tourCity.value = target.dataset.location;
+  const city = saved?.stage && [...venues.keys()].find(name => venues.get(name).anchor === saved.stage);
+  if (city) {
+    tourCity.value = city;
+    tourShare.open = saved.open === true;
+  } else if (target) tourCity.value = target.dataset.location;
   else if (location.hash.startsWith("#etape-")) tourCity.selectedIndex = -1;
   updateTourLink();
 }
-window.addEventListener("hashchange", syncTourCity);
+// A queued toggle from the page we just left can arrive before hashchange.
+// Restore the panel during traversal so it cannot overwrite the next entry.
+window.addEventListener("popstate", event => {
+  if (event.state?.programme) syncTourCity(event.state.programme);
+});
+window.addEventListener("hashchange", () => syncTourCity(history.state?.programme));
 tourCity.addEventListener("change", updateTourLink);
-syncTourCity();
-const tourShare = document.querySelector("#tour-share");
-tourShare.hidden = false;
 
 // Only the public programme belongs to this history entry. The chosen city
 // in a private pass can differ, and must never populate the sharing field.
@@ -117,15 +125,9 @@ function rememberProgramme() {
 }
 tourCity.addEventListener("change", rememberProgramme);
 tourShare.addEventListener("toggle", rememberProgramme);
-if (history.state?.programme && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
-  const saved = history.state?.programme;
-  const city = [...venues.keys()].find(name => venues.get(name).anchor === saved?.stage);
-  if (city) {
-    tourCity.value = city;
-    tourShare.open = saved.open === true;
-    updateTourLink();
-  }
-}
+const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+syncTourCity(reloaded ? null : history.state?.programme);
+if (reloaded && history.state?.programme) rememberProgramme();
 
 for (const field of [stageUrl, tourUrl]) {
   const selectLink = () => {

@@ -92,6 +92,8 @@ async function check(page) {
   await page.locator('#reaction:focus').waitFor()
   assert(await signup.evaluate(el => el.isConnected))
   assert.match(await page.locator('#reaction-status').innerText(), /première manche/)
+  // Check real navigation timing before installing the reaction game's fake clock.
+  await checkProgrammeHistory(page)
   await page.goto(origin + '/?source=test')
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })
@@ -543,3 +545,27 @@ run().catch(error => {
   console.error(error)
   process.exitCode = 1
 })
+
+async function checkProgrammeHistory(page) {
+  await page.goto(origin + '/#etape-boston')
+  const cities = page.locator('.hero-stage__cities a')
+  const publicLink = page.locator('#tour-url')
+  await page.locator('#tour-share summary').click()
+  await page.locator('#tour-city').selectOption('New York')
+  await cities.filter({ hasText: 'San Francisco' }).press('Enter')
+  await page.waitForFunction(() => document.querySelector('#tour-city').value === 'San Francisco')
+  await page.locator('#tour-share summary').click()
+  await page.waitForFunction(() => history.state?.programme?.open === false)
+  await page.goBack()
+  await page.locator('#tour-share[open]').waitFor()
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-new-york')
+  await page.locator('.btn-signup').filter({ hasText: 'Boston' }).waitFor()
+  await page.goForward()
+  await page.waitForFunction(() => !document.querySelector('#tour-share').open)
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-san-francisco')
+  await page.goBack()
+  await page.locator('#tour-share[open]').waitFor()
+  await page.reload()
+  await page.locator('#etape-boston:focus').waitFor()
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
+}

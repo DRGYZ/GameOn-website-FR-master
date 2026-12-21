@@ -16,7 +16,7 @@ Un lien d’étape inconnu propose de revenir aux six villes. Le formulaire s’
 
 « Imprimer le programme » réunit les six étapes sur une feuille. Le programme utilise les mêmes cartes que le site et reste disponible avant de remplir le formulaire.
 
-Au retour avec le bouton Précédent, le programme retrouve la ville choisie dans le panneau de partage. Seuls son identifiant public et l’ouverture de ce panneau sont conservés dans l’entrée d’historique. Le formulaire et le pass sont effacés en quittant la page.
+Les boutons Précédent et Suivant retrouvent la ville choisie dans le panneau de partage, même entre deux étapes du programme. Une actualisation reprend la ville du lien. Seuls son identifiant public et l’ouverture de ce panneau sont conservés dans l’entrée d’historique. Le formulaire et le pass sont effacés en quittant la page.
 
 Si le pass ou le défi met plus de trois secondes à charger, un message signale l’attente. En cas d’échec du téléchargement, « Réessayer » relance seulement le module concerné. Sur mobile, les liens de navigation restent accessibles pendant le chargement du formulaire, si son script échoue ou si JavaScript est désactivé. Échap ferme le menu actif et rend le focus au bouton Menu.
 
