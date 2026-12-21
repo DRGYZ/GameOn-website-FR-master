@@ -8,26 +8,40 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 Depuis la racine du dépôt, lancer `python -m http.server 8000` puis ouvrir `http://localhost:8000`. Aucun paquet ni build nécessaire.
 
-- `index.html` : page, menu mobile et formulaire.
-- `modal.css` : styles de la page et de la fenêtre d’inscription.
-- `modal.js` : ouverture, navigation et validation du formulaire.
-- `DM_Sans/` : police locale et licence.
+## Préparer un pass de démonstration
+
+Choisissez Boston, utilisez les données fictives et validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.
+
+![Pass de démonstration pour le tournoi Universités à Boston, au Seaport Lab](docs/screenshots/pass.png)
 
 Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
 
-Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, tester un formulaire vide, une inscription valide et la fermeture avec Échap. Sur mobile, vérifier aussi l’ouverture du menu au clavier.
+Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
 
-### Test de régression du pass
-
-Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tournoi. Valider, choisir « Modifier », passer à Boston et vérifier le nouveau lieu sur le pass. Fermer avec Échap puis vérifier que le bouton principal ouvre un formulaire vide et que le pass précédent a été effacé.
+Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
 
 ## Échauffement arcade
 
 Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. Un faux départ ou une perte de focus annule la manche en cours. Le temps est mesuré au début de la pression. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. L’inscription est indépendante du jeu.
 
+## Fichiers et polices
+
+- `index.html` : page, menu mobile et formulaire.
+- `modal.css` : styles de la page et de la fenêtre d’inscription.
+- `modal.js` : ouverture, navigation et validation du formulaire.
+- `DM_Sans/` : police locale et licence.
+
+Les polices variables Space Grotesk, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `fonts/`. Le navigateur charge les polices depuis le site.
+
+## Vérifier
+
+Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, tester un formulaire vide, une inscription valide et la fermeture avec Échap. Sur mobile, vérifier aussi l’ouverture du menu au clavier.
+
 Tests du chronomètre avec horloge simulée : `node --test`.
 
-Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
+### Test de régression du pass
+
+Ouvrir New York, vérifier Pier 57, remplir avec des données fictives et 0 tournoi. Valider, choisir « Modifier », passer à Boston et vérifier le nouveau lieu sur le pass. Fermer avec Échap puis vérifier que le bouton principal ouvre un formulaire vide et que le pass précédent a été effacé.
 
 ## Parcours navigateur facultatif
 
@@ -50,7 +64,3 @@ node qa/browser.cjs webkit
 ```
 
 Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
-
-Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
-
-Les polices variables Space Grotesk, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `fonts/`. Le navigateur charge les polices depuis le site.
