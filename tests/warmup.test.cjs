@@ -6,7 +6,9 @@ const path = require("node:path");
 
 function game() {
   const events = {};
-  const button = { dataset: {}, addEventListener: (key, fn) => { events[key] = fn; } };
+  const button = { dataset: {},
+    getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 80 }),
+    addEventListener: (key, fn) => { events[key] = fn; } };
   const scores = [];
   const status = {};
   const elements = { "#reaction": button, "#reaction-status": status,
@@ -71,4 +73,39 @@ test("press duration does not inflate the recorded reaction", () => {
   advance(150);
   events.click({ detail: 1 });
   assert.deepEqual(scores, ["180 ms"]);
+});
+
+test("long holds finish on pointerup even when the browser omits click", () => {
+  const { events, go, status, scores, advance, button } = game();
+  const press = { isPrimary: true, button: 0, clientX: 20, clientY: 10 };
+  events.pointerdown(press);
+  events.pointerup(press);
+  events.click({ detail: 1 });
+  assert.equal(button.dataset.phase, "waiting");
+  events.pointerdown(press);
+  advance(1500);
+  go();
+  events.pointerup(press);
+  assert.match(status.textContent, /Trop tôt/);
+  assert.deepEqual(scores, []);
+});
+
+test("cancelled gestures and releases outside the target do not score or restart", () => {
+  const { events, go, scores, advance, button } = game();
+  const press = { isPrimary: true, button: 0, clientX: 20, clientY: 10 };
+  events.click();
+  go();
+  events.pointerdown(press);
+  events.pointercancel();
+  events.pointerup(press);
+  events.pointerdown(press);
+  events.pointerup({ ...press, clientX: -1 });
+  assert.deepEqual(scores, []);
+  advance(182);
+  events.pointerdown(press);
+  advance(400);
+  events.pointerup(press);
+  events.click({ detail: 1 });
+  assert.deepEqual(scores, ["182 ms"]);
+  assert.equal(button.dataset.phase, "idle");
 });

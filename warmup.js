@@ -51,14 +51,31 @@
     }, 1400 + Math.random() * 2600);
   }
 
-  // Use the time of the press, like keyboard input, but wait for a click
-  // to commit it. Scrolling or dragging off the target never scores.
+  // Some engines omit click after a long hold. Commit on release over the
+  // button, but measure from pointerdown so a pre-signal hold cannot score.
   let pointerStart;
+  let handledRelease = false;
   button.addEventListener("pointerdown", event => {
-    pointerStart = event.isPrimary && event.button === 0 ? performance.now() : undefined;
+    if (!event.isPrimary || event.button !== 0) return;
+    handledRelease = false;
+    pointerStart = performance.now();
   });
   button.addEventListener("pointercancel", () => { pointerStart = undefined; });
+  button.addEventListener("pointerup", event => {
+    if (!event.isPrimary || event.button !== 0 || pointerStart === undefined) return;
+    const pressedAt = pointerStart;
+    pointerStart = undefined;
+    handledRelease = true;
+    const rect = button.getBoundingClientRect();
+    if (event.clientX >= rect.left && event.clientX < rect.right &&
+        event.clientY >= rect.top && event.clientY < rect.bottom) play(pressedAt);
+  });
   button.addEventListener("click", event => {
+    // Keep native activation for assistive technology and click-only devices.
+    if (event?.detail && handledRelease) {
+      handledRelease = false;
+      return;
+    }
     const pressedAt = event?.detail ? pointerStart : undefined;
     pointerStart = undefined;
     play(pressedAt);
