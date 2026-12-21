@@ -9,6 +9,7 @@
   const times = [];
   let phase = "idle";
   let timer;
+  let frame;
   let start;
 
   function display(next, label, message) {
@@ -21,6 +22,7 @@
   function cancel(message) {
     if (phase === "idle") return;
     clearTimeout(timer);
+    cancelAnimationFrame(frame);
     display("idle", "Réessayer", message);
   }
 
@@ -54,8 +56,12 @@
     }
     display("waiting", "Patientez…", "Manche " + (times.length + 1) + " sur 3");
     timer = setTimeout(() => {
-      display("ready", "GO !", "Maintenant !");
-      start = performance.now();
+      // A timer can fire between frames. Start with the rendering update
+      // that reveals GO, keeping a press before that frame a false start.
+      frame = requestAnimationFrame(() => {
+        display("ready", "GO !", "Maintenant !");
+        start = performance.now();
+      });
     }, 1400 + Math.random() * 2600);
   }
 

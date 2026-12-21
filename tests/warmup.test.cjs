@@ -16,16 +16,28 @@ function game() {
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
+  let frame;
+  function paint() {
+    const callback = frame;
+    frame = null;
+    callback?.();
+  }
+  function go() {
+    signal();
+    paint();
+  }
   runInNewContext(readFileSync(path.join(__dirname, "../warmup.js"), "utf8"), {
     document: { querySelector: key => elements[key], createElement: () => ({}), addEventListener() {} },
     window: { addEventListener() {} },
     performance: { now: () => now },
     setTimeout: fn => { signal = fn; },
     clearTimeout: () => { signal = null; },
+    requestAnimationFrame: fn => { frame = fn; return 1; },
+    cancelAnimationFrame: () => { frame = null; },
   });
-  return { events, button, status, best, scores, advance(ms) { now += ms; }, go() { signal(); }, run(ms) {
+  return { events, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
-    signal();
+    go();
     now += ms;
     events.click();
   } };
@@ -128,4 +140,21 @@ test("only complete sets can improve the best median on this page", () => {
   assert.match(best.textContent, /270 ms/);
   assert.match(status.textContent, /Nouvelle/);
   assert(game().best.hidden);
+});
+
+test("a delayed frame adds no reaction time and can still be cancelled", () => {
+  const { events, button, advance, expire, paint, scores } = game();
+  events.click();
+  expire();
+  assert.equal(button.dataset.phase, "waiting");
+  events.click();
+  paint();
+  assert.equal(button.dataset.phase, "idle");
+  events.click();
+  expire();
+  advance(120);
+  paint();
+  advance(210);
+  events.click();
+  assert.deepEqual(scores, ["210 ms"]);
 });

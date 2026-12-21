@@ -69,6 +69,8 @@ async function check(page) {
   for (let i = 0; i < 3; i++) {
     await play.press('Enter')
     await page.clock.fastForward(4100)
+    await page.clock.runFor(40)
+    assert.equal(await play.getAttribute('data-phase'), 'ready')
     await play.press('Space')
   }
   assert.equal(await page.locator('#reaction-scores li').count(), 3)
