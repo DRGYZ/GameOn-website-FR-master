@@ -61,6 +61,7 @@ nav.addEventListener("keydown", (event) => {
 
 const { first, last, email, birthdate, quantity } = form.elements;
 // The visible tour cards supply the same choices, dates and formats everywhere.
+const edition = document.querySelector("#edition").dateTime;
 const venues = new Map();
 const options = document.querySelector(".city-radios");
 const template = document.querySelector("#city-template");
@@ -102,7 +103,7 @@ document.querySelector("#print-pass").addEventListener("click", () => window.pri
 function updateVenue() {
   const stop = venues.get(locations.value);
   summary.textContent = stop
-    ? `${locations.value} · ${stop.venue} · ${stop.format}`
+    ? `${locations.value} ${edition} · ${stop.venue} · ${stop.format}`
     : "Choisissez une ville pour voir les dates et le lieu.";
 }
 
@@ -333,7 +334,7 @@ form.addEventListener("submit", (event) => {
   link.hash = stop.anchor;
   stageUrl.value = link.href;
   ticketVenue.textContent = stop.venue;
-  ticketStage.textContent = stop.stage;
+  ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
   ticketReminder.textContent = reminder.checked ? "Oui" : "Non";
   formBody.hidden = true;

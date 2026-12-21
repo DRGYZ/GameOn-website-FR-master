@@ -105,7 +105,7 @@ async function check(page) {
   await page.locator('label[for=location5]').click()
   await submit.click()
   assert.match(await page.locator('#ticket-venue').innerText(), /Seaport/)
-  assert.match(await page.locator('#ticket-stage').innerText(), /05/)
+  assert.match(await page.locator('#ticket-stage').innerText(), /05.*2026/)
   await page.locator('.stage-link summary').click()
   const url = page.locator('#stage-url')
   await url.click()

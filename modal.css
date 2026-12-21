@@ -511,10 +511,11 @@ input:focus-visible,
   }
 
   .hero-content {
-    padding: 20px 18px;
-    gap: 16px;
+    padding: 16px;
+    gap: 12px;
   }
 
+  .hero-actions { gap: 8px; }
   .hero-headline {
     overflow-wrap: anywhere;
     font-size: 2rem;
