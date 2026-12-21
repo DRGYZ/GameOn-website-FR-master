@@ -1034,3 +1034,23 @@ dialog.bground::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+#questions details {
+  border-bottom: 2px solid var(--ink);
+  padding: 1rem 0;
+  line-height: 1.6;
+}
+#questions summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#questions details[open] summary { margin-bottom: .5rem; }
+#stop-summary {
+  margin-top: 1rem;
+  font: 600 .85rem/1.5 var(--font-mono);
+}
+.success-ticket strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

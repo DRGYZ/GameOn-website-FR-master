@@ -47,10 +47,9 @@
 
           <div id="nav-links">
             <a href="#top" class="active"><span>Accueil</span></a>
-            <a href="#evenement"><span>Détails de l'évènement</span></a>
-            <a href="#format"><span>À propos</span></a>
-            <a href="#footer-contact"><span>Contact</span></a>
-            <a href="#evenement"><span>Évènements passés</span></a>
+            <a href="#evenement"><span>Les 6 tournois</span></a>
+            <a href="#format"><span>Comment participer</span></a>
+            <a href="#questions"><span>Questions fréquentes</span></a>
           </div>
         </nav>
       </div>
@@ -308,11 +307,29 @@
         </div>
       </section>
 
+      <section class="section-block" id="questions">
+        <div class="container">
+          <h2 class="section-title">Questions fréquentes</h2>
+          <details>
+            <summary>Est-ce une vraie réservation ?</summary>
+            Non. Vous pouvez essayer le parcours avec des données fictives. Aucun e-mail ne sera envoyé et aucune place ne sera réservée.
+          </details>
+          <details>
+            <summary>Comment changer de ville ?</summary>
+            Choisissez une autre étape dans le formulaire. Vous pouvez aussi modifier votre pass avant de fermer la fenêtre.
+          </details>
+          <details>
+            <summary>Je débute, que dois-je saisir ?</summary>
+            Indiquez 0 si vous n’avez encore jamais participé à un tournoi.
+          </details>
+        </div>
+      </section>
+
       <dialog class="bground" aria-labelledby="dialog-title">
         <div class="content">
           <div class="dialog-header">
             <div>
-              <div class="dialog-kicker">Arcade Festival · Pass officiel</div>
+              <div class="dialog-kicker">Arcade Festival · Pass démo</div>
               <h2 class="dialog-title" id="dialog-title">Inscription au marathon GameOn</h2>
             </div>
             <button
@@ -491,6 +508,7 @@
                   </div>
                 </div>
 
+                <p id="stop-summary" aria-live="polite"></p>
                 <div class="dialog-actions">
                   <input class="btn-submit" type="submit" value="C'est parti" />
                 </div>
@@ -498,8 +516,8 @@
             </div>
 
             <div class="success-message" hidden>
-              <div class="success-badge">INSCRIPTION VALIDÉE</div>
-              <p class="success-heading" tabindex="-1">Merci pour votre inscription</p>
+              <div class="success-badge">PASS DÉMO · AUCUNE RÉSERVATION</div>
+              <p class="success-heading" tabindex="-1">Votre pass joueur</p>
               <div class="success-ticket">
                 <div class="success-ticket__row">
                   <span>Joueur</span>
@@ -510,10 +528,15 @@
                   <strong id="ticket-city">-</strong>
                 </div>
                 <div class="success-ticket__row">
+                  <span>Date et lieu</span>
+                  <strong id="ticket-venue"></strong>
+                </div>
+                <div class="success-ticket__row">
                   <span>Tournois précédents</span>
                   <strong id="ticket-qty">-</strong>
                 </div>
               </div>
+              <button type="button" class="btn-submit" id="edit-pass">Modifier mon inscription</button>
               <button type="button" class="btn-close">Fermer</button>
             </div>
           </div>

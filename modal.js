@@ -8,6 +8,17 @@ const ticketName = document.querySelector("#ticket-name");
 const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
+function syncNavigation() {
+  for (const link of nav.querySelectorAll("#nav-links a")) {
+    const current = link.hash === (location.hash || "#top");
+    link.classList.toggle("active", current);
+    if (current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", syncNavigation);
+syncNavigation();
+
 function setMenu(open) {
   nav.classList.toggle("responsive", open);
   menuButton.setAttribute("aria-expanded", String(open));
@@ -34,6 +45,25 @@ nav.addEventListener("keydown", (event) => {
 
 const { first, last, email, birthdate, quantity } = form.elements;
 const locations = form.elements.namedItem("location");
+const venues = new Map(Array.from(document.querySelectorAll(".stop-card"), (card) => [
+  card.dataset.location, card.querySelector(".stop-card__meta").textContent,
+]));
+const summary = document.querySelector("#stop-summary");
+const ticketVenue = document.querySelector("#ticket-venue");
+
+function updateVenue() {
+  summary.textContent = venues.has(locations.value)
+    ? locations.value + " · " + venues.get(locations.value)
+    : "Choisissez une ville pour voir les dates et le lieu.";
+}
+
+for (const radio of locations) radio.addEventListener("change", updateVenue);
+document.querySelector("#edit-pass").addEventListener("click", () => {
+  confirmation.hidden = true;
+  formBody.hidden = false;
+  form.querySelector(":checked[name=location]").focus();
+});
+
 const terms = document.querySelector("#checkbox1");
 
 const names = (input, label) => ({
@@ -137,6 +167,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
         }
       }
     }
+    updateVenue();
     dialog.showModal();
   });
 });
@@ -153,6 +184,7 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   form.reset();
+  for (const field of [ticketName, ticketCity, ticketQty, ticketVenue, summary]) field.textContent = "";
   clearValidationErrors();
   confirmation.hidden = true;
   formBody.hidden = false;
@@ -176,6 +208,7 @@ form.addEventListener("submit", (event) => {
     ticketQty.textContent = quantity.value;
   }
 
+  ticketVenue.textContent = venues.get(locations.value);
   formBody.hidden = true;
   confirmation.hidden = false;
   confirmation.querySelector("p").focus();
