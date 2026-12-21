@@ -88,9 +88,12 @@ async function check(page) {
   await page.keyboard.press('Space')
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   await play.click()
+  assert.equal(await play.getAttribute('data-phase'), 'waiting')
+  assert(await play.evaluate(el => el.matches(':focus')))
   const bounds = await play.boundingBox()
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
   await page.mouse.down()
+  // This real hold includes a random delay of up to four seconds and a paint.
   await page.locator('#reaction[data-phase=ready]').waitFor()
   await page.mouse.up()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)

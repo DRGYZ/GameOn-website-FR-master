@@ -158,3 +158,45 @@ test("a delayed frame adds no reaction time and can still be cancelled", () => {
   events.click();
   assert.deepEqual(scores, ["210 ms"]);
 });
+
+test("a second pointer cannot cancel a primary false start", () => {
+  const { events, go, status, scores, advance } = game();
+  const press = { pointerId: 1, isPrimary: true, button: 0, clientX: 20, clientY: 10 };
+  events.click();
+  events.pointerdown(press);
+  events.pointercancel({ pointerId: 2 });
+  advance(300);
+  go();
+  advance(120);
+  events.pointerup(press);
+  events.click({ detail: 1 });
+  assert.match(status.textContent, /Trop tôt/);
+  assert.deepEqual(scores, []);
+});
+
+test("releasing a pointer after keyboard activation cannot start another round", () => {
+  const { events, go, scores, advance, button } = game();
+  const press = { pointerId: 1, isPrimary: true, button: 0, clientX: 20, clientY: 10 };
+  events.click();
+  go();
+  advance(200);
+  events.pointerdown(press);
+  advance(20);
+  events.keydown({ key: " ", preventDefault() {} });
+  events.pointerup(press);
+  events.click({ detail: 1 });
+  assert.deepEqual(scores, ["220 ms"]);
+  assert.equal(button.dataset.phase, "idle");
+});
+
+test("blur during a held press also consumes its trailing click", () => {
+  const { events, button, status } = game();
+  const press = { pointerId: 7, isPrimary: true, button: 0, clientX: 20, clientY: 10 };
+  events.click();
+  events.pointerdown(press);
+  events.blur();
+  events.pointerup(press);
+  events.click({ detail: 1 });
+  assert.equal(button.dataset.phase, "idle");
+  assert.match(status.textContent, /interrompue/);
+});

@@ -67,18 +67,28 @@
 
   // Some engines omit click after a long hold. Commit on release over the
   // button, but measure from pointerdown so a pre-signal hold cannot score.
-  let pointerStart;
+  let press;
   let handledRelease = false;
+  // WebKit can move focus to the parent section on mousedown. Keep a
+  // keyboard-to-mouse switch inside the same round without suppressing blur
+  // when the player actually leaves the game.
+  button.addEventListener("mousedown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    button.focus({ preventScroll: true });
+  });
   button.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
     handledRelease = false;
-    pointerStart = performance.now();
+    press = { id: event.pointerId, time: performance.now() };
   });
-  button.addEventListener("pointercancel", () => { pointerStart = undefined; });
+  button.addEventListener("pointercancel", event => {
+    if (press?.id === event?.pointerId) press = undefined;
+  });
   button.addEventListener("pointerup", event => {
-    if (!event.isPrimary || event.button !== 0 || pointerStart === undefined) return;
-    const pressedAt = pointerStart;
-    pointerStart = undefined;
+    if (!event.isPrimary || event.button !== 0 || !press || press.id !== event.pointerId) return;
+    const pressedAt = press.time;
+    press = undefined;
     handledRelease = true;
     const rect = button.getBoundingClientRect();
     if (event.clientX >= rect.left && event.clientX < rect.right &&
@@ -90,17 +100,24 @@
       handledRelease = false;
       return;
     }
-    const pressedAt = event?.detail ? pointerStart : undefined;
-    pointerStart = undefined;
+    const pressedAt = event?.detail ? press?.time : undefined;
+    press = undefined;
     play(pressedAt);
   });
   button.addEventListener("keydown", (event) => {
     if (!["Enter", " "].includes(event.key)) return;
     event.preventDefault();
-    if (!event.repeat) play();
+    if (event.repeat) return;
+    // A held pointer released after a keyboard score belongs to the old round.
+    if (press) {
+      press = undefined;
+      handledRelease = true;
+    }
+    play();
   });
   const interrupt = () => {
-    pointerStart = undefined;
+    if (press) handledRelease = true;
+    press = undefined;
     cancel("Manche interrompue. Vos temps sont conservés.");
   };
   button.addEventListener("blur", interrupt);
