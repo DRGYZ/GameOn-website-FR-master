@@ -654,17 +654,22 @@
         function request() {
           const script = document.createElement("script");
           script.src = source;
+          const slow = setTimeout(() => {
+            status.textContent = label + " en cours de chargement. Le programme reste accessible.";
+          }, 3000);
           script.onerror = () => {
+            clearTimeout(slow);
             script.remove();
             status.textContent = label + " indisponible.";
             retry.hidden = false;
             retry.removeAttribute("aria-disabled");
           };
           script.onload = () => {
+            clearTimeout(slow);
             if (control.disabled) {
               status.textContent = label + " indisponible. Rechargez la page pour réessayer.";
-            } else if (!retry.hidden) {
-              status.textContent = original;
+            } else {
+              if (status.textContent !== original) status.textContent = original;
               if (document.activeElement === retry) control.focus();
             }
             retry.remove();

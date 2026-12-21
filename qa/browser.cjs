@@ -51,11 +51,16 @@ async function check(page) {
     if (await earlyMenu.isVisible()) await earlyMenu.click()
     assert.equal(await page.locator('#nav-links a:visible').count(), 4)
     await page.locator('#nav-links a').last().focus()
+    if (page.viewportSize().width === 320) {
+      await page.getByText(/Pass en cours de chargement/).waitFor({ timeout: 7000 })
+      assert(await page.locator('#reaction').isEnabled())
+    }
   } finally {
     release()
   }
   await page.locator('.btn-signup:enabled').waitFor()
   assert(await page.locator('#nav-links a:focus').isVisible())
+  assert.match(await page.locator('#signup-demo').innerText(), /sans envoi/)
 
   await page.route('**/modal.js', route => route.fulfill({ status: 503 }))
   await page.goto(origin)
