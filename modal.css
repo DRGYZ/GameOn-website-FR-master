@@ -1412,6 +1412,8 @@ dialog.bground::backdrop {
 html:not(.js) :is(#arcade, #signup-demo, .btn-signup, .warmup-link, .stop-card__cta) { display: none; }
 
 @media screen and (pointer: coarse) {
+  .btn-submit { font-size: max(1rem, 16px); }
+  .stage-link summary { min-height: 44px; }
   .brand-link, .icon, #nav-links a, .warmup-link, .sample-pass button,
   .issue-links button, .check-row .checkbox2-label { min-height: 44px; }
   .issue-links button { min-width: 44px; }
