@@ -507,7 +507,7 @@ input:focus-visible,
   flex: 1;
   min-height: 260px;
   background:
-    url("./bg_img.jpg") center 35% / cover no-repeat,
+    url("./bg_img.webp") center 35% / cover no-repeat,
     repeating-linear-gradient(-45deg, transparent 0 22px, #121316 22px 26px),
     linear-gradient(110deg, #ce1027, #731027 55%, #121316);
 }
