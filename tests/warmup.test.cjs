@@ -314,3 +314,16 @@ test("queued keyboard and pointer events score the press, including a queued fal
   key(1750000000000);
   assert.deepEqual(scores, ["200 ms", "170 ms", "250 ms"]);
 });
+
+test("the optional pass result belongs to a completed solo series or both duel players", () => {
+  const { run, button, duel } = game();
+  assert.equal(button.dataset.result, undefined);
+  [220, 290, 200].forEach(run);
+  assert.equal(button.dataset.result, "220 ms");
+  duel.click();
+  assert.equal(button.dataset.result, undefined);
+  [201, 202, 205].forEach(run);
+  assert.equal(button.dataset.result, "J1 220 ms · J2 202 ms");
+  run(222);
+  assert.equal(button.dataset.result, undefined);
+});

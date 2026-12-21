@@ -83,6 +83,7 @@
   }
 
   function resetRounds() {
+    delete button.dataset.result;
     times.length = 0;
     scores.replaceChildren();
     duel.hidden = true;
@@ -122,6 +123,11 @@
         best.hidden = false;
         best.textContent = "Meilleure médiane · " + bestMedian + " ms";
         const result = "Médiane " + median + " ms · Meilleur temps " + Math.min(...times) + " ms";
+        // The pass can opt into this finished series. Keep both players in
+        // a duel so we never assign another player's record to a visitor.
+        button.dataset.result = opponent == null
+          ? median + " ms"
+          : "J1 " + opponent + " ms · J2 " + median + " ms";
         previousMedian = median;
         duel.hidden = false;
         target.hidden = true;

@@ -378,7 +378,23 @@ dialog.addEventListener("click", (event) => {
   dialog.close();
 });
 
+const showArcade = document.querySelector("#show-arcade");
+const arcadeChoice = document.querySelector("#arcade-choice");
+const resultLabel = document.querySelector("#arcade-result");
+const resultRow = document.querySelector("#arcade-row");
+const ticketArcade = document.querySelector("#ticket-arcade");
+
+function updateArcadeRow() {
+  resultRow.hidden = !showArcade.checked || !resultLabel.textContent;
+  ticketArcade.textContent = resultRow.hidden ? "" : resultLabel.textContent;
+}
+showArcade.addEventListener("change", updateArcadeRow);
+
 function clearPass() {
+  showArcade.checked = false;
+  resultLabel.textContent = "";
+  arcadeChoice.hidden = true;
+  updateArcadeRow();
   form.reset();
   stageUrl.value = "";
   stageUrl.closest("details").open = false;
@@ -431,6 +447,10 @@ form.addEventListener("submit", (event) => {
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
   ticketReminder.textContent = reminder.checked ? "Oui" : "Non";
+  const result = document.querySelector("#reaction").dataset.result;
+  resultLabel.textContent = result || "";
+  arcadeChoice.hidden = !result;
+  updateArcadeRow();
   formBody.hidden = true;
   confirmation.hidden = false;
   dialog.querySelector(".dialog-body").scrollTop = 0;
