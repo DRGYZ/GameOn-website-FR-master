@@ -413,3 +413,19 @@ test("clear times cancels a queued rematch and removes both players from the nex
   assert.equal(button.dataset.result, "350 ms");
   assert.match(best.textContent, /350 ms/);
 });
+
+test("Escape interrupts a signal without throwing away completed rounds or accepting a held pointer", () => {
+  const { events, button, run, scores, go } = game();
+  run(222);
+  events.click();
+  go();
+  events.pointerdown({ pointerId: 1, isPrimary: true, button: 0 });
+  events.keydown({ key: "Escape", preventDefault() {} });
+  events.pointerup({ pointerId: 1, isPrimary: true, button: 0, clientX: 10, clientY: 10 });
+  events.click({ detail: 1 });
+  assert.equal(button.dataset.phase, "idle");
+  assert.deepEqual(scores, ["222 ms"]);
+  events.keydown({ key: "Escape", preventDefault: assert.fail });
+  run(300);
+  assert.deepEqual(scores, ["222 ms", "300 ms"]);
+});

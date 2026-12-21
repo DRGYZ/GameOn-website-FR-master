@@ -195,6 +195,10 @@ async function check(page) {
   await play.press('Shift+Enter')
   assert.equal(await play.getAttribute('data-phase'), null)
   await audit(page, 'Échauffement')
+  await play.press('Enter')
+  await play.press('Escape')
+  assert.equal(await play.getAttribute('data-phase'), 'idle')
+  assert(await play.evaluate(el => el.matches(':focus')))
   await page.keyboard.press('Space')
   await page.keyboard.press('Space')
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
@@ -533,6 +537,11 @@ async function checkTouch(page) {
   assert.equal(await play.getAttribute('data-phase'), 'waiting')
   await play.tap()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
+  await play.tap()
+  await page.locator('#reaction[data-phase=ready]').waitFor()
+  await play.tap()
+  assert.equal(await page.locator('#reaction-scores li').count(), 1)
+  assert.equal(await play.getAttribute('data-phase'), 'idle')
 }
 
 async function run() {

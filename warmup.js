@@ -270,6 +270,11 @@
     play(pressedAt);
   });
   button.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && phase !== "idle") {
+      event.preventDefault();
+      interrupt();
+      return;
+    }
     if (!["Enter", " "].includes(event.key)) return;
     shortcut = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
     if (shortcut) return;
