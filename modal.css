@@ -878,7 +878,7 @@ dialog.bground::backdrop {
 .formData > label,
 .location-group .text-label {
   display: block;
-  font-size: 13px;
+  font-size: .8125rem;
   font-weight: 700;
   margin-bottom: 6px;
 }
@@ -888,17 +888,17 @@ dialog.bground::backdrop {
   padding: 0;
 }
 
-.form-hint { margin-top: 5px; font-size: 13px; }
+.form-hint { margin-top: 5px; font-size: .8125rem; }
 .terms-group .field-error { margin-bottom: 12px; }
 .text-control {
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 7px;
   border: 2px solid var(--ink);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 16px;
+  font-size: max(1rem, 16px);
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
@@ -911,7 +911,7 @@ dialog.bground::backdrop {
 .field-error {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: .8rem;
   font-weight: 600;
   color: var(--error-ink);
   line-height: 1.35;
@@ -920,7 +920,7 @@ dialog.bground::backdrop {
 /* Location Radio Pills */
 .city-radios {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 30%)), 1fr));
   gap: 8px;
 }
 
@@ -943,7 +943,7 @@ dialog.bground::backdrop {
   border: 1.5px solid var(--ink);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 13px;
+  font-size: .8125rem;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -997,7 +997,7 @@ dialog.bground::backdrop {
 
 .check-row .checkbox2-label {
   margin: 0;
-  font-size: 13px;
+  font-size: .8125rem;
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
@@ -1011,12 +1011,12 @@ dialog.bground::backdrop {
 
 .btn-submit {
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   border: 2px solid var(--ink);
   border-radius: 8px;
   background: var(--red);
   color: #ffffff;
-  font-size: 15px;
+  font-size: .9375rem;
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--ink);
   cursor: pointer;
@@ -1112,7 +1112,7 @@ dialog.bground::backdrop {
   }
 
   .city-radios {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr));
   }
 }
 
@@ -1431,5 +1431,4 @@ html:not(.js) :is(#arcade, #signup-demo, .btn-signup, .warmup-link, .stop-card__
   .close { min-width: 44px; min-height: 44px; }
   #questions details { padding-block: .35rem; }
   #questions summary, .stage-link summary { padding-block: .75rem; }
-  .text-control { font-size: 16px; }
 }
