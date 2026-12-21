@@ -1166,6 +1166,20 @@ dialog.bground::backdrop {
 #reaction:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 #reaction[data-phase="waiting"] { background: var(--surface-muted); }
 #reaction[data-phase="ready"] { background: #86efac; }
+#duel {
+  margin-top: .75rem;
+  padding: .5rem .85rem;
+  min-height: 44px;
+  color: white;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+#duel:hover { color: var(--yellow); }
+#duel:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#duel-target { margin-top: .5rem; }
 #reaction-status { margin-top: 14px; }
 #reaction-best { color: var(--yellow); margin-top: .5rem; }
 #reaction-scores { display: flex; justify-content: center; gap: .5rem; list-style: none; flex-wrap: wrap; }

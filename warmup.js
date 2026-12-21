@@ -57,6 +57,10 @@
     }
   }
 
+  const duel = document.querySelector("#duel");
+  const target = document.querySelector("#duel-target");
+  let previousMedian;
+  let opponent;
   let bestMedian;
   const times = [];
   let phase = "idle";
@@ -78,6 +82,28 @@
     display("idle", "Réessayer", message);
   }
 
+  function resetRounds() {
+    times.length = 0;
+    scores.replaceChildren();
+    duel.hidden = true;
+  }
+
+  // The next player starts their own timer after the device changes hands.
+  duel.addEventListener("click", () => {
+    opponent = previousMedian;
+    resetRounds();
+    target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
+    target.hidden = false;
+    display("idle", "J2 · Jouer", "Passez la main. La médiane la plus basse en trois manches gagne.");
+    button.focus();
+  });
+
+  function duelResult(median) {
+    const gap = Math.abs(opponent - median);
+    const outcome = gap === 0 ? "Égalité !" : (median < opponent ? "J2" : "J1") + " gagne de " + gap + " ms !";
+    return outcome + " Médianes · J1 " + opponent + " ms · J2 " + median + " ms";
+  }
+
   function play(pressedAt = performance.now()) {
     if (phase === "waiting" || (phase === "ready" && pressedAt < start)) {
       cancel("Trop tôt ! Cette tentative ne compte pas.");
@@ -96,16 +122,18 @@
         best.hidden = false;
         best.textContent = "Meilleure médiane · " + bestMedian + " ms";
         const result = "Médiane " + median + " ms · Meilleur temps " + Math.min(...times) + " ms";
-        display("idle", "Rejouer", improved ? result + " · Nouvelle meilleure série !" : result);
+        previousMedian = median;
+        duel.hidden = false;
+        target.hidden = true;
+        const summary = improved ? result + " · Nouvelle meilleure série !" : result;
+        display("idle", "Rejouer", opponent == null ? summary : duelResult(median));
+        opponent = undefined;
       } else {
         display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3");
       }
       return;
     }
-    if (times.length === 3) {
-      times.length = 0;
-      scores.replaceChildren();
-    }
+    if (times.length === 3) resetRounds();
     display("waiting", "Patientez…", "Manche " + (times.length + 1) + " sur 3");
     timer = setTimeout(() => {
       // A timer can fire between frames. Start with the rendering update

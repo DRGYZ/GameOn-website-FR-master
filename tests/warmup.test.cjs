@@ -6,7 +6,7 @@ const path = require("node:path");
 
 function game(AudioContext) {
   const events = {};
-  const button = { dataset: {},
+  const button = { focus() { this.focused = true; }, dataset: {},
     getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 80 }),
     addEventListener: (key, fn) => { events[key] = fn; } };
   const scores = [];
@@ -14,7 +14,9 @@ function game(AudioContext) {
   const status = {};
   const sound = { parentElement: {}, addEventListener(key, fn) { this[key] = fn; } };
   const soundStatus = {};
-  const elements = { "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
+  const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
+  const target = { hidden: true };
+  const elements = { "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
   let now = 0;
   let signal;
@@ -37,7 +39,7 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -260,4 +262,30 @@ test("blocked audio leaves the visual game playable", async () => {
   assert.match(soundStatus.textContent, /indisponible/);
   run(301);
   assert.deepEqual(scores, ["301 ms"]);
+});
+
+test("a local challenge compares the last series, keeps the record and handles ties", () => {
+  const { run, button, status, scores, best, duel, target, events } = game();
+  assert(duel.hidden);
+  [120, 110, 125, 300, 240, 280].forEach(run);
+  assert(!duel.hidden);
+  duel.click();
+  assert.equal(button.dataset.phase, "idle");
+  assert(button.focused && duel.hidden && !target.hidden);
+  assert.match(target.textContent, /280 ms/);
+  assert.deepEqual(scores, []);
+  events.click();
+  events.blur();
+  [100, 290, 200].forEach(run);
+  assert.match(status.textContent, /J2 gagne de 80 ms/);
+  assert.match(best.textContent, /120 ms/);
+  assert(target.hidden);
+  duel.click();
+  [210, 180, 200].forEach(run);
+  assert.match(status.textContent, /Égalité/);
+  duel.click();
+  [240, 220, 290].forEach(run);
+  assert.match(status.textContent, /J1 gagne de 40 ms/);
+  [300, 320, 340].forEach(run);
+  assert.match(status.textContent, /^Médiane 320 ms/);
 });
