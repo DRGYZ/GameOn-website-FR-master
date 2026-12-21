@@ -147,8 +147,8 @@ for (const field of fields) {
     control.setAttribute("aria-describedby", error.id);
     const clearOnEdit = () => {
       if (!attempted) return;
-      validateField(field);
-      updateIssues();
+      const wasValid = error.hidden;
+      if (validateField(field) !== wasValid) updateIssues();
     };
     control.addEventListener("input", clearOnEdit);
     control.addEventListener("change", clearOnEdit);
@@ -157,6 +157,7 @@ for (const field of fields) {
 
 function validateField({ controls, error, message }) {
   const text = error();
+  if (message.textContent === text) return !text;
   message.textContent = text;
   message.hidden = !text;
   for (const control of controls) {
@@ -199,19 +200,12 @@ function clearValidationErrors() {
   }
 }
 
-const locationField = fields.find((field) => field.controls[0]?.name === "location");
-
 document.querySelectorAll(".modal-btn").forEach((button) => {
   button.addEventListener("click", () => {
     const preselectedCity = button.dataset.location;
     if (preselectedCity) {
       const radio = Array.from(locations).find((item) => item.value === preselectedCity);
-      if (radio) {
-        radio.checked = true;
-        if (locationField && !locationField.message.hidden) {
-          validateField(locationField);
-        }
-      }
+      if (radio) radio.checked = true;
     }
     updateVenue();
     dialog.showModal();
