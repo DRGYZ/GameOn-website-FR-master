@@ -289,6 +289,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     if (stop) stop.radio.checked = true;
     updateVenue();
     updateBirthdateLimit();
+    // Start above the example and privacy notice, even on a short screen.
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
   });
