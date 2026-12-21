@@ -1150,3 +1150,38 @@ dialog.bground::backdrop {
   padding: .5rem;
 }
 #arcade { scroll-margin-top: 6rem; }
+
+.pass-edition {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  font: 700 .75rem/1.5 var(--font-mono);
+  padding: .8rem 1rem;
+  margin: -14px -16px 4px;
+  background: var(--yellow);
+  border-radius: 6px 6px 0 0;
+  border-bottom: 2px dashed var(--ink);
+}
+.pass-actions { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
+#edit-pass { background: white; color: var(--ink); }
+#print-pass { background: var(--ink); color: white; padding-inline: .5rem; }
+
+@media print {
+  body:has(.success-message:not([hidden])) > :not(main),
+  main:has(.success-message:not([hidden])) > :not(dialog),
+  dialog .dialog-header, dialog button, .private-row, .modal-body {
+    display: none !important;
+  }
+  dialog.bground[open] {
+    position: static;
+    margin: 12mm auto;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  dialog.bground::backdrop { background: transparent; backdrop-filter: none; }
+  .success-message { color: black; }
+  .success-badge { color: black; border: 2px solid black; }
+}

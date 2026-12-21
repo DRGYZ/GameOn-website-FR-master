@@ -533,9 +533,13 @@
             </div>
 
             <div class="success-message" hidden>
-              <div class="success-badge">PASS DÉMO · AUCUNE RÉSERVATION</div>
+              <div class="success-badge">PASS DÉMO · SANS VALEUR D’ENTRÉE</div>
               <p class="success-heading" tabindex="-1">Votre pass joueur</p>
               <div class="success-ticket">
+                <div class="pass-edition">
+                  <span>GAMEON / ARCADE FESTIVAL</span>
+                  <strong id="ticket-stage"></strong>
+                </div>
                 <div class="success-ticket__row">
                   <span>Joueur</span>
                   <strong id="ticket-name">-</strong>
@@ -549,15 +553,22 @@
                   <strong id="ticket-venue"></strong>
                 </div>
                 <div class="success-ticket__row">
+                  <span>Format</span>
+                  <strong id="ticket-format"></strong>
+                </div>
+                <div class="success-ticket__row private-row">
                   <span>Tournois précédents</span>
                   <strong id="ticket-qty">-</strong>
                 </div>
-                <div class="success-ticket__row">
+                <div class="success-ticket__row private-row">
                   <span>Rappel simulé</span>
                   <strong id="ticket-reminder">-</strong>
                 </div>
               </div>
-              <button type="button" class="btn-submit" id="edit-pass">Modifier mon inscription</button>
+              <div class="pass-actions">
+                <button type="button" class="btn-submit" id="edit-pass">Modifier</button>
+                <button type="button" class="btn-submit" id="print-pass">Imprimer le pass</button>
+              </div>
               <button type="button" class="btn-close">Fermer</button>
             </div>
           </div>
