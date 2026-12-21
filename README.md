@@ -24,7 +24,7 @@ Sans sélecteur de date natif, la date de naissance accepte les formats JJ/MM/AA
 
 Après une tentative invalide, le récapitulatif des champs à corriger permet de rejoindre chaque erreur au clavier. Une correction retire le raccourci correspondant. Le choix de rappel est affiché sur le pass à titre de simulation, sans abonnement.
 
-Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étape » sur le pass et copiez le lien sélectionné. Une adresse comme `#etape-boston` met en évidence la carte de Boston. Le destinataire ouvre son propre formulaire vierge. Le lien exclut les paramètres de recherche et les données du pass.
+Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étape » sur le pass et copiez le lien sélectionné. Une adresse comme `#etape-boston` met en évidence la carte de Boston. Le bouton principal reprend alors la ville partagée. Les champs personnels restent vierges et le destinataire peut choisir une autre étape. Le lien exclut les paramètres de recherche et les données du pass.
 
 Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour imprimer un exemplaire anonyme. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
 

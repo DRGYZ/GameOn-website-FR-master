@@ -10,7 +10,11 @@ const ticketQty = document.querySelector("#ticket-qty");
 
 function syncNavigation() {
   const stage = document.getElementById(location.hash.slice(1));
-  const section = stage?.matches(".stop-card") ? "#evenement" : location.hash || "#top";
+  const tourStop = stage?.matches(".stop-card") ? stage : null;
+  const section = tourStop ? "#evenement" : location.hash || "#top";
+  const signup = document.querySelector(".btn-signup");
+  const city = tourStop?.querySelector(".stop-card__city").textContent;
+  signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
   for (const link of nav.querySelectorAll("#nav-links a")) {
     const current = link.hash === section;
     link.classList.toggle("active", current);
@@ -275,7 +279,9 @@ function clearValidationErrors() {
 
 document.querySelectorAll(".modal-btn").forEach((button) => {
   button.addEventListener("click", () => {
-    const stop = venues.get(button.dataset.location);
+    // An explicit tour card always takes precedence over a shared destination.
+    const linked = document.querySelector(".stop-card:target");
+    const stop = venues.get(button.dataset.location ?? linked?.dataset.location);
     if (stop) stop.radio.checked = true;
     updateVenue();
     updateBirthdateLimit();

@@ -221,6 +221,15 @@ async function check(page) {
     await page.locator('.stop-card:target').waitFor()
     assert(await page.locator('dialog').isHidden())
     assert.equal(await page.locator('#nav-links [aria-current]').getAttribute('href'), '#evenement')
+    const city = await stop.locator('.stop-card__city').textContent()
+    const signup = page.locator('.btn-signup')
+    await signup.filter({ hasText: city }).waitFor()
+    await signup.click()
+    assert.equal(await page.locator('[name=location]:checked').inputValue(), city)
+    assert.equal(await page.locator('#email').inputValue(), '')
+    assert(!await page.locator('#checkbox1').isChecked())
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('[name=location]:checked'))
   }
 }
 
