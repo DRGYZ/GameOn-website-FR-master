@@ -8,6 +8,8 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 Depuis la racine du dépôt, lancer `python -m http.server 8000` puis ouvrir `http://localhost:8000`. Aucun paquet ni build nécessaire.
 
+La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.
+
 ## Préparer un pass de démonstration
 
 Choisissez Boston, utilisez les données fictives et validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.

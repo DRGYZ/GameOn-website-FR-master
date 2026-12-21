@@ -14,22 +14,8 @@
 
 @font-face {
   font-family: "DM Sans";
-  src: url("DM_Sans/DMSans-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "DM Sans";
-  src: url("DM_Sans/DMSans-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "DM Sans";
-  src: url("DM_Sans/DMSans-Bold.ttf") format("truetype");
-  font-weight: 700;
+  src: url("fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
   font-display: swap;
 }
 
