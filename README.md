@@ -4,6 +4,8 @@ Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscrip
 
 [Voir la démo GitHub Pages](https://drgyz.github.io/GameOn-website-FR-master/)
 
+Depuis l’affiche, le nom de chaque ville mène à sa fiche dans le programme, sans ouvrir de formulaire. Les six liens sont construits à partir des étapes affichées.
+
 ## Démarrage
 
 Depuis la racine du dépôt, lancer `python -m http.server 8000 --bind 127.0.0.1` puis ouvrir `http://127.0.0.1:8000`. Aucun paquet ni build nécessaire.
@@ -20,7 +22,7 @@ Sur mobile, les liens de navigation restent accessibles pendant le chargement du
 
 Choisissez Boston, utilisez les données fictives et validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.
 
-![Pass de démonstration pour le tournoi Universités à Boston, au Seaport Lab](docs/screenshots/pass.png)
+![Pass de démonstration pour le tournoi universitaire à Boston, au Seaport Lab](docs/screenshots/pass.png)
 
 Les noms demandent au moins deux caractères visibles. Les navigateurs compatibles regroupent les accents et les caractères composés avec `Intl.Segmenter`. Le pass conserve l’écriture saisie et normalise les accents.
 

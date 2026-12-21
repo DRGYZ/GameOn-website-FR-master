@@ -90,7 +90,16 @@ document.querySelectorAll(".stop-card").forEach((card, index) => {
     stage: card.querySelector(".stop-card__top span").textContent,
   });
 });
-document.querySelector(".hero-stage__caption-sub").textContent = [...venues.keys()].join(" · ");
+// These are ordinary section links. Inspect a stop before opening the form.
+const cities = document.querySelector(".hero-stage__cities");
+for (const [city, stop] of venues) {
+  const link = document.createElement("a");
+  link.href = "#" + stop.anchor;
+  link.textContent = city;
+  cities.append(link);
+}
+cities.hidden = false;
+document.querySelector(".hero-stage__caption-title").textContent = "Voir une étape";
 const locations = form.elements.namedItem("location");
 const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
