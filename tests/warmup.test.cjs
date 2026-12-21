@@ -289,3 +289,28 @@ test("a local challenge compares the last series, keeps the record and handles t
   [300, 320, 340].forEach(run);
   assert.match(status.textContent, /^Médiane 320 ms/);
 });
+
+test("queued keyboard and pointer events score the press, including a queued false start", () => {
+  const { events, go, advance, scores, status } = game();
+  const key = timeStamp => events.keydown({ key: " ", timeStamp, preventDefault() {} });
+  advance(1000);
+  events.click();
+  go();
+  advance(250);
+  key(990);
+  assert.match(status.textContent, /Trop tôt/);
+  events.click();
+  go();
+  advance(250);
+  key(1450);
+  events.click();
+  go();
+  advance(250);
+  events.pointerdown({ isPrimary: true, button: 0, timeStamp: 1670 });
+  events.click({ detail: 1 });
+  events.click();
+  go();
+  advance(250);
+  key(1750000000000);
+  assert.deepEqual(scores, ["200 ms", "170 ms", "250 ms"]);
+});

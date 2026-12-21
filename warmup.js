@@ -148,6 +148,14 @@
 
   // Some engines omit click after a long hold. Commit on release over the
   // button, but measure from pointerdown so a pre-signal hold cannot score.
+  // The event may have waited in the main thread queue. Use its original
+  // timestamp when it shares the performance clock's time origin.
+  function pressTime(event) {
+    const now = performance.now();
+    const stamp = event?.timeStamp;
+    return stamp > 0 && stamp <= now ? stamp : now;
+  }
+
   let press;
   let handledRelease = false;
   let shortcut = false;
@@ -162,7 +170,7 @@
   button.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
     handledRelease = false;
-    press = { id: event.pointerId, time: performance.now() };
+    press = { id: event.pointerId, time: pressTime(event) };
   });
   button.addEventListener("pointercancel", event => {
     if (press?.id === event?.pointerId) press = undefined;
@@ -184,7 +192,7 @@
       handledRelease = false;
       return;
     }
-    const pressedAt = event?.detail ? press?.time : undefined;
+    const pressedAt = event?.detail && press ? press.time : pressTime(event);
     press = undefined;
     play(pressedAt);
   });
@@ -199,7 +207,7 @@
       press = undefined;
       handledRelease = true;
     }
-    play();
+    play(pressTime(event));
   });
   button.addEventListener("keyup", event => {
     // The default Space click follows keyup, Enter fires before it.
