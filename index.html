@@ -2,31 +2,29 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>GameOn · Marathon national de jeux vidéos</title>
+    <title>GameOn · Marathon national de jeux vidéo</title>
+    <meta name="description" content="Découvrez les six étapes fictives du marathon GameOn, testez vos réflexes puis créez et imprimez un pass joueur de démonstration." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="Logo.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,500&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="modal.css" />
+    <script defer src="poster.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#top">Aller au contenu</a>
     <header class="topnav" id="myTopnav">
       <div class="container topnav__bar">
         <div class="header-logo">
           <a href="#top" class="brand-link">
             <img alt="GameOn" src="Logo.png" width="250" height="45" />
-            <span class="brand-badge">Arcade Festival · 2026</span>
+            <span class="brand-badge">Arcade Festival</span>
           </a>
         </div>
 
         <nav class="main-navbar" aria-label="Navigation principale">
           <button
             type="button"
-            class="icon"
+            class="icon" autocomplete="off" disabled
             aria-label="Menu"
             aria-expanded="false"
             aria-controls="nav-links"
@@ -47,32 +45,34 @@
 
           <div id="nav-links">
             <a href="#top" class="active"><span>Accueil</span></a>
-            <a href="#evenement"><span>Détails de l'évènement</span></a>
-            <a href="#format"><span>À propos</span></a>
-            <a href="#footer-contact"><span>Contact</span></a>
-            <a href="#evenement"><span>Évènements passés</span></a>
+            <a href="#evenement"><span>Les 6 tournois</span></a>
+            <a href="#format"><span>Comment participer</span></a>
+            <a href="#questions"><span>Questions fréquentes</span></a>
           </div>
         </nav>
       </div>
     </header>
 
-    <main id="top">
+    <main id="top" tabindex="-1">
+      <p class="container stage-notice" id="stage-notice" role="status" hidden>
+        Cette étape ne figure pas au programme.
+        <a href="#evenement">Choisir une des six villes</a>
+      </p>
       <section class="hero-section">
         <div class="container hero-grid">
           <div class="hero-content">
             <div>
               <div class="eyebrow-row">
-                <span class="eyebrow-pill eyebrow-pill--primary">Tournée nationale · 6 étapes</span>
-                <span class="eyebrow-pill eyebrow-pill--secondary">Pass joueur ouvert</span>
+                <span class="eyebrow-pill eyebrow-pill--primary">6 étapes · <time id="edition" datetime="2026">2026</time></span>
+                <span class="eyebrow-pill eyebrow-pill--secondary">Pass démo</span>
               </div>
 
               <h1 class="hero-headline">
-                Marathon national de <span>jeux vidéos</span>
+                Marathon national de <span>jeux vidéo</span>
               </h1>
 
               <p class="hero-text">
-                Vous aimez jouer ? Notre prochain évènement gaming est ouvert aux
-                réservations... Places limitées !
+                Choisissez votre ville, testez vos réflexes et préparez votre pass de démonstration.
               </p>
             </div>
 
@@ -87,51 +87,80 @@
               </div>
               <div class="metric-box">
                 <div class="metric-box__label">Dates clés</div>
-                <div class="metric-box__value">14 nov. au 21 déc.</div>
+                <div class="metric-box__value">14 nov. – 21 déc.</div>
               </div>
             </div>
 
             <div class="hero-actions">
               <button
                 type="button"
-                class="btn-signup modal-btn"
+                class="btn-signup modal-btn" autocomplete="off" disabled
                 aria-haspopup="dialog"
                 aria-describedby="signup-demo"
               >
-                Je m'inscris
+                Créer mon pass
               </button>
               <a href="#evenement" class="btn-secondary">Voir les 6 tournois</a>
-              <p class="signup-demo" id="signup-demo">Inscription de démonstration, sans envoi de données.</p>
+              <a href="#arcade" class="warmup-link">Jouer au défi réflexes ↓</a>
+              <noscript>Le programme reste disponible. Activez JavaScript pour le pass et le défi réflexes.</noscript>
+              <p class="signup-demo" id="signup-demo" role="status">Inscription de démonstration, sans envoi de données.</p>
             </div>
           </div>
 
           <div class="hero-img">
             <div class="hero-stage__topbar">
-              <span class="live-dot">Affiche officielle · Édition Collector</span>
+              <span class="live-dot">Affiche du tournoi</span>
               <span>Édition N°04</span>
             </div>
             <div class="hero-stage__media">
-              <img
-                src="./bg_img.jpg"
-                alt="Joueur concentré devant son écran lors d'un tournoi GameOn"
-                width="354"
-                height="329"
-              />
               <div class="hero-stage__scrim">
-                <div class="hero-stage__caption-kicker">Aperçu du pass</div>
-                <div class="hero-stage__caption-title">
-                  Six scènes arcade, un pass officiel à réserver
-                </div>
-                <div class="hero-stage__caption-sub">
-                  New York · San Francisco · Seattle · Chicago · Boston · Portland
-                </div>
+                <div class="hero-stage__caption-kicker">Tournée GameOn</div>
+                <div class="hero-stage__caption-title">Six étapes, un pass à personnaliser</div>
+                <div class="hero-stage__cities" role="group" aria-label="Aller à une étape" hidden></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="section-block" id="evenement">
+      <section id="arcade" tabindex="-1" class="container warmup" aria-labelledby="warmup-title">
+        <div>
+          <div class="section-kicker">Arcade libre · 3 manches</div>
+          <h2 class="section-title" id="warmup-title">Testez vos réflexes</h2>
+          <p id="warmup-help">Lancez une manche. Dès que « GO ! » apparaît, cliquez ou appuyez sur Espace. Échap annule la manche en cours.</p>
+          <label class="sound-option" hidden>
+            <input id="reaction-sound" type="checkbox" autocomplete="off">
+            Bip au signal « GO ! »
+          </label>
+          <p id="sound-status" role="status"></p>
+        </div>
+        <div class="warmup-console">
+          <button type="button" id="reaction" autocomplete="off" disabled aria-describedby="warmup-help">Jouer</button>
+          <p id="reaction-status" role="status">Prêt pour la première manche ?</p>
+          <p id="reaction-best" hidden></p>
+          <p id="duel-target" hidden></p>
+          <ol id="reaction-scores" aria-label="Temps par manche"></ol>
+          <table id="duel-scores" aria-describedby="median-help" hidden>
+            <caption>Temps du duel en millisecondes</caption>
+            <thead>
+              <tr><th scope="col">Manche</th><th scope="col">J1</th><th scope="col">J2</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1</th><td></td><td></td></tr>
+              <tr><th scope="row">2</th><td></td><td></td></tr>
+              <tr><th scope="row">3</th><td></td><td></td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Médiane</th><td></td><td></td></tr>
+            </tfoot>
+          </table>
+          <p id="median-help">Le temps souligné est celui du milieu une fois les trois temps classés. La plus petite médiane gagne.</p>
+          <button type="button" id="duel" hidden>Défier un ami sur cet écran</button>
+          <button type="button" id="clear-times" hidden>Effacer tous les temps</button>
+        </div>
+      </section>
+
+      <section class="section-block" id="evenement" tabindex="-1">
         <div class="container">
           <div class="section-head">
             <div>
@@ -139,146 +168,160 @@
               <h2 class="section-title">Les 6 étapes du tournoi</h2>
             </div>
             <p class="section-hint">
-              Cliquez sur une ville pour ouvrir l'inscription avec cette étape pré-sélectionnée.
+              <span>Choisissez une ville pour préparer votre pass.</span> Les dates, lieux et places sont fictifs.
+              <button type="button" id="print-tour" hidden>Imprimer le programme</button>
             </p>
           </div>
 
           <div class="stops-grid">
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="New York"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-new-york"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>NYC · ÉTAPE 01</span>
                   <span class="stop-card__slots">18 places</span>
-                </div>
-                <div class="stop-card__city">New York</div>
-                <div class="stop-card__meta">14 au 16 nov. · Pier 57 Arena</div>
-                <div class="stop-card__meta">Tournoi principal 1v1</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">New York</span>
+                <span class="stop-card__meta">14 au 16 nov. · Pier 57 Arena</span>
+                <span class="stop-card__meta">Tournoi principal 1v1</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
 
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="San Francisco"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-san-francisco"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>SFO · ÉTAPE 02</span>
                   <span class="stop-card__slots">11 places</span>
-                </div>
-                <div class="stop-card__city">San Francisco</div>
-                <div class="stop-card__meta">21 au 23 nov. · Fort Mason Hall</div>
-                <div class="stop-card__meta">Bracket équipes Duo</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">San Francisco</span>
+                <span class="stop-card__meta">21 au 23 nov. · Fort Mason Hall</span>
+                <span class="stop-card__meta">Tournoi en duo</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
 
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="Seattle"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-seattle"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>SEA · ÉTAPE 03</span>
                   <span class="stop-card__slots">24 places</span>
-                </div>
-                <div class="stop-card__city">Seattle</div>
-                <div class="stop-card__meta">28 au 30 nov. · Bell Harbor Stage</div>
-                <div class="stop-card__meta">Circuit FPS &amp; Combat</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">Seattle</span>
+                <span class="stop-card__meta">28 au 30 nov. · Bell Harbor Stage</span>
+                <span class="stop-card__meta">Circuit FPS &amp; Combat</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
 
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="Chicago"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-chicago"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>ORD · ÉTAPE 04</span>
                   <span class="stop-card__slots">9 places</span>
-                </div>
-                <div class="stop-card__city">Chicago</div>
-                <div class="stop-card__meta">5 au 7 déc. · Navy Pier Pavilion</div>
-                <div class="stop-card__meta">Qualifs Midwest</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">Chicago</span>
+                <span class="stop-card__meta">5 au 7 déc. · Navy Pier Pavilion</span>
+                <span class="stop-card__meta">Qualifications du Midwest</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
 
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="Boston"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-boston"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>BOS · ÉTAPE 05</span>
                   <span class="stop-card__slots">15 places</span>
-                </div>
-                <div class="stop-card__city">Boston</div>
-                <div class="stop-card__meta">12 au 14 déc. · Seaport Lab</div>
-                <div class="stop-card__meta">Tournoi Universités</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">Boston</span>
+                <span class="stop-card__meta">12 au 14 déc. · Seaport Lab</span>
+                <span class="stop-card__meta">Tournoi universitaire</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
 
             <button
               type="button"
-              class="stop-card modal-btn"
-              data-location="Portland"
+              class="stop-card modal-btn" autocomplete="off" disabled
+              id="etape-portland"
               aria-haspopup="dialog"
             >
-              <div>
-                <div class="stop-card__top">
+              <span>
+                <span class="stop-card__top">
                   <span>PDX · ÉTAPE 06</span>
                   <span class="stop-card__slots">6 places</span>
-                </div>
-                <div class="stop-card__city">Portland</div>
-                <div class="stop-card__meta">19 au 21 déc. · Burnside Arcade</div>
-                <div class="stop-card__meta">Finale Ouest</div>
-              </div>
-              <div class="stop-card__footer">
-                <span>Inscription ouverte</span>
+                </span>
+                <span class="stop-card__city">Portland</span>
+                <span class="stop-card__meta">19 au 21 déc. · Burnside Arcade</span>
+                <span class="stop-card__meta">Finale Ouest</span>
+              </span>
+              <span class="stop-card__footer">
+                <span>Pass démo</span>
                 <span class="stop-card__cta">Choisir cette ville &rarr;</span>
-              </div>
+              </span>
             </button>
           </div>
+          <details class="stage-link" id="tour-share" hidden>
+            <summary>Partager une étape sans créer de pass</summary>
+            <div class="tour-kit">
+              <div>
+                <label for="tour-city">Ville</label>
+                <select id="tour-city" autocomplete="off"></select>
+                <p id="tour-summary" role="status"></p>
+                <label for="tour-url">Lien vers cette étape</label>
+                <input id="tour-url" type="text" readonly />
+              </div>
+              <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche · PNG</span></a>
+            </div>
+          </details>
         </div>
       </section>
 
-      <section class="section-block" id="format">
+      <section class="section-block" id="format" tabindex="-1">
         <div class="container">
           <div class="section-head">
             <div>
               <div class="section-kicker">Parcours d'inscription</div>
-              <h2 class="section-title">Trois étapes avant de monter sur scène</h2>
+              <h2 class="section-title">Votre pass en trois étapes</h2>
             </div>
           </div>
 
@@ -287,24 +330,46 @@
               <div class="pillar-card__num">01 / PROFIL</div>
               <h3 class="pillar-card__title">Identité et historique</h3>
               <p class="pillar-card__text">
-                Renseignez prénom, nom, e-mail, date de naissance et nombre de tournois déjà joués avec validation instantanée.
+                Essayez le profil de Camille ou saisissez des informations fictives. Vous pourrez corriger chaque champ avant de créer le pass.
               </p>
             </article>
             <article class="pillar-card">
               <div class="pillar-card__num">02 / ÉTAPE</div>
               <h3 class="pillar-card__title">Choix de la ville</h3>
               <p class="pillar-card__text">
-                Sélectionnez une des six étapes nord-américaines au clavier ou au clic sans quitter la fiche.
+                Choisissez votre tournoi. Les dates et la salle s’affichent dans le formulaire dès que vous sélectionnez une ville.
               </p>
             </article>
             <article class="pillar-card">
               <div class="pillar-card__num">03 / PASS</div>
-              <h3 class="pillar-card__title">Confirmation immédiate</h3>
+              <h3 class="pillar-card__title">Votre pass imprimable</h3>
               <p class="pillar-card__text">
-                Le pass joueur reste affiché jusqu'à fermeture et réinitialise proprement le formulaire pour le joueur suivant.
+                Vérifiez votre nom, la ville et le format du tournoi. Imprimez le pass avant de fermer la fenêtre, qui efface vos informations.
               </p>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="questions" tabindex="-1">
+        <div class="container">
+          <h2 class="section-title">Questions fréquentes</h2>
+          <details>
+            <summary>Est-ce une vraie réservation ?</summary>
+            Non. Vous pouvez essayer le parcours avec des données fictives. Aucun e-mail ne sera envoyé et aucune place ne sera réservée.
+          </details>
+          <details>
+            <summary>Que signifie BO3 ?</summary>
+            Le match se joue en deux manches gagnantes. À une manche partout, la troisième départage les joueurs ou les équipes.
+          </details>
+          <details>
+            <summary>Comment changer de ville ?</summary>
+            Choisissez une autre étape dans le formulaire. Vous pouvez aussi modifier votre pass avant de fermer la fenêtre.
+          </details>
+          <details>
+            <summary>Je débute, que dois-je saisir ?</summary>
+            Indiquez 0 si vous n’avez encore jamais participé à un tournoi.
+          </details>
         </div>
       </section>
 
@@ -312,8 +377,8 @@
         <div class="content">
           <div class="dialog-header">
             <div>
-              <div class="dialog-kicker">Arcade Festival · Pass officiel</div>
-              <h2 class="dialog-title" id="dialog-title">Inscription au marathon GameOn</h2>
+              <div class="dialog-kicker">Arcade Festival · Pass démo</div>
+              <h2 class="dialog-title" id="dialog-title" tabindex="-1" autofocus>Inscription au marathon GameOn</h2>
             </div>
             <button
               type="button"
@@ -325,6 +390,14 @@
           <div class="dialog-body">
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
+                <div class="sample-pass">
+                  <p>Utilisez des données fictives. Tous les champs sont obligatoires sauf le rappel. Rien n’est envoyé.</p>
+                  <button type="button" id="fill-example">Compléter les champs vides avec un exemple</button>
+                </div>
+                <div class="form-issues" hidden>
+                  <p role="alert"></p>
+                  <div class="issue-links"></div>
+                </div>
                 <div class="form-grid-2">
                   <div class="formData">
                     <label for="first">Prénom</label>
@@ -337,7 +410,6 @@
                       autocomplete="given-name"
                       placeholder="Ex : Camille"
                       required
-                      autofocus
                     />
                   </div>
                   <div class="formData">
@@ -363,7 +435,7 @@
                     id="email"
                     name="email"
                     autocomplete="email"
-                    placeholder="camille.laurent@exemple.fr"
+                    placeholder="camille.laurent@example.org"
                     required
                   />
                 </div>
@@ -375,10 +447,12 @@
                       class="text-control"
                       type="date"
                       id="birthdate"
+                      placeholder="JJ/MM/AAAA"
                       name="birthdate"
                       autocomplete="bday"
                       required
                     />
+                    <p class="form-hint" id="birthdate-hint" hidden>JJ/MM/AAAA ou AAAA-MM-JJ</p>
                   </div>
                   <div class="formData">
                     <label for="quantity"
@@ -388,6 +462,8 @@
                       type="number"
                       class="text-control"
                       id="quantity"
+                      inputmode="numeric"
+                      aria-describedby="quantity-hint"
                       name="quantity"
                       min="0"
                       max="99"
@@ -395,76 +471,22 @@
                       placeholder="0 à 99"
                       required
                     />
+                    <p class="form-hint" id="quantity-hint">Première participation ? Indiquez 0.</p>
                   </div>
                 </div>
 
                 <fieldset class="formData location-group">
                   <legend class="text-label">
-                    À quel tournoi souhaitez-vous participer cette année ?
+                    Choisissez votre étape
                   </legend>
-                  <div class="city-radios">
+                  <div class="city-radios"></div>
+                  <p id="stop-summary" aria-live="polite" aria-atomic="true"></p>
+                  <template id="city-template">
                     <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location1"
-                        name="location"
-                        value="New York"
-                        required
-                      />
-                      <label class="checkbox-label" for="location1">New York</label>
+                      <input class="checkbox-input" type="radio" name="location" required />
+                      <label class="checkbox-label"></label>
                     </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location2"
-                        name="location"
-                        value="San Francisco"
-                      />
-                      <label class="checkbox-label" for="location2">San Francisco</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location3"
-                        name="location"
-                        value="Seattle"
-                      />
-                      <label class="checkbox-label" for="location3">Seattle</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location4"
-                        name="location"
-                        value="Chicago"
-                      />
-                      <label class="checkbox-label" for="location4">Chicago</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location5"
-                        name="location"
-                        value="Boston"
-                      />
-                      <label class="checkbox-label" for="location5">Boston</label>
-                    </div>
-                    <div class="city-option">
-                      <input
-                        class="checkbox-input"
-                        type="radio"
-                        id="location6"
-                        name="location"
-                        value="Portland"
-                      />
-                      <label class="checkbox-label" for="location6">Portland</label>
-                    </div>
-                  </div>
+                  </template>
                 </fieldset>
 
                 <div class="formData terms-group">
@@ -476,7 +498,7 @@
                       required
                     />
                     <label class="checkbox2-label" for="checkbox1">
-                      J'ai lu et accepté les conditions d'utilisation.
+                      Je comprends que ce pass de démonstration ne réserve aucune place.
                     </label>
                   </div>
                   <div class="check-row">
@@ -486,7 +508,7 @@
                       id="checkbox2"
                     />
                     <label class="checkbox2-label" for="checkbox2">
-                      Je souhaite être prévenu des prochains évènements.
+                      Simuler un rappel des prochains évènements (facultatif, aucun e-mail envoyé).
                     </label>
                   </div>
                 </div>
@@ -498,9 +520,13 @@
             </div>
 
             <div class="success-message" hidden>
-              <div class="success-badge">INSCRIPTION VALIDÉE</div>
-              <p class="success-heading" tabindex="-1">Merci pour votre inscription</p>
+              <div class="success-badge">PASS DÉMO · SANS VALEUR D’ENTRÉE</div>
+              <p class="success-heading" tabindex="-1">Votre pass joueur</p>
               <div class="success-ticket">
+                <div class="pass-edition">
+                  <span>GAMEON / ARCADE FESTIVAL</span>
+                  <strong id="ticket-stage"></strong>
+                </div>
                 <div class="success-ticket__row">
                   <span>Joueur</span>
                   <strong id="ticket-name">-</strong>
@@ -510,11 +536,52 @@
                   <strong id="ticket-city">-</strong>
                 </div>
                 <div class="success-ticket__row">
+                  <span>Date et lieu</span>
+                  <strong id="ticket-venue"></strong>
+                </div>
+                <div class="success-ticket__row">
+                  <span>Format</span>
+                  <strong id="ticket-format"></strong>
+                </div>
+                <div class="success-ticket__row" id="arcade-row" hidden>
+                  <span>Arcade · médiane</span>
+                  <strong id="ticket-arcade"></strong>
+                </div>
+                <div class="success-ticket__row private-row">
                   <span>Tournois précédents</span>
                   <strong id="ticket-qty">-</strong>
                 </div>
+                <div class="success-ticket__row private-row">
+                  <span>Rappel simulé</span>
+                  <strong id="ticket-reminder">-</strong>
+                </div>
               </div>
-              <button type="button" class="btn-close">Fermer</button>
+              <details class="stage-link">
+                <summary>Partager cette étape</summary>
+                <label for="stage-url">Lien vers la ville, sans vos données ni votre pass</label>
+                <input type="text" id="stage-url" readonly />
+                <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche de l’étape · PNG</span></a>
+              </details>
+              <button type="button" id="play-pass">
+                <span>Jouer sans fermer mon pass</span>
+                <span>Réessayer le défi sans fermer mon pass</span>
+              </button>
+              <label class="print-choice" id="arcade-choice" hidden>
+                <input type="checkbox" id="show-arcade" autocomplete="off" />
+                <span>Ajouter au pass ce résultat d’arcade<br><strong id="arcade-result"></strong></span>
+              </label>
+              <label class="print-choice">
+                <input type="checkbox" id="hide-name" autocomplete="off" />
+                Masquer mon nom, mes participations et le rappel sur ce pass
+              </label>
+              <div class="pass-actions">
+                <button type="button" class="btn-submit" id="edit-pass">Modifier</button>
+                <button type="button" class="btn-submit" id="print-pass">Imprimer le pass</button>
+              </div>
+              <button type="button" class="btn-close">Fermer et effacer le pass</button>
+            </div>
+            <div id="pass-arcade" hidden>
+              <button type="button" id="back-to-pass">← Retour au pass</button>
             </div>
           </div>
         </div>
@@ -524,14 +591,111 @@
     <footer id="footer-contact">
       <div class="container footer-inner">
         <p class="copyrights">
-          Copyright 2014 - 2026, GameOn Inc. · Marathon national de jeux vidéos
+          Copyright 2014 - 2026, GameOn Inc. · Marathon national de jeux vidéo
         </p>
         <p class="footer-meta">
-          Navigation clavier préservée · Échap pour fermer le menu ou le formulaire
+          Échap ferme le menu ou le formulaire. Fermer le formulaire efface le pass.
         </p>
       </div>
     </footer>
 
-    <script src="modal.js"></script>
+    <script>
+      // Keep navigation usable while either optional feature loads.
+      {
+        const nav = document.querySelector(".topnav");
+        const menuButton = nav.querySelector(".icon");
+        function setMenu(open) {
+          nav.classList.toggle("responsive", open);
+          menuButton.setAttribute("aria-expanded", String(open));
+        }
+
+        // Crossing the desktop breakpoint must not leave the menu expanded on return.
+        const mobileMenu = matchMedia("(max-width: 900px)");
+        mobileMenu.addEventListener("change", () => {
+          setMenu(mobileMenu.matches && document.activeElement.matches("#nav-links a"));
+        });
+
+        menuButton.addEventListener("click", () => {
+          setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+        });
+
+        nav.querySelectorAll("#nav-links a").forEach((link) => {
+          link.addEventListener("click", () => {
+            if (menuButton.getAttribute("aria-expanded") === "true") {
+              setMenu(false);
+            }
+          });
+        });
+
+        nav.addEventListener("focusout", (event) => {
+          if (event.relatedTarget && !nav.contains(event.relatedTarget)) setMenu(false);
+        });
+
+        document.addEventListener("click", (event) => {
+          if (!nav.contains(event.target)) setMenu(false);
+        });
+
+        nav.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
+            setMenu(false);
+            menuButton.focus();
+          }
+        });
+
+        // Do not collapse the fallback links around someone already using them.
+        if (mobileMenu.matches && document.activeElement.matches("#nav-links a")) setMenu(true);
+        menuButton.disabled = false;
+      }
+
+      // Only a failed network load is safe to retry. An incomplete script
+      // may already have registered listeners, so never execute it twice.
+      function loadFeature(source, control, status, label) {
+        const original = status.textContent;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.hidden = true;
+        retry.className = "feature-retry";
+        retry.textContent = "Réessayer · " + label;
+        status.after(retry);
+
+        function request() {
+          const script = document.createElement("script");
+          script.src = source;
+          const slow = setTimeout(() => {
+            status.textContent = label + " en cours de chargement. Le programme reste accessible.";
+          }, 3000);
+          script.onerror = () => {
+            clearTimeout(slow);
+            script.remove();
+            status.textContent = label + " indisponible.";
+            retry.hidden = false;
+            retry.removeAttribute("aria-disabled");
+          };
+          script.onload = () => {
+            clearTimeout(slow);
+            if (control.disabled) {
+              status.textContent = label + " indisponible. Rechargez la page pour réessayer.";
+            } else {
+              if (status.textContent !== original) status.textContent = original;
+              if (document.activeElement === retry) control.focus();
+            }
+            retry.remove();
+          };
+          document.body.append(script);
+        }
+
+        retry.addEventListener("click", () => {
+          if (retry.hasAttribute("aria-disabled")) return;
+          retry.setAttribute("aria-disabled", "true");
+          status.textContent = "Chargement…";
+          request();
+        });
+        request();
+      }
+      loadFeature("modal.js", document.querySelector(".btn-signup"),
+        document.querySelector("#signup-demo"), "Pass");
+      loadFeature("warmup.js", document.querySelector("#reaction"),
+        document.querySelector("#reaction-status"), "Défi");
+    </script>
   </body>
 </html>

@@ -2,17 +2,36 @@
 
 Page de présentation d’un tournoi de jeux vidéo, avec formulaire d’inscription en JavaScript. Projet réalisé dans le cadre du parcours Développeur d’application JavaScript React d’OpenClassrooms.
 
-[Voir la démo GitHub Pages](https://drgyz.github.io/GameOn-website-FR-master/)
+[Voir la démo GitHub Pages](https://drgyz.github.io/GameOn-website-FR-master/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
+
+![Affiche interactive et six étapes du marathon de jeux vidéo](docs/screenshots/accueil.jpg)
 
 ## Démarrage
 
-Depuis la racine du dépôt, lancer `python -m http.server 8000` puis ouvrir `http://localhost:8000`. Aucun paquet ni build nécessaire.
+Depuis la racine du dépôt, lancez le serveur local. Aucun paquet à installer.
 
-- `index.html` : page, menu mobile et formulaire.
-- `modal.css` : styles de la page et de la fenêtre d’inscription.
-- `modal.js` : ouverture, navigation et validation du formulaire.
-- `DM_Sans/` : police locale et licence.
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Les rubriques « À propos », « Contact » et « Évènements passés » sont des liens de maquette.
+Ouvrez [l’étape de Boston](http://127.0.0.1:8000/#etape-boston). Le tournoi et ses six étapes sont fictifs. Le formulaire fonctionne dans le navigateur, sans transmettre les données.
 
-Pour vérifier le JavaScript : `node --check modal.js`. Dans le navigateur, tester un formulaire vide, une inscription valide et la fermeture avec Échap. Sur mobile, vérifier aussi l’ouverture du menu au clavier.
+## Préparer un pass de démonstration
+
+Choisissez Boston, utilisez les données fictives et validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.
+
+![Pass de démonstration pour le tournoi universitaire à Boston, au Seaport Lab](docs/screenshots/pass.png)
+
+## Jouer à deux
+
+Faites trois manches avec la touche Espace ou au clic. Passez ensuite la main au deuxième joueur. Le duel compare les temps médians. Vous choisissez si les résultats figurent sur le pass.
+
+## Vérifier
+
+Avec Node.js 24, lancez les tests depuis la racine du dépôt.
+
+```sh
+node --test
+```
+
+Le [guide](docs/guide.md) détaille les règles, les affiches téléchargeables, l’impression et les vérifications manuelles.
