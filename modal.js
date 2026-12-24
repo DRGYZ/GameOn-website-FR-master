@@ -107,7 +107,13 @@ function syncTourCity(saved) {
 }
 // A queued toggle from the page we just left can arrive before hashchange.
 // Restore the panel during traversal so it cannot overwrite the next entry.
+let programmeTimer;
+function cancelProgrammeWrite() {
+  clearTimeout(programmeTimer);
+  programmeTimer = undefined;
+}
 window.addEventListener("popstate", event => {
+  cancelProgrammeWrite();
   if (event.state?.programme) syncTourCity(event.state.programme);
 });
 window.addEventListener("hashchange", () => syncTourCity(history.state?.programme));
@@ -116,6 +122,7 @@ tourCity.addEventListener("change", updateTourLink);
 // Only the public programme belongs to this history entry. The chosen city
 // in a private pass can differ, and must never populate the sharing field.
 function rememberProgramme() {
+  cancelProgrammeWrite();
   const programme = { stage: venues.get(tourCity.value)?.anchor, open: tourShare.open };
   try {
     history.replaceState({ ...history.state, programme }, "");
@@ -123,7 +130,27 @@ function rememberProgramme() {
     // The public link still works when an embedded page limits history.
   }
 }
-tourCity.addEventListener("change", rememberProgramme);
+// Holding an arrow key can exhaust WebKit's history budget. Keep the
+// poster and share field immediate, but batch sustained selection changes.
+let nextCityWrite = 0;
+tourCity.addEventListener("change", () => {
+  const now = performance.now();
+  if (nextCityWrite > now + 2400) {
+    cancelProgrammeWrite();
+    programmeTimer = setTimeout(rememberProgramme, 180);
+    return;
+  }
+  nextCityWrite = Math.max(now, nextCityWrite) + 400;
+  rememberProgramme();
+});
+function flushProgramme() {
+  if (programmeTimer !== undefined) rememberProgramme();
+}
+tourCity.addEventListener("blur", flushProgramme);
+document.addEventListener("click", event => {
+  if (event.target.closest("a[href]")) flushProgramme();
+}, true);
+window.addEventListener("pagehide", flushProgramme);
 tourShare.addEventListener("toggle", rememberProgramme);
 const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
 syncTourCity(reloaded ? null : history.state?.programme);

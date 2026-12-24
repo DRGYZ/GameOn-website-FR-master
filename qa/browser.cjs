@@ -730,7 +730,20 @@ async function checkProgrammeHistory(page) {
   const cities = page.locator('.hero-stage__cities a')
   const publicLink = page.locator('#tour-url')
   await page.locator('#tour-share summary').click()
-  await page.locator('#tour-city').selectOption('New York')
+  // A held arrow should keep the final city even when the visitor
+  // immediately follows another stage link before the timer settles.
+  const burst = city => page.locator('#tour-city').evaluate((select, city) => {
+    for (let i = 0; i < 127; i++) {
+      select.selectedIndex = i % select.options.length
+      select.dispatchEvent(new Event('change'))
+    }
+    select.value = city
+    select.dispatchEvent(new Event('change'))
+  }, city)
+  await burst('Seattle')
+  await page.waitForFunction(() => history.state?.programme?.stage === 'etape-seattle')
+  await burst('New York')
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-new-york')
   await cities.filter({ hasText: 'San Francisco' }).press('Enter')
   await page.waitForFunction(() => document.querySelector('#tour-city').value === 'San Francisco')
   await page.locator('#tour-share summary').click()
