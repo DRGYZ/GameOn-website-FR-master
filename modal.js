@@ -6,27 +6,6 @@ const ticketName = document.querySelector("#ticket-name");
 const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
-function syncNavigation() {
-  // Use the browser's decoded target, just like the city chooser and pass.
-  const tourStop = document.querySelector(".stop-card:target");
-  const missing = location.hash.startsWith("#etape-") && !tourStop;
-  const notice = document.querySelector("#stage-notice");
-  notice.hidden = !missing;
-  if (missing && !dialog.open) notice.scrollIntoView({ block: "nearest" });
-  const section = tourStop ? "#evenement" : location.hash || "#top";
-  const signup = document.querySelector(".btn-signup");
-  const city = tourStop?.querySelector(".stop-card__city").textContent;
-  signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
-  for (const link of document.querySelectorAll("#nav-links a")) {
-    const current = link.hash === section;
-    link.classList.toggle("active", current);
-    if (current) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  }
-}
-window.addEventListener("hashchange", syncNavigation);
-syncNavigation();
-
 const { first, last, email, birthdate, quantity } = form.elements;
 // The visible tour cards supply the same choices, dates and formats everywhere.
 const edition = document.querySelector("#edition").dateTime;
@@ -102,7 +81,7 @@ for (const city of venues.keys()) {
 const tourShare = document.querySelector("#tour-share");
 tourShare.hidden = false;
 function syncTourCity(saved) {
-  const target = document.querySelector(".stop-card:target");
+  const target = linkedTourStop();
   const city = saved?.stage && [...venues.keys()].find(name => venues.get(name).anchor === saved.stage);
   if (city) {
     tourCity.value = city;
@@ -428,7 +407,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     // A previous close event may still be queued when another stop opens.
     clearPass();
     // An explicit tour card always takes precedence over a shared destination.
-    const linked = document.querySelector(".stop-card:target");
+    const linked = linkedTourStop();
     const stop = venues.get(button.dataset.location ?? linked?.dataset.location);
     if (stop) stop.radio.checked = true;
     updateVenue();
@@ -601,5 +580,5 @@ for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled 
 // A shared stage can receive the browser's fragment scroll while its button
 // is still disabled. Restore keyboard access without taking focus from a visitor.
 if (document.activeElement === document.body) {
-  document.querySelector(".stop-card:target")?.focus({ preventScroll: true });
+  linkedTourStop()?.focus({ preventScroll: true });
 }

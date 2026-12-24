@@ -18,7 +18,7 @@ Un lien d’étape inconnu propose de revenir aux six villes. Le formulaire s’
 
 Les boutons Précédent et Suivant retrouvent la ville choisie dans le panneau de partage, même entre deux étapes du programme. Une actualisation reprend la ville du lien. Seuls son identifiant public et l’ouverture de ce panneau sont conservés dans l’entrée d’historique. Le formulaire et le pass sont effacés en quittant la page.
 
-Si le pass ou le défi met plus de trois secondes à charger, un message signale l’attente. En cas d’échec du téléchargement, « Réessayer » relance seulement le module concerné. Sur un pass déjà créé, « Réessayer le défi sans fermer mon pass » conserve la ville et la saisie pendant le nouvel essai. Sur mobile, les liens de navigation restent accessibles pendant le chargement du formulaire, si son script échoue ou si JavaScript est désactivé. Échap ferme le menu actif et rend le focus au bouton Menu.
+Si le pass ou le défi met plus de trois secondes à charger, un message signale l’attente. En cas d’échec du téléchargement, « Réessayer » relance seulement le module concerné. Sur un pass déjà créé, « Réessayer le défi sans fermer mon pass » conserve la ville et la saisie pendant le nouvel essai. Sur mobile, les liens de navigation restent accessibles pendant le chargement du formulaire, si son script échoue ou si JavaScript est désactivé. Le lien « Défi réflexes » mène au jeu quand JavaScript est actif. Le repère de navigation et l’avertissement de ville introuvable fonctionnent même si le formulaire ne se charge pas. Échap ferme le menu actif et rend le focus au bouton Menu.
 
 ## Préparer un pass de démonstration
 

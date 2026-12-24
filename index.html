@@ -44,7 +44,8 @@
           </button>
 
           <div id="nav-links">
-            <a href="#top" class="active"><span>Accueil</span></a>
+            <a href="#top"><span>Accueil</span></a>
+            <a href="#arcade"><span>Défi réflexes</span></a>
             <a href="#evenement"><span>Les 6 tournois</span></a>
             <a href="#format"><span>Comment participer</span></a>
             <a href="#questions"><span>Questions fréquentes</span></a>
@@ -606,8 +607,40 @@
     </footer>
 
     <script>
+      // The browser may assign :target only after the optional scripts run.
+      function linkedTourStop() {
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return null;
+        }
+        const stop = document.getElementById(id);
+        return stop?.matches(".stop-card") ? stop : null;
+      }
+
       // Keep navigation usable while either optional feature loads.
       {
+        function syncNavigation() {
+          const tourStop = linkedTourStop();
+          const missing = location.hash.startsWith("#etape-") && !tourStop;
+          const notice = document.querySelector("#stage-notice");
+          notice.hidden = !missing;
+          if (missing && !document.querySelector("dialog[open]")) notice.scrollIntoView({ block: "nearest" });
+          const section = tourStop ? "#evenement" : location.hash || "#top";
+          const signup = document.querySelector(".btn-signup");
+          const city = tourStop?.querySelector(".stop-card__city").textContent;
+          signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
+          for (const link of document.querySelectorAll("#nav-links a")) {
+            const current = link.hash === section;
+            link.classList.toggle("active", current);
+            if (current) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          }
+        }
+        window.addEventListener("hashchange", syncNavigation);
+        document.addEventListener("DOMContentLoaded", syncNavigation);
+
         const nav = document.querySelector(".topnav");
         const menuButton = nav.querySelector(".icon");
         function setMenu(open) {

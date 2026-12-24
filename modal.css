@@ -207,6 +207,11 @@ input:focus-visible,
   cursor: pointer;
 }
 
+@media (min-width: 901px) and (max-width: 1050px) {
+  .brand-badge { display: none; }
+  #nav-links a { padding-inline: 8px; }
+}
+
 @media (max-width: 900px) {
   .brand-badge {
     display: none;
@@ -1644,7 +1649,7 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   opacity: .65;
 }
 .stop-card:disabled { cursor: default; opacity: 1; transform: none; }
-html:not(.js) :is(#arcade, #signup-demo, .btn-signup, .warmup-link, .stop-card__cta) { display: none; }
+html:not(.js) :is(#arcade, [href="#arcade"], #signup-demo, .btn-signup, .warmup-link, .stop-card__cta) { display: none; }
 
 @media screen and (pointer: coarse) {
   .btn-submit { font-size: max(1rem, 16px); }
