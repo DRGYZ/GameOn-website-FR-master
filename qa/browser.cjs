@@ -382,12 +382,18 @@ async function check(page) {
   await play.press('Enter')
   assert.equal(await play.getAttribute('data-phase'), 'waiting')
   assert(await play.evaluate(el => el.matches(':focus')))
+  await page.emulateMedia({ forcedColors: 'active' })
+  const background = () => play.evaluate(el => getComputedStyle(el).backgroundColor)
+  const waitingColor = await background()
   const bounds = await play.boundingBox()
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
   await page.mouse.down()
   // This real hold includes a random delay of up to four seconds and a paint.
   await page.locator('#reaction[data-phase=ready]').waitFor({ timeout: 8000 })
+  assert.notEqual(await background(), waitingColor)
+  assert.deepEqual(await play.boundingBox(), bounds)
   await page.mouse.up()
+  await page.emulateMedia({ forcedColors: 'none' })
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 0)
   const roundTop = () => play.evaluate(button =>
@@ -460,6 +466,12 @@ async function check(page) {
   assert(await scoreboard.isVisible())
   assert.equal(await page.locator('#reaction-status').innerText(), 'Reprise annulée · ' + previousOutcome)
   assert((await page.locator('#duel').innerText()).includes(await scoreboard.locator('tfoot td').last().innerText()))
+  await page.emulateMedia({ forcedColors: 'active' })
+  assert(await scoreboard.locator('td').evaluateAll(cells => cells.every(cell => {
+    const bar = getComputedStyle(cell, '::after')
+    return bar.display !== 'none' && bar.backgroundImage.includes('linear-gradient')
+  })))
+  await page.emulateMedia({ forcedColors: 'none' })
   const bars = await scoreboard.locator('td').evaluateAll(cells => cells.map(cell => ({
     elapsed: Number(cell.textContent),
     percent: parseFloat(cell.style.getPropertyValue('--elapsed')),

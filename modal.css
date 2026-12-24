@@ -1321,7 +1321,20 @@ dialog.bground::backdrop {
 }
 #duel-scores tfoot td::after { height: .55rem; }
 @media (forced-colors: active) {
-  #duel-scores td::after { display: none; }
+  /* Keep the same target size and a clear signal in the player's palette. */
+  #reaction { outline: 1px solid ButtonText; }
+  #reaction:focus-visible { outline: 3px solid Highlight; }
+  #reaction[data-phase="ready"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+  #duel-scores td::after {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+    background: linear-gradient(to right, CanvasText var(--elapsed), Canvas var(--elapsed));
+  }
 }
 #duel-scores th, #duel-scores td { padding: .25rem 0; }
 #duel-scores tr { border-bottom: 1px solid #676977; }
