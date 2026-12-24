@@ -1112,11 +1112,25 @@ dialog.bground::backdrop {
   text-align: left;
 }
 .success-badge {
-  text-align: center;
-  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 28px;
+  text-align: left;
+  overflow-wrap: anywhere;
   font: 700 .8rem/1.35 var(--font-mono);
   letter-spacing: .04em;
 }
+
+.success-badge > :first-child { flex: 1 1 8rem; }
+#ticket-skyline {
+  width: clamp(72px, 26%, 120px);
+  margin: 0 0 -14px auto;
+  align-self: flex-end;
+}
+#ticket-skyline svg { display: block; width: 100%; }
 
 .success-heading {
   font-family: var(--font-display);
@@ -1684,6 +1698,7 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   .success-ticket { font-size: 11pt; }
   .success-ticket__row { border-color: #555; }
   .pass-edition, .success-badge { font-size: 10pt; }
+  #ticket-skyline svg { fill: black; }
 }
 
 .skip-link {

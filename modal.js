@@ -432,6 +432,7 @@ function clearPass() {
   arcadeChoice.hidden = true;
   updateArcadeRow();
   form.reset();
+  document.querySelector("#ticket-skyline").replaceChildren();
   stageUrl.value = "";
   stageUrl.closest("details").open = false;
   hideName.checked = false;
@@ -478,6 +479,9 @@ form.addEventListener("submit", (event) => {
   const stop = venues.get(locations.value);
   stageUrl.value = stageLink(stop);
   stageUrl.dispatchEvent(new Event("change"));
+  // Stamp only the confirmed city. Cancelling an edit keeps the old pass.
+  const skyline = document.getElementById(stop.anchor).querySelector(".stop-card__heading svg");
+  document.querySelector("#ticket-skyline").replaceChildren(skyline.cloneNode(true));
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
