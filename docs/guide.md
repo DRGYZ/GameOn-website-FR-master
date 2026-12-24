@@ -42,7 +42,7 @@ Lancez une manche au clic ou au clavier (Espace ou Entrée). Les trois cases cor
 
 Après trois manches, le jeu affiche la médiane et le meilleur temps de la série. La case jaune souligne le temps du milieu après classement. En cas d’égalité, seule la première manche correspondante est marquée. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Pour passer l’appareil à un autre groupe, « Effacer tous les temps » annule la manche et retire les scores, le record et le résultat proposé sur le pass.
 
-La manche en cours est annulée avec Échap, en cas de faux départ, de perte de focus ou de défilement qui masque plus du quart du bouton. Les temps déjà validés restent disponibles.
+Échap, un faux départ, l’ouverture de l’aperçu avant impression ou la perte du focus annulent la manche en cours. La manche s’arrête aussi si le défilement masque plus du quart du bouton. Les temps déjà validés restent disponibles.
 
 Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Quand le navigateur le permet, le calcul utilise l’horodatage de la touche ou du pointeur pour exclure le délai de traitement de l’événement. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page.
 

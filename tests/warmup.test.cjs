@@ -429,6 +429,24 @@ test("clear times cancels a queued rematch and removes both players from the nex
   assert.match(best.textContent, /350 ms/);
 });
 
+test("printing or leaving the page discards a pending signal but keeps completed rounds", () => {
+  for (const event of ["window-beforeprint", "window-pagehide"]) {
+    const { run, events, button, scores, expire, paint, go } = game();
+    run(217);
+    events.click();
+    expire();
+    events[event]();
+    paint();
+    assert.equal(button.dataset.phase, "idle");
+    events.click();
+    go();
+    events[event]();
+    assert.equal(button.dataset.phase, "idle");
+    run(236);
+    assert.deepEqual(scores, ["217 ms", "236 ms"]);
+  }
+});
+
 test("Escape interrupts a signal without throwing away completed rounds or accepting a held pointer", () => {
   const { events, button, run, scores, go } = game();
   run(222);

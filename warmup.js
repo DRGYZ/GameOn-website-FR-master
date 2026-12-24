@@ -36,7 +36,6 @@
       unavailable();
     }
   });
-  window.addEventListener("pagehide", disableSound);
 
   function beep() {
     if (!audio) return;
@@ -339,6 +338,12 @@
   }
   button.addEventListener("blur", interrupt);
   window.addEventListener("blur", interrupt);
+  // Print preview can suspend the game without a blur or visibility change.
+  window.addEventListener("beforeprint", interrupt);
+  window.addEventListener("pagehide", () => {
+    interrupt();
+    disableSound();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) interrupt();
   });

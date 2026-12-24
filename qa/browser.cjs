@@ -368,6 +368,16 @@ async function check(page) {
   assert.equal(await page.locator('#reaction-scores li:empty').count(), 3)
   // Advance only this tab's clock, leaving the random delay intact.
   await page.clock.install()
+  if (engine === 'chromium') {
+    await play.press('Enter')
+    await page.clock.fastForward(4100)
+    await page.clock.runFor(40)
+    assert.equal(await play.getAttribute('data-phase'), 'ready')
+    await page.pdf({ format: 'A4' })
+    assert.equal(await play.getAttribute('data-phase'), 'idle')
+    assert.match(await page.locator('#reaction-status').innerText(), /Manche interrompue/)
+    assert.equal(await page.locator('#reaction-scores li:empty').count(), 3)
+  }
   for (let i = 0; i < 3; i++) {
     await play.press('Enter')
     await page.clock.fastForward(4100)
