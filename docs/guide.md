@@ -56,6 +56,10 @@ Le signal sonore est facultatif et désactivé par défaut. Si le navigateur pre
 
 ![Exemple simulé où J1 réalise le meilleur temps et J2 gagne le duel](screenshots/duel.png)
 
+Après la troisième manche en solo, « Série en PNG ↓ » enregistre une affiche des trois temps. La médiane apparaît en jaune et le meilleur temps de cette série figure en bas.
+
+<img src="screenshots/serie.png" width="324" alt="Série simulée de 218, 251 et 189 ms, avec une médiane de 218 ms">
+
 Après le duel, « Duel en PNG ↓ » enregistre une affiche de 1 080 × 1 350 pixels avec les six temps, les médianes et l’écart. Elle est créée sur votre appareil, sans les noms ni les informations du pass. Le téléchargement disparaît pendant une nouvelle partie et revient si vous annulez la reprise.
 
 « Annuler le défi » rétablit les trois temps précédents et le résultat disponible sur le pass tant que le deuxième joueur n’a pas fini.
@@ -71,7 +75,7 @@ Après une série complète, le pass propose d’ajouter la médiane solo ou les
 - `programme.js` gère les raccourcis vers les villes, le partage et l’impression du programme, même quand le formulaire ne se charge pas.
 - `modal.js` gère le formulaire, sa validation et le pass. Le programme et le pass lisent les six mêmes fiches dans `index.html`.
 - `warmup.js` gère les manches, les faux départs et les chronos.
-- `poster.js` se charge à la première ouverture du partage ou au premier résultat de duel. Si le réseau échoue, « PNG indisponible · Réessayer » relance le chargement sans effacer le pass ni les temps.
+- `poster.js` se charge à la première ouverture du partage ou à la première série complète. Si le réseau échoue, « PNG indisponible · Réessayer » relance le chargement sans effacer le pass ni les temps.
 - `fonts/` contient les polices utilisées et leurs licences. Le dossier `DM_Sans/` conserve les fichiers d’origine.
 
 La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.

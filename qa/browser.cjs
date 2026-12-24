@@ -433,6 +433,26 @@ async function checkProgramme(page, { questions, publicLink, poster }) {
   assert(await page.locator('#print-tour').isVisible())
 }
 
+async function captureScore(page, save, filename) {
+  const pending = page.waitForEvent('download')
+  const drawn = await save.evaluate(button => {
+    const labels = []
+    const original = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+      labels.push(text)
+      return original.call(this, text, ...args)
+    }
+    try { button.click() } finally { CanvasRenderingContext2D.prototype.fillText = original }
+    return labels
+  })
+  const file = await pending
+  assert.equal(file.suggestedFilename(), filename)
+  const png = require('node:fs').readFileSync(await file.path())
+  assert.equal(png.toString('ascii', 1, 4), 'PNG')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
+  return drawn
+}
+
 async function checkDuel(page, play) {
   const sound = page.locator('#reaction-sound')
   assert.equal(await sound.isVisible(), await page.evaluate(() => Boolean(window.AudioContext)))
@@ -526,11 +546,22 @@ async function checkDuel(page, play) {
   assert(await page.locator('#solo-help').isVisible())
   assert.equal(await page.locator('#reaction-scores [data-median]').innerText(), await play.getAttribute('data-result'))
   assert.match(await page.locator('#reaction-best').innerText(), /Meilleure médiane/)
+  const solo = page.getByRole('button', { name: 'Série en PNG ↓' })
+  await solo.waitFor()
+  if (engine === 'chromium') {
+    const times = await page.locator('#reaction-scores li').allTextContents()
+    const drawn = await captureScore(page, solo, 'gameon-serie.png')
+    const fastest = Math.min(...times.map(value => parseInt(value, 10)))
+    assert.deepEqual(drawn.filter(label => /^\d+ ms$/.test(label)), [await play.getAttribute('data-result'), ...times])
+    assert(drawn.includes('MEILLEUR TEMPS  /  ' + fastest + ' ms'))
+  }
   await page.locator('#duel').press('Enter')
+  assert(await page.locator('#save-score').isHidden())
   assert.equal(await play.getAttribute('data-phase'), 'idle')
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await page.locator('#duel-target').isVisible())
   await page.getByText('Annuler le défi').press('Enter')
+  assert(await solo.isVisible())
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 3)
   assert(await page.locator('#solo-help').isVisible())
   assert.equal(await page.locator('#reaction-scores [data-median]').innerText(), await play.getAttribute('data-result'))
@@ -553,7 +584,7 @@ async function checkDuel(page, play) {
   assert(await scoreboard.evaluate(table => table.scrollWidth <= table.clientWidth))
   await play.press('Enter')
   assert(await scoreboard.isHidden())
-  assert(await page.locator('#save-duel').isHidden())
+  assert(await page.locator('#save-score').isHidden())
   assert.equal(await play.getAttribute('data-result'), null)
   await page.getByText('Annuler la reprise').press('Enter')
   assert(await play.evaluate(el => el.matches(':focus')))
@@ -575,7 +606,7 @@ async function checkDuel(page, play) {
   assert(bars.every(bar => bar.visible && Math.abs(bar.percent - bar.elapsed * 100 / scale) < .001))
   const medians = await scoreboard.locator('tfoot td').allTextContents()
   assert(await page.locator('#median-help').isVisible())
-  const save = page.locator('#save-duel')
+  const save = page.getByRole('button', { name: 'Duel en PNG ↓' })
   assert(await save.isVisible())
   const outcome = await page.locator('#reaction-status').innerText()
   await save.evaluate(button => {
@@ -587,29 +618,14 @@ async function checkDuel(page, play) {
   await page.getByText(/Export PNG indisponible/).last().waitFor()
   assert.deepEqual(await scoreboard.locator('tfoot td').allTextContents(), medians)
   if (engine === 'chromium') {
-    const pending = page.waitForEvent('download')
-    const drawn = await save.evaluate(button => {
-      const labels = []
-      const original = CanvasRenderingContext2D.prototype.fillText
-      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-        labels.push(text)
-        return original.call(this, text, ...args)
-      }
-      try { button.click() } finally { CanvasRenderingContext2D.prototype.fillText = original }
-      return labels
-    })
+    const drawn = await captureScore(page, save, 'gameon-duel.png')
+    assert.equal(await page.locator('#reaction-status').innerText(), outcome)
     const [one, two] = medians.map(Number)
     const gap = Math.abs(one - two)
     assert(drawn.includes(gap ? (one < two ? 'J1' : 'J2') + ' gagne !' : 'Égalité !'))
     assert(drawn.includes(gap ? gap + ' ms d’avance' : 'Même médiane'))
     assert.deepEqual(drawn.filter(label => label.endsWith(' ms')).sort(),
       bars.map(bar => bar.elapsed + ' ms').sort())
-    const file = await pending
-    assert.equal(file.suggestedFilename(), 'gameon-duel.png')
-    assert.equal(await page.locator('#reaction-status').innerText(), outcome)
-    const png = require('node:fs').readFileSync(await file.path())
-    assert.equal(png.toString('ascii', 1, 4), 'PNG')
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
   }
   for (const [index, median] of medians.entries()) {
     const marked = scoreboard.locator('tbody td[data-median=true]:nth-child(' + (index + 2) + ')')
@@ -785,7 +801,7 @@ async function checkPassChallenge(page, { play, submit, showArcade, ticketArcade
   await page.locator('#reaction:focus').waitFor()
   assert.equal(await play.getAttribute('data-result'), null)
   assert(await page.locator('#duel-scores').isHidden())
-  assert(await page.locator('#save-duel').isHidden())
+  assert(await page.locator('#save-score').isHidden())
   assert(await page.locator('#reaction-best').isHidden())
   await page.locator('.stop-card').first().click()
   await page.locator('#fill-example').click()

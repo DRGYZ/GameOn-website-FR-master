@@ -160,7 +160,7 @@
             </tfoot>
           </table>
           <p id="median-help">Plus la barre est courte, plus la réaction est rapide. Le temps souligné est celui du milieu après classement. La plus petite médiane gagne.</p>
-          <button type="button" id="save-duel" hidden>Duel en PNG ↓</button>
+          <button type="button" id="save-score" hidden><span>Série en PNG ↓</span><span>Duel en PNG ↓</span></button>
           <button type="button" id="duel" hidden>Défier un ami sur cet écran</button>
           <button type="button" id="clear-times" hidden>Effacer tous les temps</button>
         </div>
@@ -810,19 +810,19 @@
         });
         request();
       }
-      // The programme, pass and duel share one optional PNG renderer.
+      // The programme, pass and scores share one optional PNG renderer.
       // Watch the panels themselves so a restored open panel also works.
-      const board = document.querySelector("#duel-scores");
+      const reactionButton = document.querySelector("#reaction");
       const panels = document.querySelectorAll(".stage-link");
       const artwork = new MutationObserver(() => {
-        if (!board.hidden || document.querySelector(".stage-link[open]")) requestArtwork();
+        if (reactionButton.dataset.result || document.querySelector(".stage-link[open]")) requestArtwork();
       });
-      artwork.observe(board, { attributes: true, attributeFilter: ["hidden"] });
+      artwork.observe(reactionButton, { attributes: true, attributeFilter: ["data-result"] });
       for (const panel of panels) artwork.observe(panel, { attributes: true, attributeFilter: ["open"] });
 
       function requestArtwork() {
         artwork.disconnect();
-        const retries = Array.from(document.querySelectorAll(".poster, #save-duel"), control => {
+        const retries = Array.from(document.querySelectorAll(".poster, #save-score"), control => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "png-retry";

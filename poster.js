@@ -160,10 +160,48 @@
     refresh();
   }
 
-  // Read only the eight numeric cells, at the moment of export. A replay
-  // or a reset must never leave a previous result cached in a download.
-  function duelPoster(scores) {
+  function scorePoster(mode) {
     const drawing = createPoster();
+    if (!drawing) return null;
+    const { ctx, rect, text } = drawing;
+    rect(0, 0, 1080, 1350, ink);
+    rect(24, 24, 1032, 134, paper);
+    text("GameOn", 72, 119, 80, red);
+    ctx.textAlign = "right";
+    text("DÉFI RÉFLEXES / " + mode, 1004, 105, 34, ink, true);
+    ctx.textAlign = "left";
+    for (let x = 56; x < 1040; x += 44) {
+      for (let y = 185; y < 510; y += 44) rect(x, y, 5, 5, "#ffffff33");
+    }
+    rect(24, 1200, 1032, 126, yellow);
+    return drawing;
+  }
+
+  function soloPoster(times) {
+    const drawing = scorePoster("SOLO");
+    if (!drawing) return null;
+    const { canvas, ctx, rect, text } = drawing;
+    const [best, median, slowest] = [...times].sort((a, b) => a - b);
+    text(median + " ms", 70, 371, 194, yellow);
+    text("Temps médian", 76, 459, 58, paper);
+    times.forEach((value, i) => {
+      const y = 628 + i * 196;
+      const isMedian = i === times.indexOf(median);
+      const color = isMedian ? yellow : "#83d8ff";
+      text("M" + (i + 1), 76, y, 56, color, true);
+      if (isMedian) text("MÉDIANE", 192, y, 36, color, true);
+      ctx.textAlign = "right";
+      text(value + " ms", 1004, y, 68, paper, true, 600);
+      ctx.textAlign = "left";
+      rect(76, y + 34, 928, 32, "#36373f");
+      rect(76, y + 34, 928 * value / Math.max(1, slowest), 32, color);
+    });
+    text("MEILLEUR TEMPS  /  " + best + " ms", 76, 1278, 48, ink, true);
+    return encodePoster(canvas);
+  }
+
+  function duelPoster(scores) {
+    const drawing = scorePoster("DUEL");
     if (!drawing) return null;
     const { canvas, ctx, rect, text } = drawing;
     const [one, two] = scores.slice(6);
@@ -171,15 +209,6 @@
     const slowest = Math.max(1, ...scores);
     const blue = "#83d8ff";
     const pink = "#ff9aaf";
-    rect(0, 0, 1080, 1350, ink);
-    rect(24, 24, 1032, 134, paper);
-    text("GameOn", 72, 119, 80, red);
-    ctx.textAlign = "right";
-    text("DÉFI RÉFLEXES / DUEL", 1004, 105, 34, ink, true);
-    ctx.textAlign = "left";
-    for (let x = 56; x < 1040; x += 44) {
-      for (let y = 185; y < 510; y += 44) rect(x, y, 5, 5, "#ffffff33");
-    }
     text(gap ? (one < two ? "J1" : "J2") + " gagne !" : "Égalité !", 70, 357, 166, yellow);
     text(gap ? gap + " ms d’avance" : "Même médiane", 76, 459, 58, paper);
     [blue, pink].forEach((color, player) => {
@@ -199,27 +228,30 @@
         rect(x, y + 22, 448 * value / slowest, 15, color);
       }
     });
-    rect(24, 1200, 1032, 126, yellow);
     text("LA PLUS PETITE MÉDIANE GAGNE", 76, 1278, 44, ink, true);
     return encodePoster(canvas);
   }
 
-  const save = document.querySelector("#save-duel");
+  const save = document.querySelector("#save-score");
   const board = document.querySelector("#duel-scores");
   const warning = document.createElement("span");
   warning.textContent = " Export PNG indisponible. Réessayez ou conservez les temps affichés.";
   save.hidden = false;
   save.addEventListener("click", () => {
-    if (board.hidden) return;
-    const scores = Array.from(board.querySelectorAll("td"), cell => Number(cell.textContent));
-    const image = duelPoster(scores);
+    // Export only the current completed series. A replay may leave
+    // the previous duel in hidden cells until the next round finishes.
+    if (!document.querySelector("#reaction").dataset.result) return;
+    const solo = board.hidden;
+    const image = solo
+      ? soloPoster(Array.from(document.querySelectorAll("#reaction-scores li"), cell => parseInt(cell.textContent, 10)))
+      : duelPoster(Array.from(board.querySelectorAll("td"), cell => Number(cell.textContent)));
     warning.remove();
     if (!image) {
       document.querySelector("#reaction-status").append(warning);
       return;
     }
     const link = document.createElement("a");
-    link.download = "gameon-duel.png";
+    link.download = solo ? "gameon-serie.png" : "gameon-duel.png";
     link.href = image;
     link.click();
   });
