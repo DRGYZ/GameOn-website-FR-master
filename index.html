@@ -307,6 +307,7 @@
               </span>
             </button>
           </div>
+          <div id="programme-status" role="status"></div>
           <details class="stage-link" id="tour-share" hidden>
             <summary>Partager une étape sans créer de pass</summary>
             <div class="tour-kit">
@@ -714,9 +715,22 @@
         menuButton.disabled = false;
       }
 
+      // Print styles shorten the page. Return to the same part of the screen
+      // after printing or cancelling, including when using the browser shortcut.
+      window.addEventListener("beforeprint", () => {
+        const top = window.scrollY;
+        window.addEventListener("afterprint", () => {
+          window.scrollTo({ top, behavior: "instant" });
+        }, { once: true });
+      });
+
+      const printTour = document.querySelector("#print-tour");
+      printTour.hidden = false;
+      printTour.addEventListener("click", () => window.print());
+
       // Only a failed network load is safe to retry. An incomplete script
       // may already have registered listeners, so never execute it twice.
-      function loadFeature(source, control, status, label) {
+      function loadFeature(source, control, status, label, ready = () => !control.disabled) {
         const original = status.textContent;
         const retry = document.createElement("button");
         retry.type = "button";
@@ -740,7 +754,7 @@
           };
           script.onload = () => {
             clearTimeout(slow);
-            if (control.disabled) {
+            if (!ready()) {
               status.textContent = label + " indisponible. Rechargez la page pour réessayer.";
             } else {
               if (status.textContent !== original) status.textContent = original;
@@ -763,7 +777,9 @@
         document.querySelector("#signup-demo"), "Pass");
       loadFeature("warmup.js", document.querySelector("#reaction"),
         document.querySelector("#reaction-status"), "Défi");
+      const shareProgramme = document.querySelector("#tour-share");
+      loadFeature("programme.js", shareProgramme.querySelector("summary"),
+        document.querySelector("#programme-status"), "Partage des étapes", () => !shareProgramme.hidden);
     </script>
-    <script async src="programme.js"></script>
   </body>
 </html>

@@ -9,18 +9,6 @@
   }
   cities.hidden = false;
   document.querySelector(".hero-stage__caption-title").textContent = "Voir une étape";
-  // Print styles shorten the page. Return to the same part of the screen
-  // after printing or cancelling, including when using the browser shortcut.
-  window.addEventListener("beforeprint", () => {
-    const top = window.scrollY;
-    window.addEventListener("afterprint", () => {
-      window.scrollTo({ top, behavior: "instant" });
-    }, { once: true });
-  });
-
-  const printTour = document.querySelector("#print-tour");
-  printTour.hidden = false;
-  printTour.addEventListener("click", () => window.print());
   const stageUrl = document.querySelector("#stage-url");
   const tourCity = document.querySelector("#tour-city");
   const tourUrl = document.querySelector("#tour-url");
@@ -43,7 +31,6 @@
   // Following a stage link can reuse the current document. Keep the public
   // link in sync without changing the private form or its selected city.
   const tourShare = document.querySelector("#tour-share");
-  tourShare.hidden = false;
   function syncTourCity(saved) {
     const target = linkedTourStop();
     const city = saved?.stage && [...tourStops.keys()].find(name => tourStops.get(name).anchor === saved.stage);
@@ -150,4 +137,5 @@
     field.addEventListener("focus", selectLink);
     field.addEventListener("click", selectLink);
   }
+  tourShare.hidden = false;
 })();

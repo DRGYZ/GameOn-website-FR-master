@@ -1600,7 +1600,7 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   body { background: white; }
   /* Until a pass is ready, print the six original cards as a single programme. */
   .topnav .main-navbar, .skip-link, .hero-img, .hero-text, .hero-actions,
-  .stage-notice, #arcade, #format, #questions, #print-tour, #footer-contact, .stop-card__footer,
+  #programme-status, .feature-retry, .stage-notice, #arcade, #format, #questions, #print-tour, #footer-contact, .stop-card__footer,
   #evenement .section-hint span, #evenement .section-kicker { display: none !important; }
   .container { padding: 0; }
   .topnav__bar { min-height: 15mm; }
