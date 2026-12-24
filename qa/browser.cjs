@@ -212,6 +212,9 @@ async function check(page) {
   const poster = page.locator('#tour-share .poster')
   await poster.waitFor()
   await page.evaluate(() => document.fonts.ready)
+  assert(await page.locator('.hero-headline').evaluate(title =>
+    title.offsetHeight < 3.5 * parseFloat(getComputedStyle(title).fontSize)),
+  'The poster headline and controller should fit in two lines at normal text size')
   const dimensions = await poster.locator('img').evaluate(async image => {
     await image.decode()
     return [image.naturalWidth, image.naturalHeight]

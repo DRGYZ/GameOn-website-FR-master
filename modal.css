@@ -326,7 +326,9 @@ input:focus-visible,
 }
 
 .hero-headline {
-  font: 400 clamp(2.4rem, 4.5vw, 4.2rem)/1.12 Anton, var(--font-display);
+  /* The poster stops growing at 1144px. Keep the controller next to
+     the title on wide screens while allowing enlarged text to wrap. */
+  font: 400 clamp(2.4rem, 4.5vw, 3.625rem)/1.12 Anton, var(--font-display);
   text-transform: uppercase;
   letter-spacing: -.015em;
   overflow-wrap: anywhere;
