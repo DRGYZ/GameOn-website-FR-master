@@ -198,6 +198,7 @@ for (const field of fields) {
   error.className = "field-error";
   error.hidden = true;
   if (firstControl === terms) firstControl.closest(".check-row").after(error);
+  else if (firstControl.name === "location") options.before(error);
   else firstControl.closest(".formData").append(error);
   field.message = error;
   for (const control of field.controls) {
@@ -238,8 +239,27 @@ document.querySelector("#fill-example").addEventListener("click", () => {
     updateIssues();
   }
   const invalid = fields.find(field => field.error());
-  (invalid?.controls[0] ?? form.querySelector("[type=submit]")).focus();
+  if (invalid) focusField(invalid.controls[0]);
+  else form.querySelector("[type=submit]").focus();
 });
+
+// Focusing the input alone can strand its label or error just outside
+// the scrollable dialog, particularly when the keyboard reduces its height.
+function focusField(input) {
+  input.focus({ preventScroll: true });
+  const group = input.closest(".formData");
+  const body = dialog.querySelector(".dialog-body");
+  const bounds = body.getBoundingClientRect();
+  const field = group.getBoundingClientRect();
+  const control = input.closest(".city-option, .check-row") || input;
+  if (field.top < bounds.top + 6 || field.bottom > bounds.bottom - 6) {
+    body.scrollTop += field.top - bounds.top - 8;
+    // At very large text sizes the prompt itself can exceed the viewport.
+    if (control.getBoundingClientRect().bottom > bounds.bottom) {
+      control.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+}
 
 function updateIssues() {
   const invalid = fields.filter(({ message }) => !message.hidden);
@@ -256,7 +276,7 @@ function updateIssues() {
       first: "Prénom", last: "Nom", email: "E-mail", birthdate: "Naissance",
       quantity: "Tournois", location1: "Ville", checkbox1: "Pass démo",
     })[input.id];
-    button.addEventListener("click", () => input.focus());
+    button.addEventListener("click", () => focusField(input));
     return button;
   });
   issues.querySelector(".issue-links").replaceChildren(...buttons);
@@ -425,7 +445,7 @@ form.addEventListener("submit", (event) => {
   const invalid = fields.filter((field) => !validateField(field));
   updateIssues();
   if (invalid.length) {
-    invalid[0].controls[0].focus();
+    focusField(invalid[0].controls[0]);
     return;
   }
 

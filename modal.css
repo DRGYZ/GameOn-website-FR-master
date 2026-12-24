@@ -936,7 +936,7 @@ dialog.bground::backdrop {
 }
 
 .form-hint { margin-top: 5px; font-size: .8125rem; }
-.terms-group .field-error { margin-bottom: 12px; }
+.location-group .field-error, .terms-group .field-error { margin-bottom: 12px; }
 .text-control {
   width: 100%;
   min-width: 0;

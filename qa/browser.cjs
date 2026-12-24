@@ -847,6 +847,26 @@ async function checkTouch(page) {
   await page.locator('.stop-card').first().tap()
   await page.locator('#dialog-title:focus').waitFor()
   assert.equal(await page.locator('.dialog-body').evaluate(el => el.scrollTop), 0)
+  await page.setViewportSize({ width: 360, height: 440 })
+  await page.locator('.close').tap()
+  await page.locator('.btn-signup').tap()
+  await page.locator('input[type=submit]').tap()
+  await page.evaluate(() => document.fonts.ready)
+  const links = page.locator('.issue-links button')
+  assert.equal(await links.count(), 7)
+  for (const link of await links.all()) {
+    await link.tap()
+    const id = await page.evaluate(() => document.activeElement.id)
+    assert(await page.evaluate(id => {
+      const area = document.querySelector('.dialog-body').getBoundingClientRect()
+      const label = document.querySelector('label[for="' + id + '"]')
+      const message = document.getElementById(id + '-error')
+      return [label, message].every(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.height > 0 && rect.top >= area.top && rect.bottom <= area.bottom
+      })
+    }, id), 'Keep the focused label and error in view for ' + id)
+  }
   await page.setViewportSize({ width: 360, height: 820 })
   const close = page.locator('.close')
   assert((await close.boundingBox()).width >= 44)
