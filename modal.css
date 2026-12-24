@@ -1566,7 +1566,9 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
 #tour-summary { margin: 12px 0; font-weight: 600; line-height: 1.5; }
 #tour-share { margin-top: 16px; }
 #tour-share summary { font-size: 1rem; }
-#tour-pass:disabled { display: none; }
+#tour-pass:disabled, #try-pass:disabled { display: none; }
+#try-pass { background: var(--yellow); box-shadow: 3px 3px var(--ink); min-height: 44px; }
+#try-pass:hover { background: var(--surface); }
 #tour-pass:enabled:not([hidden]) {
   display: block;
   width: 100%;

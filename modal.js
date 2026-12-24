@@ -226,7 +226,7 @@ function validateField({ controls, error, message }) {
   return !text;
 }
 
-document.querySelector("#fill-example").addEventListener("click", () => {
+function fillExample() {
   const example = [
     [first, "Camille"], [last, "Laurent"], [email, "camille.laurent@example.org"],
     [birthdate, "2000-01-01"], [quantity, "0"],
@@ -241,7 +241,9 @@ document.querySelector("#fill-example").addEventListener("click", () => {
   const invalid = fields.find(field => field.error());
   if (invalid) focusField(invalid.controls[0]);
   else form.querySelector("[type=submit]").focus();
-});
+}
+
+document.querySelector("#fill-example").addEventListener("click", fillExample);
 
 // Focusing the input alone can strand its label or error just outside
 // the scrollable dialog, particularly when the keyboard reduces its height.
@@ -308,8 +310,11 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     // WebKit does not always focus a clicked button. Give the native
     // dialog a reliable return target before moving focus inside it.
     button.focus({ preventScroll: true });
+    const example = button.id === "try-pass";
+    if (example) dialogTitle.textContent = "Essai avec un profil fictif";
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
+    if (example) fillExample();
   });
 });
 
