@@ -52,9 +52,46 @@ function updateVenue() {
 }
 
 for (const radio of locations) radio.addEventListener("change", updateVenue);
-document.querySelector("#edit-pass").addEventListener("click", () => {
+const editPass = document.querySelector("#edit-pass");
+const cancelEdit = document.querySelector("#cancel-edit");
+const submit = form.querySelector("[type=submit]");
+const initialSubmit = submit.value;
+let previousPass;
+
+// Keep a snapshot only while editing. Never put form values into markup,
+// browser history, or a link. The confirmed ticket stays intact until save.
+function finishEditing() {
+  previousPass = undefined;
+  cancelEdit.hidden = true;
+  submit.value = initialSubmit;
+}
+
+editPass.addEventListener("click", () => {
+  previousPass = {
+    values: [first, last, email, birthdate, quantity].map(input => [input, input.value]),
+    city: locations.value,
+    accepted: terms.checked,
+    reminder: reminder.checked,
+  };
   showPass(false);
+  dialogTitle.textContent = "Modifier mon pass";
+  dismiss.setAttribute("aria-label", "Effacer le pass et fermer");
+  submit.value = "Mettre à jour le pass";
+  cancelEdit.hidden = false;
   form.querySelector(":checked[name=location]").focus();
+});
+
+cancelEdit.addEventListener("click", () => {
+  if (!previousPass) return;
+  for (const [input, value] of previousPass.values) input.value = value;
+  locations.value = previousPass.city;
+  terms.checked = previousPass.accepted;
+  reminder.checked = previousPass.reminder;
+  finishEditing();
+  clearValidationErrors();
+  updateVenue();
+  showPass(true);
+  editPass.focus();
 });
 
 const terms = document.querySelector("#checkbox1");
@@ -351,6 +388,7 @@ dialog.addEventListener("cancel", event => {
 });
 
 function clearPass() {
+  finishEditing();
   restoreConsole();
   showArcade.checked = false;
   resultLabel.textContent = "";
@@ -391,6 +429,7 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  finishEditing();
   updatePrivacy();
   if (ticketCity) {
     ticketCity.textContent = locations.value;

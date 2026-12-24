@@ -1490,7 +1490,8 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
 #pass-arcade #warmup-title { font-size: 1.8rem; }
 #pass-arcade .warmup-console { padding: 12px; }
 .pass-actions { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
-#edit-pass { background: white; color: var(--ink); }
+#edit-pass, #cancel-edit { background: white; color: var(--ink); }
+#cancel-edit { margin-top: 12px; }
 #print-pass { background: var(--ink); color: white; padding-inline: .5rem; }
 
 .stage-link { font-size: 14px; text-align: left; }
