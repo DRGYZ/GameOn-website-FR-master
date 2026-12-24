@@ -160,6 +160,23 @@ async function check(page) {
   await page.locator('#tour-city').selectOption('Boston')
   assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
   assert.equal(page.url(), origin + '/?source=test#top')
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: value => new Promise(resolve => {
+        window.copied = value
+        window.completeCopy = resolve
+      }) },
+    })
+  })
+  await page.locator('#tour-share .copy-stage').press('Enter')
+  assert.equal(await page.evaluate(() => window.copied), origin + '/#etape-boston')
+  await page.locator('#tour-city').selectOption('Seattle')
+  await page.evaluate(() => window.completeCopy())
+  assert.equal(await page.locator('#tour-share .copy-stage + span').textContent(), '')
+  await page.locator('#tour-city').selectOption('Boston')
+  await page.evaluate(() => { navigator.clipboard.writeText = async value => { window.copied = value } })
+  await page.locator('#tour-share .copy-stage').click()
+  await page.getByText('Lien copié.').waitFor()
   assert(await page.locator('dialog').isHidden())
   assert.match(await page.locator('#tour-summary').innerText(), /Boston.*Seaport/)
   const poster = page.locator('#tour-share .poster')
@@ -399,7 +416,13 @@ async function check(page) {
       return tour.href.startsWith('data:image/png') && tour.href === pass.href
     }))
   }
-  await url.click()
+  const copyStage = page.locator('.success-message .copy-stage')
+  await page.evaluate(() => { window.copied = null })
+  await copyStage.click()
+  assert.equal(await page.evaluate(() => window.copied), origin + '/#etape-boston')
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('denied') } })
+  await copyStage.press('Enter')
+  await page.locator('#stage-url:focus').waitFor()
   assert.equal(await url.inputValue(), origin + '/#etape-boston')
   await page.waitForFunction(() => {
     const field = document.querySelector('#stage-url')

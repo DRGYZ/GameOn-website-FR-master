@@ -130,6 +130,40 @@ syncTourCity(reloaded ? null : history.state?.programme);
 if (reloaded && history.state?.programme) rememberProgramme();
 
 for (const field of [stageUrl, tourUrl]) {
+  const panel = field.closest("details");
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "copy-stage";
+  copy.textContent = "Copier le lien";
+  const feedback = document.createElement("span");
+  feedback.setAttribute("role", "status");
+  field.after(copy, feedback);
+
+  // The field only contains the public programme URL. A late permission
+  // result must never move focus to another city or a reopened pass.
+  let attempt = 0;
+  function resetCopy() {
+    attempt++;
+    feedback.textContent = "";
+    copy.hidden = !field.value;
+  }
+  resetCopy();
+  field.addEventListener("change", resetCopy);
+  panel.addEventListener("toggle", resetCopy);
+  copy.addEventListener("click", async () => {
+    if (!field.value) return;
+    const current = ++attempt;
+    copy.focus({ preventScroll: true });
+    feedback.textContent = "";
+    try {
+      await navigator.clipboard.writeText(field.value);
+      if (current === attempt) feedback.textContent = "Lien copié.";
+    } catch {
+      if (current !== attempt || !panel.open) return;
+      feedback.textContent = "Copiez le lien dans le champ.";
+      if (document.activeElement === copy) selectLink();
+    }
+  });
   const selectLink = () => {
     field.focus();
     // WebKit can move the caret after the click handler returns.

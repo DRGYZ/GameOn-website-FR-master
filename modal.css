@@ -1423,6 +1423,20 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   line-height: 1.5;
 }
 .poster img { border: 1px solid currentColor; border-radius: 4px; }
+.copy-stage {
+  min-height: 44px;
+  margin: .5rem .75rem 0 0;
+  padding: .5rem .8rem;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--yellow);
+  cursor: pointer;
+}
+.copy-stage:hover { color: var(--surface); background: var(--ink); }
+.copy-stage + [role="status"] { font-weight: 600; }
 .stage-link label { display: block; margin-block: 6px; }
 #tour-summary { margin: 12px 0; font-weight: 600; line-height: 1.5; }
 #tour-share { margin-top: 16px; }
