@@ -9,7 +9,11 @@
     "etape-portland": "#121316",
   };
 
+  // Both entry points draw the same six public cards. Keep only finished
+  // PNGs for this page, never the canvas or a temporary font rendering.
+  const posters = new WeakMap();
   function poster(card) {
+    if (posters.has(card)) return posters.get(card);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
@@ -75,7 +79,11 @@
     text(format, 76, 1150, 52, ink);
     rect(24, 1218, 1032, 108, ink);
     text("ÉVÉNEMENT FICTIF / SANS VALEUR D’ENTRÉE", 76, 1290, 37, paper, true);
-    return canvas.toDataURL("image/png");
+    const image = canvas.toDataURL("image/png");
+    if (document.fonts?.status === "loaded" && image.startsWith("data:image/png")) {
+      posters.set(card, image);
+    }
+    return image;
   }
 
   for (const link of document.querySelectorAll(".poster")) {

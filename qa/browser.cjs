@@ -56,6 +56,11 @@ async function checkPosterFonts(page) {
   await page.evaluate(() => document.fonts.ready)
   await page.unroute('**/*.woff2', hold)
   const recovered = await poster.getAttribute('href')
+  // Compare against a new document so a cached fallback cannot pass.
+  await page.goto(origin + '/?fresh')
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('#tour-share summary').click()
+  await poster.waitFor()
   await page.locator('#tour-city').selectOption('New York')
   await page.locator('#tour-city').selectOption('Boston')
   assert(recovered === await poster.getAttribute('href'), 'Late fonts must give the same Boston poster as a fresh render')
@@ -179,6 +184,31 @@ async function check(page) {
     assert.equal(require('node:fs').readFileSync(await download.path()).toString('base64'),
       (await poster.getAttribute('href')).split(',')[1])
   }
+  // Each public city should be encoded at most once after fonts settle.
+  await page.evaluate(() => document.fonts.ready)
+  const encodes = await page.evaluate(() => {
+    const city = document.querySelector('#tour-city')
+    const original = HTMLCanvasElement.prototype.toDataURL
+    let count = 0
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      count++
+      return original.apply(this, args)
+    }
+    try {
+      for (let i = 0; i < 2; i++) {
+        for (const option of city.options) {
+          city.value = option.value
+          city.dispatchEvent(new Event('change'))
+        }
+      }
+      city.value = 'Boston'
+      city.dispatchEvent(new Event('change'))
+    } finally {
+      HTMLCanvasElement.prototype.toDataURL = original
+    }
+    return count
+  })
+  assert(encodes <= 6)
   await audit(page, 'Programme')
   await page.locator('#tour-share summary').click()
   const menu = page.locator('.topnav .icon')
