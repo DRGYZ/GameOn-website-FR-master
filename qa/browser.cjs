@@ -45,17 +45,32 @@ async function checkPosterFonts(page) {
   }
   await page.route('**/*.woff2', hold)
   const poster = page.locator('#tour-share .poster')
+  const heading = page.locator('.hero-headline')
+  let pendingHeight
   try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' })
     await page.locator('#tour-share summary').click()
     await poster.waitFor()
     await page.locator('#tour-city').selectOption('Boston')
     assert.equal(await poster.getAttribute('download'), 'gameon-etape-boston.png')
+    pendingHeight = await heading.evaluate(el => el.offsetHeight)
   } finally {
     release()
   }
   await page.evaluate(() => document.fonts.ready)
   await page.unroute('**/*.woff2', hold)
+  // Browser privacy settings may prevent access to system fonts.
+  const comparable = await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d')
+    const width = font => {
+      ctx.font = '48px ' + font
+      return ctx.measureText('MARATHON NATIONAL DE').width
+    }
+    return width('Impact, sans-serif') < width('sans-serif') * 0.9 ||
+      Array.from(document.fonts).some(face => face.family.includes('Poster Sans') && face.status === 'loaded')
+  })
+  if (comparable) assert(Math.abs(await heading.evaluate(el => el.offsetHeight) - pendingHeight) < 3,
+    'The heading must keep its two lines when the poster font arrives')
   const recovered = await poster.getAttribute('href')
   // Compare against a new document so a cached fallback cannot pass.
   await page.goto(origin + '/?fresh')
