@@ -915,6 +915,18 @@ async function check(page) {
 
 async function checkTouch(page) {
   await page.goto(origin)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.evaluate(() => document.fonts.ready)
+  const metrics = await page.locator('.metric-box').evaluateAll(items =>
+    items.map(item => item.getBoundingClientRect().top))
+  assert.equal(new Set(metrics).size, 1)
+  const signup = await page.locator('.btn-signup').boundingBox()
+  const schedule = await page.locator('.hero-actions .btn-secondary').boundingBox()
+  assert.equal(signup.y, schedule.y)
+  assert(signup.x + signup.width < schedule.x)
+  const lastCity = await page.locator('.hero-stage__cities a').last().boundingBox()
+  assert(lastCity.y + lastCity.height <= 1024)
+  await page.setViewportSize({ width: 360, height: 820 })
   assert((await page.locator('#tour-share summary').boundingBox()).height >= 44)
   await page.locator('.topnav .icon').tap()
   const tour = page.locator('#nav-links [href="#evenement"]')
