@@ -303,8 +303,19 @@ async function check(page) {
   await play.press('Shift+Enter')
   assert.equal(await play.getAttribute('data-phase'), null)
   await audit(page, 'Échauffement')
+  const enlarge = () => page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  const enlarged = await enlarge()
+  const targetSize = () => play.evaluate(el => [el.offsetWidth, el.scrollWidth, el.offsetHeight])
+  const initialSize = await targetSize()
+  assert.equal(initialSize[0], initialSize[1])
   await play.press('Enter')
+  assert.equal(await play.getAttribute('data-phase'), 'waiting')
+  assert.deepEqual(await targetSize(), initialSize)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await play.press('Escape')
+  assert.deepEqual(await targetSize(), initialSize)
+  await enlarged.evaluate(el => el.remove())
   assert.equal(await play.getAttribute('data-phase'), 'idle')
   assert(await play.evaluate(el => el.matches(':focus')))
   await page.keyboard.press('Space')
@@ -326,7 +337,7 @@ async function check(page) {
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
   await page.mouse.down()
   // This real hold includes a random delay of up to four seconds and a paint.
-  await page.locator('#reaction[data-phase=ready]').waitFor()
+  await page.locator('#reaction[data-phase=ready]').waitFor({ timeout: 8000 })
   await page.mouse.up()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 0)
@@ -346,6 +357,13 @@ async function check(page) {
     assert.equal(await page.locator('#reaction-scores li:empty').count(), 2 - i)
   }
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 3)
+  if (page.viewportSize().width === 320) {
+    const scoreStyle = await enlarge()
+    const rows = await page.locator('#reaction-scores li').evaluateAll(items =>
+      items.map(item => item.offsetTop))
+    assert.equal(new Set(rows).size, 3)
+    await scoreStyle.evaluate(el => el.remove())
+  }
   assert(await page.locator('#solo-help').isVisible())
   assert.equal(await page.locator('#reaction-scores [data-median]').innerText(), await play.getAttribute('data-result'))
   assert.match(await page.locator('#reaction-best').innerText(), /Meilleure médiane/)
@@ -775,7 +793,7 @@ async function checkTouch(page) {
   await play.tap()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   await play.tap()
-  await page.locator('#reaction[data-phase=ready]').waitFor()
+  await page.locator('#reaction[data-phase=ready]').waitFor({ timeout: 8000 })
   await play.tap()
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 1)
   assert.equal(await play.getAttribute('data-phase'), 'idle')
