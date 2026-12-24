@@ -1321,7 +1321,16 @@ dialog.bground::backdrop {
 #save-duel { display: block; margin-inline: auto; color: var(--yellow); }
 #save-duel[hidden], #duel-scores[hidden] ~ #save-duel,
 #duel-scores[hidden] + #median-help { display: none; }
-#median-help {
+#reaction-scores[hidden] + #solo-help,
+#reaction-scores:not(:has([data-median])) + #solo-help { display: none; }
+#reaction-scores [data-median] {
+  color: #14151a;
+  background: var(--yellow);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+#reaction-scores [data-median]::before { color: inherit; }
+#solo-help, #median-help {
   font: 500 .875rem/1.45 var(--font-default);
   color: #d5daea;
   margin-top: .75rem;

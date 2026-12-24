@@ -27,6 +27,7 @@ function game(AudioContext) {
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { children: Array.from({ length: 3 }, (_, index) => ({
+      dataset: {},
       set textContent(value) {
         if (value) scores[index] = value;
         else scores.splice(index);
@@ -55,7 +56,8 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { marked: () => elements["#reaction-scores"].children.map(s => s.dataset.median === "true"),
+    clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -458,4 +460,16 @@ test("the marked rounds explain a median win even when the other player is faste
   clearTimes.click();
   assert(cells.every(cell => cell.dataset.median === undefined));
   assert(cells.every(cell => cell.style["--elapsed"] === undefined));
+});
+
+test("a tied solo median marks one round and a new identical series has its own identity", () => {
+  const { run, button, marked, clearTimes } = game();
+  [450, 204, 204].forEach(run);
+  assert.deepEqual(marked(), [false, true, false]);
+  const first = button.dataset.series;
+  [204, 450, 204].forEach(run);
+  assert.notEqual(button.dataset.series, first);
+  assert.deepEqual(marked(), [true, false, false]);
+  clearTimes.click();
+  assert.deepEqual(marked(), [false, false, false]);
 });

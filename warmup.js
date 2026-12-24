@@ -84,6 +84,7 @@
   }
 
   const challengeLabel = duel.textContent;
+  let completedSeries = 0;
   let previousSeries;
   let previousMedian;
   let opponent;
@@ -119,12 +120,18 @@
     const score = scores.children[times.length - 1];
     score.textContent = elapsed + " ms";
     score.removeAttribute("aria-hidden");
+    if (times.length === 3) {
+      const median = [...times].sort((a, b) => a - b)[1];
+      scores.children[times.indexOf(median)].dataset.median = "true";
+      return median;
+    }
   }
 
   function resetRounds() {
     delete button.dataset.result;
     times.length = 0;
     for (const score of scores.children) {
+      delete score.dataset.median;
       score.textContent = "";
       score.setAttribute("aria-hidden", "true");
     }
@@ -195,9 +202,11 @@
     }
     if (phase === "ready") {
       const elapsed = Math.round(pressedAt - start);
-      recordTime(elapsed);
-      if (times.length === 3) {
-        const median = [...times].sort((a, b) => a - b)[1];
+      const median = recordTime(elapsed);
+      if (median !== undefined) {
+        // Equal times can belong to different players. Cancelling a replay
+        // keeps the previous series and its pass preference intact.
+        button.dataset.series = String(++completedSeries);
         const improved = bestMedian !== undefined && median < bestMedian;
         bestMedian = Math.min(bestMedian ?? median, median);
         best.hidden = false;

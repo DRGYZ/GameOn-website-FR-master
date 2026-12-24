@@ -303,7 +303,9 @@ const reaction = document.querySelector("#reaction");
 
 function syncResult() {
   const result = reaction.dataset.result || "";
-  if (result !== resultLabel.textContent) showArcade.checked = false;
+  const series = reaction.dataset.series || "";
+  if (!result || series !== resultLabel.dataset.series) showArcade.checked = false;
+  resultLabel.dataset.series = series;
   resultLabel.textContent = result;
   arcadeChoice.hidden = !result;
   updateArcadeRow();
