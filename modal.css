@@ -1325,13 +1325,22 @@ dialog.bground::backdrop {
 #duel-scores tr > :nth-child(2) { --player: #83d8ff; }
 #duel-scores tr > :nth-child(3) { --player: #ff9aaf; }
 #duel-scores thead th:not(:first-child) { color: var(--player); }
+#reaction-scores:has([data-median]) li::after,
 #duel-scores td::after {
   content: "";
   display: block;
   height: .35rem;
   margin: .4rem 8% .2rem;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--player) var(--elapsed), #555766 var(--elapsed));
+  background: linear-gradient(to right, var(--player) var(--elapsed), var(--track, #555766) var(--elapsed));
+}
+#reaction-scores li { position: relative; --player: #83d8ff; }
+#reaction-scores li[data-median] { --player: var(--ink); --track: #fffa; }
+#reaction-scores:has([data-median]) li::after {
+  position: absolute;
+  inset: auto 8% .12rem;
+  height: .2rem;
+  margin: 0;
 }
 #duel-scores tfoot td::after { height: .55rem; }
 @media (forced-colors: active) {
@@ -1344,6 +1353,7 @@ dialog.bground::backdrop {
     color: HighlightText;
     box-shadow: none;
   }
+  #reaction-scores:has([data-median]) li::after,
   #duel-scores td::after {
     forced-color-adjust: none;
     outline: 1px solid CanvasText;
@@ -1429,7 +1439,7 @@ dialog.bground::backdrop {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: .2rem .35rem;
+    padding: .2rem .35rem .5rem;
   }
 }
 @media (max-width: 760px) { .warmup { grid-template-columns: 1fr; gap: 14px; } }

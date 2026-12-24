@@ -17,23 +17,26 @@ function game(AudioContext) {
   const clearTimes = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
-  const cells = Array.from({ length: 8 }, () => ({
-    dataset: {},
-    style: {
-      setProperty(name, value) { this[name] = value; },
-      removeProperty(name) { delete this[name]; },
-    },
-  }));
+  function scoreCell() {
+    return {
+      dataset: {},
+      setAttribute(name, value) { this[name] = value; },
+      removeAttribute(name) { delete this[name]; },
+      style: {
+        setProperty(name, value) { this[name] = value; },
+        removeProperty(name) { delete this[name]; },
+      },
+    };
+  }
+  const cells = Array.from({ length: 8 }, scoreCell);
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { children: Array.from({ length: 3 }, (_, index) => ({
-      dataset: {},
+      ...scoreCell(),
       set textContent(value) {
         if (value) scores[index] = value;
         else scores.splice(index);
       },
-      removeAttribute() {},
-      setAttribute() {},
     })) } };
   let now = 0;
   let signal;
@@ -56,7 +59,7 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { marked: () => elements["#reaction-scores"].children.map(s => s.dataset.median === "true"),
+  return { rounds: elements["#reaction-scores"].children, marked: () => elements["#reaction-scores"].children.map(s => s.dataset.median === "true"),
     clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
@@ -509,4 +512,13 @@ test("a tied solo median marks one round and a new identical series has its own 
   assert.deepEqual(marked(), [true, false, false]);
   clearTimes.click();
   assert.deepEqual(marked(), [false, false, false]);
+});
+
+test("solo bars share a scale and a replay removes the median description", () => {
+  const match = game();
+  [100, 400, 200].forEach(match.run);
+  assert.deepEqual(match.rounds.map(cell => cell.style["--elapsed"]), ["25%", "100%", "50%"]);
+  assert.deepEqual(match.rounds.map(cell => cell["aria-describedby"]), [undefined, undefined, "median-cue"]);
+  match.events.click();
+  assert(match.rounds.every(cell => !cell.style["--elapsed"] && !cell["aria-describedby"]));
 });

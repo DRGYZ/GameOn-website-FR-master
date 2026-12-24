@@ -44,7 +44,7 @@ Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le fo
 
 Lancez une manche au clic ou au clavier (Espace ou Entrée). Les trois cases correspondent aux trois manches. Un trait jaune indique la prochaine case à remplir. Quand « GO ! » apparaît, appuyez de nouveau.
 
-Après trois manches, le jeu affiche la médiane et le meilleur temps de la série. La case jaune souligne le temps du milieu après classement. En cas d’égalité, seule la première manche correspondante est marquée. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Pour passer l’appareil à un autre groupe, « Effacer tous les temps » annule la manche et retire les scores, le record et le résultat proposé sur le pass.
+Après trois manches, le jeu affiche la médiane et le meilleur temps de la série. Les trois barres suivent la même échelle. La plus courte correspond au meilleur temps. La case jaune souligne le temps du milieu après classement. En cas d’égalité, seule la première manche correspondante est marquée. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Pour passer l’appareil à un autre groupe, « Effacer tous les temps » annule la manche et retire les scores, le record et le résultat proposé sur le pass.
 
 Échap, un faux départ, l’ouverture de l’aperçu avant impression ou la perte du focus annulent la manche en cours. La manche s’arrête aussi si le défilement masque plus du quart du bouton. Les temps déjà validés restent disponibles.
 

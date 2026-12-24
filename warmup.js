@@ -66,6 +66,23 @@
     scores.hidden = show;
   }
 
+  function markRound(cell, elapsed, slowest, median) {
+    cell.style.setProperty("--elapsed", (100 * elapsed / slowest) + "%");
+    if (median) {
+      cell.dataset.median = "true";
+      cell.setAttribute("aria-describedby", "median-cue");
+    } else {
+      delete cell.dataset.median;
+      cell.removeAttribute("aria-describedby");
+    }
+  }
+
+  function clearMark(cell) {
+    delete cell.dataset.median;
+    cell.removeAttribute("aria-describedby");
+    cell.style.removeProperty("--elapsed");
+  }
+
   function compareRounds(median) {
     const first = [...previousSeries.times, opponent];
     const second = [...times, median];
@@ -75,9 +92,8 @@
       const player = index % 2 ? second : first;
       const round = Math.floor(index / 2);
       cell.textContent = String(player[round]);
-      cell.style.setProperty("--elapsed", (100 * player[round] / slowest) + "%");
       // Mark one observed round per player, even when times are tied.
-      cell.dataset.median = String(round === player.indexOf(player[3]));
+      markRound(cell, player[round], slowest, round === player.indexOf(player[3]));
     });
     showScoreboard(true);
   }
@@ -122,7 +138,9 @@
     score.removeAttribute("aria-hidden");
     if (times.length === 3) {
       const median = [...times].sort((a, b) => a - b)[1];
-      scores.children[times.indexOf(median)].dataset.median = "true";
+      const slowest = Math.max(1, ...times);
+      const marked = times.indexOf(median);
+      times.forEach((time, index) => markRound(scores.children[index], time, slowest, index === marked));
       return median;
     }
   }
@@ -131,7 +149,7 @@
     delete button.dataset.result;
     times.length = 0;
     for (const score of scores.children) {
-      delete score.dataset.median;
+      clearMark(score);
       score.textContent = "";
       score.setAttribute("aria-hidden", "true");
     }
@@ -150,8 +168,7 @@
     best.textContent = target.textContent = "";
     scoreboard.querySelectorAll("td").forEach(cell => {
       cell.textContent = "";
-      delete cell.dataset.median;
-      cell.style.removeProperty("--elapsed");
+      clearMark(cell);
     });
     display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
     button.focus();

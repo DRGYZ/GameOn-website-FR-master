@@ -569,6 +569,9 @@ async function checkDuel(page, play) {
   }
   assert(await page.locator('#solo-help').isVisible())
   assert.equal(await page.locator('#reaction-scores [data-median]').innerText(), await play.getAttribute('data-result'))
+  assert.equal(await page.locator('#reaction-scores [aria-describedby=median-cue]').count(), 1)
+  assert(await page.locator('#reaction-scores li').evaluateAll(rows => rows.every(row =>
+    getComputedStyle(row, '::after').backgroundImage.includes('linear-gradient'))))
   assert.match(await page.locator('#reaction-best').innerText(), /Meilleure médiane/)
   const solo = page.getByRole('button', { name: 'Série en PNG ↓' })
   await solo.waitFor()
@@ -589,6 +592,9 @@ async function checkDuel(page, play) {
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 3)
   assert(await page.locator('#solo-help').isVisible())
   assert.equal(await page.locator('#reaction-scores [data-median]').innerText(), await play.getAttribute('data-result'))
+  assert.equal(await page.locator('#reaction-scores [aria-describedby=median-cue]').count(), 1)
+  assert(await page.locator('#reaction-scores li').evaluateAll(rows => rows.every(row =>
+    getComputedStyle(row, '::after').backgroundImage.includes('linear-gradient'))))
   assert(await play.evaluate(el => el.matches(':focus')))
   await page.getByText('Défier un ami sur cet écran').click()
   assert(await page.locator('#duel-target').isVisible())
@@ -628,6 +634,7 @@ async function checkDuel(page, play) {
   })))
   const scale = Math.max(1, ...bars.map(bar => bar.elapsed))
   assert(bars.every(bar => bar.visible && Math.abs(bar.percent - bar.elapsed * 100 / scale) < .001))
+  assert.equal(await scoreboard.locator('td[aria-describedby=median-cue]').count(), 2)
   const medians = await scoreboard.locator('tfoot td').allTextContents()
   assert(await page.locator('#median-help').isVisible())
   const save = page.getByRole('button', { name: 'Duel en PNG ↓' })
