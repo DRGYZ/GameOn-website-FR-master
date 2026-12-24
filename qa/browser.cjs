@@ -68,6 +68,23 @@ async function checkPosterFonts(page) {
 
 async function check(page) {
   if (page.viewportSize().width === 320) await checkPosterFonts(page)
+  let requests = 0
+  const intercept = route => ++requests < 3 ? route.fulfill({ status: 503 }) : route.fallback()
+  await page.route('**/poster.js', intercept)
+  await page.goto(origin)
+  assert.equal(requests, 0)
+  await page.locator('#tour-share summary').click()
+  const retryPng = page.locator('#tour-share .png-retry')
+  await retryPng.waitFor()
+  await page.locator('#tour-city').selectOption('Boston')
+  assert.equal(await page.locator('#tour-url').inputValue(), origin + '/#etape-boston')
+  await retryPng.press('Enter')
+  await page.locator('#tour-share .png-retry:focus:not([aria-disabled])').waitFor()
+  await retryPng.press('Enter')
+  await page.locator('#tour-share .poster[download="gameon-etape-boston.png"]:focus').waitFor()
+  assert.equal(await page.locator('.png-retry').count(), 0)
+  assert.equal(requests, 3)
+  await page.unroute('**/poster.js', intercept)
   // Hold one request open until the independent interaction succeeds.
   let release
   const pending = new Promise(resolve => { release = resolve })

@@ -1237,7 +1237,7 @@ dialog.bground::backdrop {
   cursor: pointer;
 }
 #reaction-sound { flex: none; width: 20px; height: 20px; accent-color: var(--ink); }
-.feature-retry {
+.feature-retry, .png-retry {
   min-height: 44px;
   padding: .5rem;
   color: inherit;
@@ -1248,7 +1248,7 @@ dialog.bground::backdrop {
   text-underline-offset: 3px;
   border: none;
 }
-.feature-retry[aria-disabled] { cursor: progress; }
+.feature-retry[aria-disabled], .png-retry[aria-disabled] { cursor: progress; }
 .warmup-console {
   container-type: inline-size;
   overflow-wrap: anywhere;
@@ -1332,6 +1332,7 @@ dialog.bground::backdrop {
 }
 #save-duel { display: block; margin-inline: auto; color: var(--yellow); }
 #save-duel[hidden], #duel-scores[hidden] ~ #save-duel,
+#duel-scores[hidden] ~ .png-retry,
 #duel-scores[hidden] + #median-help { display: none; }
 #reaction-scores[hidden] + #solo-help,
 #reaction-scores:not(:has([data-median])) + #solo-help { display: none; }

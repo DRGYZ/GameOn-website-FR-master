@@ -71,7 +71,7 @@ Après une série complète, le pass propose d’ajouter la médiane solo ou les
 - `programme.js` gère les raccourcis vers les villes, le partage et l’impression du programme, même quand le formulaire ne se charge pas.
 - `modal.js` gère le formulaire, sa validation et le pass. Le programme et le pass lisent les six mêmes fiches dans `index.html`.
 - `warmup.js` gère les manches, les faux départs et les chronos.
-- `poster.js` dessine les six affiches du programme et crée l’image du duel à la demande.
+- `poster.js` se charge à la première ouverture du partage ou au premier résultat de duel. Si le réseau échoue, « PNG indisponible · Réessayer » relance le chargement sans effacer le pass ni les temps.
 - `fonts/` contient les polices utilisées et leurs licences. Le dossier `DM_Sans/` conserve les fichiers d’origine.
 
 La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.

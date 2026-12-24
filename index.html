@@ -8,7 +8,6 @@
     <link rel="icon" href="Logo.png" type="image/png" />
     <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="modal.css" />
-    <script defer src="poster.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#top">Aller au contenu</a>
@@ -773,6 +772,57 @@
         });
         request();
       }
+      // The programme, pass and duel share one optional PNG renderer.
+      // Watch the panels themselves so a restored open panel also works.
+      const board = document.querySelector("#duel-scores");
+      const panels = document.querySelectorAll(".stage-link");
+      const artwork = new MutationObserver(() => {
+        if (!board.hidden || document.querySelector(".stage-link[open]")) requestArtwork();
+      });
+      artwork.observe(board, { attributes: true, attributeFilter: ["hidden"] });
+      for (const panel of panels) artwork.observe(panel, { attributes: true, attributeFilter: ["open"] });
+
+      function requestArtwork() {
+        artwork.disconnect();
+        const retries = Array.from(document.querySelectorAll(".poster, #save-duel"), control => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "png-retry";
+          button.addEventListener("click", () => {
+            if (!button.hasAttribute("aria-disabled")) load();
+          });
+          return { control, button };
+        });
+
+        function load() {
+          const script = document.createElement("script");
+          script.src = "poster.js";
+          for (const { button } of retries) {
+            button.setAttribute("aria-disabled", "true");
+            button.textContent = "Chargement…";
+          }
+          script.onerror = () => {
+            script.remove();
+            for (const { control, button } of retries) {
+              button.removeAttribute("aria-disabled");
+              button.textContent = "PNG indisponible · Réessayer";
+              if (!button.isConnected) control.after(button);
+            }
+          };
+          script.onload = () => {
+            for (const { control, button } of retries) {
+              if (document.activeElement === button) {
+                if (control.hidden) control.closest("details")?.querySelector("summary").focus();
+                else control.focus();
+              }
+              button.remove();
+            }
+          };
+          document.body.append(script);
+        }
+        load();
+      }
+
       loadFeature("modal.js", document.querySelector(".btn-signup"),
         document.querySelector("#signup-demo"), "Pass");
       loadFeature("warmup.js", document.querySelector("#reaction"),
