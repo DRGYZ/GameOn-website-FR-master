@@ -6,7 +6,7 @@
 
 Depuis l’affiche, le nom de chaque ville mène à sa fiche dans le programme, sans ouvrir de formulaire. Les six liens sont construits à partir des étapes affichées.
 
-Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). La page la dessine localement à partir du programme public. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
+Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). La page la dessine localement à partir du programme public. Après le chargement des polices, le programme et le pass réutilisent la même affiche pour chaque ville pendant la visite. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
 
 ![Les six affiches générées depuis le programme](screenshots/affiches.png)
 
@@ -42,7 +42,7 @@ Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médi
 
 Le signal sonore est facultatif et désactivé par défaut. Si le navigateur prend en charge Web Audio, cochez « Bip au signal » avant la manche. Le bip dure un dixième de seconde. La latence audio dépend du matériel. La page libère le contexte audio quand vous décochez la case ou quittez la page.
 
-**Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. Les trois manches de chacun restent visibles côte à côte après le duel. Le temps souligné dans chaque colonne est la valeur du milieu après classement. La médiane la plus basse gagne, avec égalité possible. Si vous relancez un défi, le dernier joueur devient J1. Annuler rétablit le tableau précédent. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
+**Duel sur le même écran** — Après trois manches, « Défier un ami sur cet écran » prend la dernière médiane comme cible. Passez la main avant de lancer le compte à rebours. Les trois manches de chacun restent visibles côte à côte après le duel. Les barres utilisent la même échelle pour les deux joueurs. Une barre courte indique une réaction rapide. Le temps souligné dans chaque colonne est la valeur du milieu après classement. La médiane la plus basse gagne, avec égalité possible. Si vous relancez un défi, le dernier joueur devient J1. Annuler rétablit le tableau précédent. « Rejouer » revient au jeu solo. Aucun nom ni compte nécessaire.
 
 ![Exemple simulé où J1 réalise le meilleur temps et J2 gagne le duel](screenshots/duel.png)
 
