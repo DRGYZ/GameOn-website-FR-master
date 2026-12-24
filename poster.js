@@ -1,4 +1,4 @@
-// Generate only on demand. Everything drawn comes from the public schedule.
+// Generate only on demand. Keep public schedule artwork separate from local match results.
 (() => {
   const colors = {
     "etape-new-york": "#ce1028",
@@ -9,26 +9,17 @@
     "etape-portland": "#121316",
   };
 
-  // Both entry points draw the same six public cards. Keep only finished
-  // PNGs for this page, never the canvas or a temporary font rendering.
-  const posters = new WeakMap();
-  function poster(card) {
-    if (posters.has(card)) return posters.get(card);
+  const ink = "#121316";
+  const paper = "#faf7f0";
+  const red = "#ce1028";
+  const yellow = "#fde047";
+
+  function createPoster() {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    const ink = "#121316";
-    const paper = "#faf7f0";
-    const red = "#ce1028";
-    const yellow = "#fde047";
-    const city = card.querySelector(".stop-card__city").textContent;
-    const stage = card.querySelector(".stop-card__top span").textContent;
-    const [when, where] = card.querySelector(".stop-card__meta").textContent.split(" · ");
-    const year = document.getElementById("edition").dateTime;
-    const format = card.querySelector(".stop-card__meta:last-child").textContent;
-
     function rect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
@@ -39,6 +30,23 @@
         : '700 ' + size + 'px "Space Grotesk", sans-serif';
       ctx.fillText(value, x, y, size > 90 ? 924 : 912);
     }
+
+    return { canvas, ctx, rect, text };
+  }
+
+  // Both entry points draw the same six public cards. Keep only finished
+  // PNGs for this page, never the canvas or a temporary font rendering.
+  const posters = new WeakMap();
+  function poster(card) {
+    if (posters.has(card)) return posters.get(card);
+    const drawing = createPoster();
+    if (!drawing) return null;
+    const { canvas, ctx, rect, text } = drawing;
+    const city = card.querySelector(".stop-card__city").textContent;
+    const stage = card.querySelector(".stop-card__top span").textContent;
+    const [when, where] = card.querySelector(".stop-card__meta").textContent.split(" · ");
+    const year = document.getElementById("edition").dateTime;
+    const format = card.querySelector(".stop-card__meta:last-child").textContent;
 
     rect(0, 0, 1080, 1350, ink);
     rect(24, 24, 1032, 1302, paper);
@@ -120,4 +128,65 @@
     details.addEventListener("toggle", refresh);
     refresh();
   }
+
+  // Read only the eight numeric cells, at the moment of export. A replay
+  // or a reset must never leave a previous result cached in a download.
+  function duelPoster(scores) {
+    const drawing = createPoster();
+    if (!drawing) return null;
+    const { canvas, ctx, rect, text } = drawing;
+    const [one, two] = scores.slice(6);
+    const gap = Math.abs(one - two);
+    const slowest = Math.max(1, ...scores);
+    const blue = "#83d8ff";
+    const pink = "#ff9aaf";
+    rect(0, 0, 1080, 1350, ink);
+    rect(24, 24, 1032, 134, paper);
+    text("GameOn", 72, 119, 80, red);
+    ctx.textAlign = "right";
+    text("DÉFI RÉFLEXES / DUEL", 1004, 105, 34, ink, true);
+    ctx.textAlign = "left";
+    for (let x = 56; x < 1040; x += 44) {
+      for (let y = 185; y < 510; y += 44) rect(x, y, 5, 5, "#ffffff33");
+    }
+    text(gap ? (one < two ? "J1" : "J2") + " gagne !" : "Égalité !", 70, 357, 166, yellow);
+    text(gap ? gap + " ms d’avance" : "Même médiane", 76, 459, 58, paper);
+    [blue, pink].forEach((color, player) => {
+      const x = 76 + 480 * player;
+      rect(x, 545, 448, 96, color);
+      text("J" + (player + 1), x + 24, 611, 57, ink, true);
+      for (let i = 0; i < 4; i++) {
+        const value = scores[2 * i + player];
+        const y = 723 + 126 * i;
+        text(i === 3 ? "MÉD." : "M" + (i + 1), x, y, 32, color, true);
+        ctx.textAlign = "right";
+        ctx.fillStyle = paper;
+        ctx.font = '700 ' + (i === 3 ? 62 : 46) + 'px "JetBrains Mono", monospace';
+        ctx.fillText(value + " ms", x + 448, y, 330);
+        ctx.textAlign = "left";
+        rect(x, y + 22, 448, 15, "#36373f");
+        rect(x, y + 22, 448 * value / slowest, 15, color);
+      }
+    });
+    rect(24, 1200, 1032, 126, yellow);
+    text("LA PLUS PETITE MÉDIANE GAGNE", 76, 1278, 44, ink, true);
+    return canvas.toDataURL("image/png");
+  }
+
+  const save = document.querySelector("#save-duel");
+  const board = document.querySelector("#duel-scores");
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    if (board.hidden) return;
+    const scores = Array.from(board.querySelectorAll("td"), cell => Number(cell.textContent));
+    const image = duelPoster(scores);
+    if (!image?.startsWith("data:image/png")) {
+      document.querySelector("#reaction-status").textContent = "Export indisponible. Les temps restent affichés.";
+      return;
+    }
+    const link = document.createElement("a");
+    link.download = "gameon-duel.png";
+    link.href = image;
+    link.click();
+  });
 })();

@@ -54,6 +54,8 @@ Le signal sonore est facultatif et désactivé par défaut. Si le navigateur pre
 
 ![Exemple simulé où J1 réalise le meilleur temps et J2 gagne le duel](screenshots/duel.png)
 
+Après le duel, « Duel en PNG ↓ » enregistre une affiche de 1 080 × 1 350 pixels avec les six temps, les médianes et l’écart. Elle est créée sur votre appareil, sans les noms ni les informations du pass. Le téléchargement disparaît pendant une nouvelle partie et revient si vous annulez la reprise.
+
 « Annuler le défi » rétablit les trois temps précédents et le résultat disponible sur le pass tant que le deuxième joueur n’a pas fini.
 
 « Jouer sans fermer mon pass » ouvre le même défi avec les champs et le pass masqués. Échap interrompt la manche en cours. Hors manche, Échap ou « Retour au pass » retrouve le pass. Le résultat reste facultatif.
@@ -66,7 +68,7 @@ Après une série complète, le pass propose d’ajouter la médiane solo ou les
 - `modal.css` : styles de la page et de la fenêtre d’inscription.
 - `modal.js` : ouverture, navigation et validation du formulaire.
 - `warmup.js` gère les manches, les faux départs et les chronos.
-- `poster.js` dessine les six affiches en PNG à partir du programme.
+- `poster.js` dessine les six affiches du programme et crée l’image du duel à la demande.
 - `fonts/` contient les polices utilisées et leurs licences. Le dossier `DM_Sans/` conserve les fichiers d’origine.
 
 La page utilise une seule police variable pour les graisses de DM Sans (Fontsource 5.3.1, sous-ensemble latin). Sa licence est dans `fonts/dm-sans-OFL.txt`.

@@ -333,6 +333,7 @@ async function check(page) {
   assert(await scoreboard.evaluate(table => table.scrollWidth <= table.clientWidth))
   await play.press('Enter')
   assert(await scoreboard.isHidden())
+  assert(await page.locator('#save-duel').isHidden())
   assert.equal(await play.getAttribute('data-result'), null)
   await page.getByText('Annuler la reprise').press('Enter')
   assert(await play.evaluate(el => el.matches(':focus')))
@@ -346,6 +347,32 @@ async function check(page) {
   assert(bars.every(bar => bar.visible && Math.abs(bar.percent - bar.elapsed * 100 / scale) < .001))
   const medians = await scoreboard.locator('tfoot td').allTextContents()
   assert(await page.locator('#median-help').isVisible())
+  const save = page.locator('#save-duel')
+  assert(await save.isVisible())
+  if (engine === 'chromium') {
+    const pending = page.waitForEvent('download')
+    const drawn = await save.evaluate(button => {
+      const labels = []
+      const original = CanvasRenderingContext2D.prototype.fillText
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        labels.push(text)
+        return original.call(this, text, ...args)
+      }
+      try { button.click() } finally { CanvasRenderingContext2D.prototype.fillText = original }
+      return labels
+    })
+    const [one, two] = medians.map(Number)
+    const gap = Math.abs(one - two)
+    assert(drawn.includes(gap ? (one < two ? 'J1' : 'J2') + ' gagne !' : 'Égalité !'))
+    assert(drawn.includes(gap ? gap + ' ms d’avance' : 'Même médiane'))
+    assert.deepEqual(drawn.filter(label => label.endsWith(' ms')).sort(),
+      bars.map(bar => bar.elapsed + ' ms').sort())
+    const file = await pending
+    assert.equal(file.suggestedFilename(), 'gameon-duel.png')
+    const png = require('node:fs').readFileSync(await file.path())
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
+  }
   for (const [index, median] of medians.entries()) {
     const marked = scoreboard.locator('tbody td[data-median=true]:nth-child(' + (index + 2) + ')')
     assert.deepEqual(await marked.allTextContents(), [median])
@@ -472,6 +499,7 @@ async function check(page) {
   await page.locator('#reaction:focus').waitFor()
   assert.equal(await play.getAttribute('data-result'), null)
   assert(await page.locator('#duel-scores').isHidden())
+  assert(await page.locator('#save-duel').isHidden())
   assert(await page.locator('#reaction-best').isHidden())
   await page.locator('.stop-card').first().click()
   await page.locator('#fill-example').click()

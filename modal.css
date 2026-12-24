@@ -1254,7 +1254,7 @@ dialog.bground::backdrop {
 #reaction:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 #reaction[data-phase="waiting"] { background: var(--surface-muted); box-shadow: 0 5px #9f9e99; }
 #reaction[data-phase="ready"] { background: #86efac; box-shadow: 0 5px #2b9f5d; }
-#duel, #clear-times {
+#save-duel, #duel, #clear-times {
   margin-top: .75rem;
   padding: .5rem .85rem;
   min-height: 44px;
@@ -1267,8 +1267,8 @@ dialog.bground::backdrop {
 }
 #clear-times { display: block; margin-inline: auto; margin-top: .25rem; border: 0; text-decoration: underline; }
 #clear-times[hidden] { display: none; }
-#duel:hover, #clear-times:hover { color: var(--yellow); }
-#duel:focus-visible, #clear-times:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#save-duel:hover, #duel:hover, #clear-times:hover { color: var(--yellow); }
+#save-duel:focus-visible, #duel:focus-visible, #clear-times:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 #duel-scores {
   width: 100%;
   margin-top: 1rem;
@@ -1306,6 +1306,8 @@ dialog.bground::backdrop {
   background: #373429;
   font-weight: 700;
 }
+#save-duel { display: block; margin-inline: auto; color: var(--yellow); }
+#save-duel[hidden], #duel-scores[hidden] ~ #save-duel,
 #duel-scores[hidden] + #median-help { display: none; }
 #median-help {
   font: 500 .875rem/1.45 var(--font-default);
