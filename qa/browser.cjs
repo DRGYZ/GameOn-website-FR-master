@@ -1142,9 +1142,26 @@ run().catch(error => {
 })
 
 async function checkProgrammeHistory(page) {
-  await page.goto(origin + '/#etape-boston')
   const cities = page.locator('.hero-stage__cities a')
   const publicLink = page.locator('#tour-url')
+  await page.goto(origin + '/?history')
+  await cities.filter({ hasText: 'Seattle' }).press('Enter')
+  await page.waitForFunction(() => document.querySelector('#tour-city').value === 'Seattle')
+  await cities.filter({ hasText: 'Boston' }).press('Enter')
+  await page.waitForFunction(() => document.querySelector('#tour-city').value === 'Boston')
+  await page.locator('#tour-share summary').click()
+  await page.waitForFunction(() => history.state?.programme?.open === true)
+  for (const city of ['Seattle', 'New York']) {
+    await page.goBack()
+    await page.waitForFunction(city => document.querySelector('#tour-city').value === city &&
+      !document.querySelector('#tour-share').open, city)
+  }
+  await page.goForward()
+  await page.goForward()
+  await page.locator('#tour-share[open]').waitFor()
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
+
+  await page.goto(origin + '/#etape-boston')
   await page.locator('#tour-share summary').click()
   // A held arrow should keep the final city even when the visitor
   // immediately follows another stage link before the timer settles.

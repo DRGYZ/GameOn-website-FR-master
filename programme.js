@@ -40,9 +40,9 @@
     const city = saved?.stage && [...tourStops.keys()].find(name => tourStops.get(name).anchor === saved.stage);
     if (city) {
       tourCity.value = city;
-      tourShare.open = saved.open === true;
     } else if (target) tourCity.value = target.dataset.location;
     else if (location.hash.startsWith("#etape-")) tourCity.selectedIndex = -1;
+    if (saved) tourShare.open = saved.open === true;
     updateTourLink();
   }
   // A queued toggle from the page we just left can arrive before hashchange.
@@ -56,7 +56,13 @@
     cancelProgrammeWrite();
     if (event.state?.programme) syncTourCity(event.state.programme);
   });
-  window.addEventListener("hashchange", () => syncTourCity(history.state?.programme));
+  // An untouched entry also needs a snapshot. Otherwise Back inherits
+  // the city and open panel from the entry the visitor just left.
+  function restoreProgramme(saved) {
+    syncTourCity(saved);
+    if (!saved) rememberProgramme();
+  }
+  window.addEventListener("hashchange", () => restoreProgramme(history.state?.programme));
   tourCity.addEventListener("change", updateTourLink);
 
   // Only the public programme belongs to this history entry. The chosen city
@@ -93,8 +99,7 @@
   window.addEventListener("pagehide", flushProgramme);
   tourShare.addEventListener("toggle", rememberProgramme);
   const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
-  syncTourCity(reloaded ? null : history.state?.programme);
-  if (reloaded && history.state?.programme) rememberProgramme();
+  restoreProgramme(reloaded ? null : history.state?.programme);
 
   for (const field of [stageUrl, tourUrl]) {
     const panel = field.closest("details");
