@@ -1,14 +1,5 @@
 // Generate only on demand. Keep public schedule artwork separate from local match results.
 (() => {
-  const colors = {
-    "etape-new-york": "#ce1028",
-    "etape-san-francisco": "#2045aa",
-    "etape-seattle": "#006751",
-    "etape-chicago": "#3e2a8c",
-    "etape-boston": "#8f143a",
-    "etape-portland": "#121316",
-  };
-
   const ink = "#121316";
   const paper = "#faf7f0";
   const red = "#ce1028";
@@ -41,11 +32,11 @@
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
     }
-    function text(value, x, y, size, color, mono = false) {
+    function text(value, x, y, size, color, mono = false, maxWidth = size > 90 ? 924 : 912) {
       ctx.fillStyle = color;
       ctx.font = mono ? '700 ' + size + 'px "JetBrains Mono", monospace'
         : '700 ' + size + 'px "Space Grotesk", sans-serif';
-      ctx.fillText(value, x, y, size > 90 ? 924 : 912);
+      ctx.fillText(value, x, y, maxWidth);
     }
 
     return { canvas, ctx, rect, text };
@@ -71,7 +62,8 @@
     ctx.textAlign = "right";
     text("ARCADE FESTIVAL / " + year, 1004, 105, 34, ink, true);
     ctx.textAlign = "left";
-    const background = colors[card.id] ?? red;
+    const skyline = card.querySelector(".stop-card__heading svg");
+    const background = skyline?.getAttribute("fill") ?? red;
     rect(24, 158, 1032, 680, background);
     for (let x = 56; x < 1040; x += 44) {
       for (let y = 185; y < 832; y += 44) rect(x, y, 5, 5, "#ffffff55");
@@ -101,7 +93,18 @@
     text(when + " " + year, 1004, 904, 38, ink, true);
     ctx.textAlign = "left";
     text(where, 76, 1059, 78, ink);
-    text(format, 76, 1150, 52, ink);
+    text(format, 76, 1150, 52, ink, false, 660);
+    // Reuse the schedule artwork at integer pixel scale on the export.
+    if (skyline && typeof Path2D === "function") {
+      ctx.save();
+      ctx.translate(764, 1082);
+      ctx.scale(5, 5);
+      for (const path of skyline.querySelectorAll("path")) {
+        ctx.fillStyle = path.hasAttribute("fill") ? paper : background;
+        ctx.fill(new Path2D(path.getAttribute("d")));
+      }
+      ctx.restore();
+    }
     rect(24, 1218, 1032, 108, ink);
     text("ÉVÉNEMENT FICTIF / SANS VALEUR D’ENTRÉE", 76, 1290, 37, paper, true);
     const image = encodePoster(canvas);

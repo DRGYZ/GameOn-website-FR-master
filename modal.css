@@ -729,13 +729,20 @@ input:focus-visible,
   font-weight: 700;
 }
 
+.stop-card__heading {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.stop-card__heading svg { width: min(33%, 96px); height: auto; }
 .stop-card__city, .stop-card__meta { display: block; }
 
 .stop-card__city {
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
-  margin-top: 6px;
 }
 
 .stop-card__meta {
@@ -1626,6 +1633,7 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   .stop-card__meta { font-size: 10.5pt; color: black; }
   .stop-card__city { font-size: 16pt; }
   .stop-card__top { color: black; }
+  .stop-card__heading svg { display: none; }
   .stage-link, .print-choice {
     display: none;
   }

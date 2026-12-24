@@ -853,6 +853,21 @@ async function check(page) {
     await page.locator('#tour-share summary').click()
     await poster.waitFor()
     assert.equal(await poster.getAttribute('download'), 'gameon-' + (await stop.getAttribute('id')) + '.png')
+    // The exported skyline must use the selected city's actual ink.
+    const color = await stop.locator('.stop-card__heading svg').getAttribute('fill')
+    assert(await poster.locator('img').evaluate(async (img, hex) => {
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 764, 1082, 240, 90, 0, 0, 240, 90)
+      const pixels = ctx.getImageData(0, 0, 240, 90).data
+      const ink = parseInt(hex.slice(1), 16)
+      let count = 0
+      for (let i = 0; i < pixels.length; i += 4) {
+        if ((pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]) === ink) count++
+      }
+      return count > 1000 && count < 20000
+    }, color), 'Expected city artwork on ' + city)
     await page.locator('#tour-share summary').click()
     assert((await page.locator('#tour-summary').textContent()).includes(await stop.locator('.stop-card__meta').first().textContent()))
     await signup.click()
