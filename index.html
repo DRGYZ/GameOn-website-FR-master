@@ -607,6 +607,32 @@
     </footer>
 
     <script>
+      // Public facts come from the printed programme. Neither optional
+      // script has to wait for the other to finish loading.
+      const edition = document.querySelector("#edition").dateTime;
+      const tourStops = new Map();
+      for (const card of document.querySelectorAll(".stop-card")) {
+        const city = card.querySelector(".stop-card__city").textContent.trim();
+        card.dataset.location = city;
+        tourStops.set(city, {
+          anchor: card.id,
+          venue: card.querySelector(".stop-card__meta").textContent,
+          format: card.querySelector(".stop-card__meta:last-child").textContent,
+          stage: card.querySelector(".stop-card__top span").textContent,
+        });
+      }
+      function stageLink(stop) {
+        const link = new URL(location.href);
+        link.search = "";
+        link.hash = stop.anchor;
+        // Do not share the local folder name when opening index.html directly.
+        return link.protocol === "file:" ? "index.html" + link.hash : link.href;
+      }
+
+      function stageSummary(city, stop) {
+        return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
+      }
+
       // The browser may assign :target only after the optional scripts run.
       function linkedTourStop() {
         let id;
@@ -639,7 +665,7 @@
           }
         }
         window.addEventListener("hashchange", syncNavigation);
-        document.addEventListener("DOMContentLoaded", syncNavigation);
+        syncNavigation();
 
         const nav = document.querySelector(".topnav");
         const menuButton = nav.querySelector(".icon");
@@ -736,5 +762,6 @@
       loadFeature("warmup.js", document.querySelector("#reaction"),
         document.querySelector("#reaction-status"), "Défi");
     </script>
+    <script async src="programme.js"></script>
   </body>
 </html>

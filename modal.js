@@ -7,195 +7,30 @@ const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
 const { first, last, email, birthdate, quantity } = form.elements;
-// The visible tour cards supply the same choices, dates and formats everywhere.
-const edition = document.querySelector("#edition").dateTime;
 const venues = new Map();
 const options = document.querySelector(".city-radios");
 const template = document.querySelector("#city-template");
-document.querySelectorAll(".stop-card").forEach((card, index) => {
-  const city = card.querySelector(".stop-card__city").textContent.trim();
+for (const [city, stop] of tourStops) {
   const option = template.content.cloneNode(true);
   const radio = option.querySelector("input");
   const label = option.querySelector("label");
-  radio.id = label.htmlFor = `location${index + 1}`;
-  const venue = card.querySelector(".stop-card__meta").textContent;
+  radio.id = label.htmlFor = `location${venues.size + 1}`;
   const dates = document.createElement("small");
-  dates.textContent = venue.split(" · ")[0];
+  dates.textContent = stop.venue.split(" · ")[0];
   const name = document.createElement("span");
   name.textContent = city;
   label.append(name, dates);
   radio.value = city;
   options.append(option);
-  card.dataset.location = city;
-  venues.set(city, {
-    radio,
-    anchor: card.id,
-    venue,
-    format: card.querySelector(".stop-card__meta:last-child").textContent,
-    stage: card.querySelector(".stop-card__top span").textContent,
-  });
-});
-// These are ordinary section links. Inspect a stop before opening the form.
-const cities = document.querySelector(".hero-stage__cities");
-for (const [city, stop] of venues) {
-  const link = document.createElement("a");
-  link.href = "#" + stop.anchor;
-  link.textContent = city;
-  cities.append(link);
+  venues.set(city, { ...stop, radio });
 }
-cities.hidden = false;
-document.querySelector(".hero-stage__caption-title").textContent = "Voir une étape";
 const locations = form.elements.namedItem("location");
 const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
 const ticketStage = document.querySelector("#ticket-stage");
 const stageUrl = document.querySelector("#stage-url");
-const tourCity = document.querySelector("#tour-city");
-const tourUrl = document.querySelector("#tour-url");
-
-function stageLink(stop) {
-  const link = new URL(location.href);
-  link.search = "";
-  link.hash = stop.anchor;
-  // Do not share the local folder name when opening index.html directly.
-  return link.protocol === "file:" ? "index.html" + link.hash : link.href;
-}
-
-function updateTourLink() {
-  const stop = venues.get(tourCity.value);
-  if (!stop) {
-    tourUrl.value = "";
-    tourUrl.dispatchEvent(new Event("change"));
-    document.getElementById("tour-summary").textContent = "Sélectionnez une ville pour obtenir son lien.";
-    return;
-  }
-  tourUrl.value = stageLink(stop);
-  tourUrl.dispatchEvent(new Event("change"));
-  document.getElementById("tour-summary").textContent = stageSummary(tourCity.value, stop);
-}
-for (const city of venues.keys()) {
-  tourCity.add(new Option(city, city));
-}
-// Following a stage link can reuse the current document. Keep the public
-// link in sync without changing the private form or its selected city.
-const tourShare = document.querySelector("#tour-share");
-tourShare.hidden = false;
-function syncTourCity(saved) {
-  const target = linkedTourStop();
-  const city = saved?.stage && [...venues.keys()].find(name => venues.get(name).anchor === saved.stage);
-  if (city) {
-    tourCity.value = city;
-    tourShare.open = saved.open === true;
-  } else if (target) tourCity.value = target.dataset.location;
-  else if (location.hash.startsWith("#etape-")) tourCity.selectedIndex = -1;
-  updateTourLink();
-}
-// A queued toggle from the page we just left can arrive before hashchange.
-// Restore the panel during traversal so it cannot overwrite the next entry.
-let programmeTimer;
-function cancelProgrammeWrite() {
-  clearTimeout(programmeTimer);
-  programmeTimer = undefined;
-}
-window.addEventListener("popstate", event => {
-  cancelProgrammeWrite();
-  if (event.state?.programme) syncTourCity(event.state.programme);
-});
-window.addEventListener("hashchange", () => syncTourCity(history.state?.programme));
-tourCity.addEventListener("change", updateTourLink);
-
-// Only the public programme belongs to this history entry. The chosen city
-// in a private pass can differ, and must never populate the sharing field.
-function rememberProgramme() {
-  cancelProgrammeWrite();
-  const programme = { stage: venues.get(tourCity.value)?.anchor, open: tourShare.open };
-  try {
-    history.replaceState({ ...history.state, programme }, "");
-  } catch {
-    // The public link still works when an embedded page limits history.
-  }
-}
-// Holding an arrow key can exhaust WebKit's history budget. Keep the
-// poster and share field immediate, but batch sustained selection changes.
-let nextCityWrite = 0;
-tourCity.addEventListener("change", () => {
-  const now = performance.now();
-  if (nextCityWrite > now + 2400) {
-    cancelProgrammeWrite();
-    programmeTimer = setTimeout(rememberProgramme, 180);
-    return;
-  }
-  nextCityWrite = Math.max(now, nextCityWrite) + 400;
-  rememberProgramme();
-});
-function flushProgramme() {
-  if (programmeTimer !== undefined) rememberProgramme();
-}
-tourCity.addEventListener("blur", flushProgramme);
-document.addEventListener("click", event => {
-  if (event.target.closest("a[href]")) flushProgramme();
-}, true);
-window.addEventListener("pagehide", flushProgramme);
-tourShare.addEventListener("toggle", rememberProgramme);
-const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
-syncTourCity(reloaded ? null : history.state?.programme);
-if (reloaded && history.state?.programme) rememberProgramme();
-
-for (const field of [stageUrl, tourUrl]) {
-  const panel = field.closest("details");
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.className = "copy-stage";
-  copy.textContent = "Copier le lien";
-  const feedback = document.createElement("span");
-  feedback.setAttribute("role", "status");
-  field.after(copy, feedback);
-
-  // The field only contains the public programme URL. A late permission
-  // result must never move focus to another city or a reopened pass.
-  let attempt = 0;
-  function resetCopy() {
-    attempt++;
-    feedback.textContent = "";
-    copy.hidden = !field.value;
-  }
-  resetCopy();
-  field.addEventListener("change", resetCopy);
-  panel.addEventListener("toggle", resetCopy);
-  copy.addEventListener("click", async () => {
-    if (!field.value) return;
-    const current = ++attempt;
-    copy.focus({ preventScroll: true });
-    feedback.textContent = "";
-    try {
-      await navigator.clipboard.writeText(field.value);
-      if (current === attempt) feedback.textContent = "Lien copié.";
-    } catch {
-      if (current !== attempt || !panel.open) return;
-      feedback.textContent = "Copiez le lien dans le champ.";
-      if (document.activeElement === copy) selectLink();
-    }
-  });
-  const selectLink = () => {
-    field.focus();
-    // WebKit can move the caret after the click handler returns.
-    requestAnimationFrame(() => {
-      if (document.activeElement === field) field.select();
-    });
-  };
-  field.addEventListener("focus", selectLink);
-  field.addEventListener("click", selectLink);
-}
 const ticketFormat = document.querySelector("#ticket-format");
-const printTour = document.querySelector("#print-tour");
-printTour.hidden = false;
-for (const button of [printTour, document.querySelector("#print-pass")]) {
-  button.addEventListener("click", () => window.print());
-}
-
-function stageSummary(city, stop) {
-  return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
-}
+document.querySelector("#print-pass").addEventListener("click", () => window.print());
 
 const dialogTitle = dialog.querySelector("#dialog-title");
 const formTitle = dialogTitle.textContent;

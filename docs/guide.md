@@ -66,7 +66,8 @@ Après une série complète, le pass propose d’ajouter la médiane solo ou les
 
 - `index.html` : page, menu mobile et formulaire.
 - `modal.css` : styles de la page et de la fenêtre d’inscription.
-- `modal.js` : ouverture, navigation et validation du formulaire.
+- `programme.js` gère les raccourcis vers les villes, le partage et l’impression du programme, même quand le formulaire ne se charge pas.
+- `modal.js` gère le formulaire, sa validation et le pass. Le programme et le pass lisent les six mêmes fiches dans `index.html`.
 - `warmup.js` gère les manches, les faux départs et les chronos.
 - `poster.js` dessine les six affiches du programme et crée l’image du duel à la demande.
 - `fonts/` contient les polices utilisées et leurs licences. Le dossier `DM_Sans/` conserve les fichiers d’origine.
