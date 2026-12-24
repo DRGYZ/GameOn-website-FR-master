@@ -116,15 +116,18 @@
   function recordTime(elapsed) {
     times.push(elapsed);
     clearTimes.hidden = false;
-    const score = document.createElement("li");
+    const score = scores.children[times.length - 1];
     score.textContent = elapsed + " ms";
-    scores.append(score);
+    score.removeAttribute("aria-hidden");
   }
 
   function resetRounds() {
     delete button.dataset.result;
     times.length = 0;
-    scores.replaceChildren();
+    for (const score of scores.children) {
+      score.textContent = "";
+      score.setAttribute("aria-hidden", "true");
+    }
     showScoreboard(false);
     duel.hidden = true;
     duel.textContent = challengeLabel;

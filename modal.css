@@ -1183,7 +1183,7 @@ dialog.bground::backdrop {
   max-width: 1144px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-items: center;
+  align-items: start;
   gap: 24px;
   padding: clamp(18px, 3vw, 36px);
   border: 2px solid var(--ink);
@@ -1220,6 +1220,7 @@ dialog.bground::backdrop {
 }
 .feature-retry[aria-disabled] { cursor: progress; }
 .warmup-console {
+  min-width: 0;
   padding: 18px;
   text-align: center;
   color: white;
@@ -1306,12 +1307,21 @@ dialog.bground::backdrop {
 #reaction-status, #reaction-best, #duel-target { text-wrap: balance; }
 #reaction-status { margin-top: 14px; }
 #reaction-best { color: var(--yellow); margin-top: .5rem; }
-#reaction-scores { counter-reset: manche; display: flex; justify-content: center; gap: .5rem; list-style: none; flex-wrap: wrap; }
+#reaction-scores {
+  counter-reset: manche;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .375rem;
+  list-style: none;
+  margin-top: .875rem;
+}
 #reaction-scores li {
-  padding: .5rem .65rem;
+  padding: .5rem .125rem;
   background: #30323b;
-  border-radius: 4px;
-  margin-top: .75rem;
+  border: 1px solid #676977;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   counter-increment: manche;
 }
@@ -1321,6 +1331,15 @@ dialog.bground::backdrop {
   font-size: .75rem;
   color: var(--yellow);
 }
+#reaction-scores li:empty { background: transparent; border-style: dashed; }
+#reaction-scores li:empty::before { color: #b6b9c9; }
+#reaction-scores li:empty::after { content: "—"; color: #b6b9c9; }
+#reaction-scores li:empty:not(:empty ~ li) {
+  border-style: solid;
+  border-color: var(--yellow);
+  box-shadow: inset 0 3px var(--yellow);
+}
+#reaction-scores li:empty:not(:empty ~ li)::before { color: var(--yellow); }
 @media (max-width: 760px) { .warmup { grid-template-columns: 1fr; gap: 14px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

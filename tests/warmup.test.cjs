@@ -26,7 +26,14 @@ function game(AudioContext) {
   }));
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
-    "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
+    "#reaction-scores": { children: Array.from({ length: 3 }, (_, index) => ({
+      set textContent(value) {
+        if (value) scores[index] = value;
+        else scores.splice(index);
+      },
+      removeAttribute() {},
+      setAttribute() {},
+    })) } };
   let now = 0;
   let signal;
   let frame;

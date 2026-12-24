@@ -292,7 +292,11 @@ async function check(page) {
   await page.locator('#reaction[data-phase=ready]').waitFor()
   await page.mouse.up()
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
-  assert.equal(await page.locator('#reaction-scores li').count(), 0)
+  assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 0)
+  const roundTop = () => play.evaluate(button =>
+    button.getBoundingClientRect().top - button.closest('#arcade').getBoundingClientRect().top)
+  const startTop = await roundTop()
+  assert.equal(await page.locator('#reaction-scores li:empty').count(), 3)
   // Advance only this tab's clock, leaving the random delay intact.
   await page.clock.install()
   for (let i = 0; i < 3; i++) {
@@ -301,15 +305,17 @@ async function check(page) {
     await page.clock.runFor(40)
     assert.equal(await play.getAttribute('data-phase'), 'ready')
     await play.press('Space')
+    assert(Math.abs(await roundTop() - startTop) < 1)
+    assert.equal(await page.locator('#reaction-scores li:empty').count(), 2 - i)
   }
-  assert.equal(await page.locator('#reaction-scores li').count(), 3)
+  assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 3)
   assert.match(await page.locator('#reaction-best').innerText(), /Meilleure médiane/)
   await page.locator('#duel').press('Enter')
   assert.equal(await play.getAttribute('data-phase'), 'idle')
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await page.locator('#duel-target').isVisible())
   await page.getByText('Annuler le défi').press('Enter')
-  assert.equal(await page.locator('#reaction-scores li').count(), 3)
+  assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 3)
   assert(await play.evaluate(el => el.matches(':focus')))
   await page.getByText('Défier un ami sur cet écran').click()
   assert(await page.locator('#duel-target').isVisible())
@@ -675,7 +681,7 @@ async function checkTouch(page) {
   await play.tap()
   await page.locator('#reaction[data-phase=ready]').waitFor()
   await play.tap()
-  assert.equal(await page.locator('#reaction-scores li').count(), 1)
+  assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 1)
   assert.equal(await play.getAttribute('data-phase'), 'idle')
 }
 
