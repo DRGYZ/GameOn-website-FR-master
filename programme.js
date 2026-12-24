@@ -9,6 +9,15 @@
   }
   cities.hidden = false;
   document.querySelector(".hero-stage__caption-title").textContent = "Voir une étape";
+  // Print styles shorten the page. Return to the same part of the screen
+  // after printing or cancelling, including when using the browser shortcut.
+  window.addEventListener("beforeprint", () => {
+    const top = window.scrollY;
+    window.addEventListener("afterprint", () => {
+      window.scrollTo({ top, behavior: "instant" });
+    }, { once: true });
+  });
+
   const printTour = document.querySelector("#print-tour");
   printTour.hidden = false;
   printTour.addEventListener("click", () => window.print());
