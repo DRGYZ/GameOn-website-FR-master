@@ -728,6 +728,28 @@ async function check(page) {
   await count.fill('99')
   await submit.click()
   assert(await page.locator('#arcade-choice').isHidden())
+  // A repeated trip through the challenge must never dismiss the pass.
+  // Check the whole target and the three score slots on short screens.
+  const viewport = page.viewportSize()
+  if (viewport.width === 320) {
+    for (const [width, height] of [[320, 568], [667, 320], [360, 740], [640, 320]]) {
+      await page.setViewportSize({ width, height })
+      await page.locator('#play-pass').click()
+      await play.press('Enter')
+      assert(await play.evaluate(el => {
+        const area = el.closest('.dialog-body').getBoundingClientRect()
+        const button = el.getBoundingClientRect()
+        const scores = document.querySelector('#reaction-scores').getBoundingClientRect()
+        return button.top >= area.top + 6 && scores.bottom <= area.bottom + 1
+      }), 'Keep the signal and scores visible at ' + width)
+      await page.keyboard.press('Escape')
+      assert(await page.locator('#pass-arcade').isVisible())
+      await page.keyboard.press('Escape')
+      await page.locator('#play-pass:focus').waitFor()
+      assert.equal(await page.locator('#ticket-qty').textContent(), '99')
+    }
+    await page.setViewportSize(viewport)
+  }
   await page.locator('#play-pass').click()
   assert(await page.locator('#ticket-name').isHidden())
   assert(await play.evaluate(el => el.matches(':focus')))

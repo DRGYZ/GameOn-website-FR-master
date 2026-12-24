@@ -1495,7 +1495,10 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
   padding: 12px;
   box-shadow: none;
 }
-#pass-arcade #warmup-title { font-size: 1.8rem; }
+/* The pass header already identifies the challenge and round count. */
+#pass-arcade :is(.section-kicker, #warmup-title) { display: none; }
+#pass-arcade #warmup-help { margin-top: 0; }
+.dialog-body:has(#pass-arcade:not([hidden])) { padding-block: 10px; }
 #pass-arcade .warmup-console { padding: 12px; }
 .pass-actions { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
 #edit-pass, #cancel-edit { background: white; color: var(--ink); }

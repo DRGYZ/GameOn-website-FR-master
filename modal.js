@@ -387,7 +387,7 @@ playPass.addEventListener("click", () => {
   arcadePanel.append(arcade);
   arcadePanel.hidden = false;
   confirmation.hidden = true;
-  dialogTitle.textContent = "Défi réflexes";
+  dialogTitle.textContent = "Défi · 3 manches";
   dismiss.setAttribute("aria-label", "Retour au pass");
   dialog.querySelector(".dialog-body").scrollTop = 0;
   // The same recovery control works inside the pass. On success the
@@ -397,10 +397,27 @@ playPass.addEventListener("click", () => {
     retry.focus();
     retry.click();
   } else {
-    reaction.focus();
+    reaction.focus({ preventScroll: true });
+    // Position the signal and scores together before the first press.
+    // Focusing just the button can leave its lower edge against the dialog.
+    const consolePanel = reaction.closest(".warmup-console");
+    const body = dialog.querySelector(".dialog-body");
+    if (consolePanel.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom) {
+      consolePanel.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 });
 document.querySelector("#back-to-pass").addEventListener("click", returnToPass);
+// Repeated native dialog cancellations may become non-cancelable. Keep
+// Escape inside the challenge so returning never discards a completed pass.
+// An active round handles its own first Escape on the play button.
+dialog.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  if (event.repeat) return event.preventDefault();
+  if (arcadePanel.hidden) return;
+  event.preventDefault();
+  returnToPass();
+});
 dialog.addEventListener("cancel", event => {
   if (arcadePanel.hidden) return;
   event.preventDefault();
