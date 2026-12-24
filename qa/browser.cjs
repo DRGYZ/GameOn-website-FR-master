@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const engine = process.argv[2] ?? 'chromium'
+const motion = process.argv.includes('--motion')
 assert(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine')
 const browserType = require('playwright-core')[engine]
 
@@ -179,6 +180,13 @@ async function check(page) {
   assert(await page.locator('#reaction').isDisabled())
   assert.equal(await page.locator('.stop-card:enabled').count(), 6)
   assert.match(await page.locator('#reaction-status').innerText(), /indisponible/)
+  // Exercise an element that really transitions, then restore the run's preference.
+  const transition = () => page.locator('.btn-signup').first().evaluate(el =>
+    getComputedStyle(el).transitionDuration.split(',').some(time => parseFloat(time) > 0))
+  assert.equal(await transition(), motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'reduce' : 'no-preference' })
+  assert.equal(await transition(), !motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' })
   await page.locator('.stop-card[data-location="Boston"]').click()
   await page.locator('#fill-example').click()
   await page.locator('label[for=checkbox1]').click()
@@ -1004,7 +1012,7 @@ async function run() {
         viewport: { width, height: 820 },
         hasTouch: touch,
         isMobile: touch && engine !== 'firefox',
-        reducedMotion: 'reduce',
+        reducedMotion: motion ? 'no-preference' : 'reduce',
       })
       page.setDefaultTimeout(5000)
       const errors = []
