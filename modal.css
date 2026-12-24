@@ -131,6 +131,7 @@ input:focus-visible,
   justify-content: space-between;
   gap: 16px;
   min-height: 74px;
+  padding-block: 10px;
 }
 
 .brand-link {
@@ -171,11 +172,13 @@ input:focus-visible,
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 10px 4px;
 }
 
 #nav-links a {
   display: inline-flex;
+  min-height: 44px;
+  border: 1.5px solid transparent;
   align-items: center;
   padding: 8px 12px;
   border-radius: 6px;
@@ -195,7 +198,7 @@ input:focus-visible,
 #nav-links a.active {
   background: var(--red);
   color: #ffffff;
-  border: 1.5px solid var(--ink);
+  border-color: var(--ink);
   box-shadow: 2px 2px 0 var(--ink);
 }
 
@@ -1734,7 +1737,7 @@ html:not(.js) :is(#arcade, [href="#arcade"], #signup-demo, .btn-signup, .warmup-
 @media screen and (pointer: coarse) {
   .btn-submit { font-size: max(1rem, 16px); }
   .stage-link summary { min-height: 44px; }
-  .brand-link, .icon, #nav-links a, .warmup-link, .sample-pass button,
+  .brand-link, .icon, .warmup-link, .sample-pass button,
   .issue-links button, .check-row .checkbox2-label { min-height: 44px; }
   .issue-links button { min-width: 44px; }
   .close { min-width: 44px; min-height: 44px; }

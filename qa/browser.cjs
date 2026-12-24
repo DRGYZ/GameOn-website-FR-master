@@ -418,6 +418,16 @@ async function checkProgramme(page, { questions, publicLink, poster }) {
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
   await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (page.viewportSize().width === 1366) {
+    await page.setViewportSize({ width: 1051, height: 820 })
+    // Wrapped links must leave space for the keyboard outline on both rows.
+    assert(await page.locator('#nav-links a').evaluateAll(links => links.every(link => {
+      const header = link.closest('header').getBoundingClientRect()
+      const box = link.getBoundingClientRect()
+      return box.height >= 44 && box.top >= header.top + 4 && box.bottom <= header.bottom - 4
+    })))
+    await page.setViewportSize({ width: 1366, height: 820 })
+  }
   await spacing.evaluate(el => el.remove())
   await page.locator('#print-tour').focus()
   await page.locator('#print-tour').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
