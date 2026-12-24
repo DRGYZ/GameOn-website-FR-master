@@ -34,7 +34,7 @@ Après une tentative invalide, le récapitulatif des champs à corriger permet d
 
 Pour proposer la même étape à un autre joueur, ouvrez « Partager cette étape » sur le pass puis « Copier le lien ». Si la copie est bloquée, le champ reste disponible pour copier l’adresse manuellement. Une adresse comme `#etape-boston` met en évidence la carte de Boston. Le bouton principal reprend alors la ville partagée. Les champs personnels restent vierges et le destinataire peut choisir une autre étape. Le lien exclut les paramètres de recherche et les données du pass.
 
-Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Il porte la mention démo. Cochez « Masquer mon nom » pour voir le pass anonyme à l’écran avant de l’imprimer. Même après un changement de ville, le pass masque aussi les participations et le rappel. Les champs restent disponibles dans « Modifier » jusqu’à la fermeture du pass. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
+Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le format du tournoi. Le nom de la ville et la manette ressortent en noir et blanc. La mention « PASS DÉMO · SANS VALEUR D’ENTRÉE » reste dans le cadre après découpe. Cochez « Masquer mon nom » pour voir le pass anonyme à l’écran avant de l’imprimer. Même après un changement de ville, le pass masque aussi les participations et le rappel. Les champs restent disponibles dans « Modifier » jusqu’à la fermeture du pass. L’impression masque le formulaire, le nombre de participations et le choix de rappel. Aucune réservation réelle n’est créée.
 
 ## Échauffement arcade
 

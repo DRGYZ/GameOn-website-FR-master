@@ -132,7 +132,7 @@ async function check(page) {
   await retryInPass.press('Enter')
   await page.locator('#pass-arcade #reaction:focus').waitFor()
   await page.locator('#back-to-pass').click()
-  assert.equal(await page.locator('#ticket-city').innerText(), 'Boston')
+  assert.equal(await page.locator('#ticket-city').textContent(), 'Boston')
   await page.locator('#play-pass:focus').waitFor()
   await page.locator('.btn-close').click()
   await page.route('**/warmup.js', route => route.fulfill({ status: 503 }), { times: 1 })
@@ -467,7 +467,13 @@ async function check(page) {
   })
   await page.emulateMedia({ media: 'print' })
   assert(await page.locator('#ticket-name').isVisible())
-  assert(await page.locator('.success-badge').isVisible())
+  assert(await page.locator('.success-ticket .success-badge').isVisible())
+  assert(await page.locator('.success-ticket').evaluate(ticket => {
+    const bounds = ticket.getBoundingClientRect()
+    const badge = ticket.querySelector('.success-badge').getBoundingClientRect()
+    return badge.bottom <= bounds.bottom && badge.top >= bounds.top &&
+      getComputedStyle(ticket).backgroundColor === 'rgb(255, 255, 255)'
+  }))
   assert(await url.isHidden())
   assert(await page.locator('#ticket-qty').isHidden())
   assert(await page.locator('#email').isHidden())
@@ -658,7 +664,7 @@ async function check(page) {
     await page.locator('#fill-example').click()
     await page.locator('label[for=checkbox1]').click()
     await submit.click()
-    assert.equal(await page.locator('#ticket-city').innerText(), await stop.locator('.stop-card__city').textContent())
+    assert.equal(await page.locator('#ticket-city').textContent(), await stop.locator('.stop-card__city').textContent())
     assert.equal(await page.locator('#ticket-venue').innerText(), await stop.locator('.stop-card__meta').first().innerText())
     assert.equal(await page.locator('#ticket-format').innerText(), await stop.locator('.stop-card__meta').last().innerText())
     const link = await url.inputValue()

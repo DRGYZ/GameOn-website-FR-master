@@ -523,20 +523,22 @@
             </div>
 
             <div class="success-message" hidden>
-              <div class="success-badge">PASS DÉMO · SANS VALEUR D’ENTRÉE</div>
               <p class="success-heading" tabindex="-1">Votre pass joueur</p>
               <div class="success-ticket">
                 <div class="pass-edition">
                   <span>GAMEON / ARCADE FESTIVAL</span>
                   <strong id="ticket-stage"></strong>
                 </div>
+                <div class="pass-city">
+                  <strong id="ticket-city">-</strong>
+                  <svg viewBox="0 0 76 44" aria-hidden="true" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12 2h52v5h5v9h5v25H61v-5h-6v-6H21v6h-6v5H2V16h5V7h5z M16 6v5h-5v9H6v17h5v-5h6v-6h42v6h6v5h5V20h-5v-9h-5V6z"/>
+                    <path d="M18 10h5v5h5v5h-5v5h-5v-5h-5v-5h5z M48 17h6v6h-6z M55 10h6v6h-6z M34 19h8v3h-8z"/>
+                  </svg>
+                </div>
                 <div class="success-ticket__row">
                   <span>Joueur</span>
                   <strong id="ticket-name">-</strong>
-                </div>
-                <div class="success-ticket__row">
-                  <span>Étape choisie</span>
-                  <strong id="ticket-city">-</strong>
                 </div>
                 <div class="success-ticket__row">
                   <span>Date et lieu</span>
@@ -558,6 +560,7 @@
                   <span>Rappel simulé</span>
                   <strong id="ticket-reminder">-</strong>
                 </div>
+                <div class="success-badge">PASS DÉMO · SANS VALEUR D’ENTRÉE</div>
               </div>
               <details class="stage-link">
                 <summary>Partager cette étape</summary>
