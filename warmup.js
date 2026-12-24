@@ -86,6 +86,7 @@
   let completedSeries = 0;
   let previousSeries;
   let previousMedian;
+  let completedSummary;
   let opponent;
   let bestMedian;
   const times = [];
@@ -144,7 +145,7 @@
   clearTimes.addEventListener("click", () => {
     interrupt();
     resetRounds();
-    previousSeries = previousMedian = opponent = bestMedian = undefined;
+    completedSummary = previousSeries = previousMedian = opponent = bestMedian = undefined;
     best.hidden = target.hidden = clearTimes.hidden = true;
     best.textContent = target.textContent = "";
     scoreboard.querySelectorAll("td").forEach(cell => {
@@ -155,6 +156,11 @@
     display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
     button.focus();
   });
+
+  function offerChallenge() {
+    duel.textContent = scoreboard.hidden ? challengeLabel : "Défier J2 sur sa médiane de " + previousMedian + " ms";
+    duel.hidden = false;
+  }
 
   function beginReplay(challenge) {
     previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
@@ -175,16 +181,18 @@
       showScoreboard(previousSeries.duel);
       previousSeries = undefined;
       opponent = undefined;
-      duel.hidden = false;
+      offerChallenge();
       target.hidden = true;
-      display("idle", "Rejouer", message + " · Résultat précédent · " + button.dataset.result);
+      display("idle", "Rejouer", message + " · " + completedSummary);
       button.focus();
       return;
     }
     beginReplay(true);
     target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
     target.hidden = false;
-    display("idle", "J2 · Jouer", "Passez la main. La médiane la plus basse en trois manches gagne.");
+    display("idle", "J2 · Jouer", previousSeries.duel
+      ? "J2 devient J1. Passez la main pour trois nouvelles manches."
+      : "Passez la main. La médiane la plus basse en trois manches gagne.");
     button.focus();
   });
 
@@ -218,12 +226,12 @@
           : "J1 " + opponent + " ms · J2 " + median + " ms";
         if (opponent != null) compareRounds(median);
         previousSeries = undefined;
-        duel.textContent = challengeLabel;
         previousMedian = median;
-        duel.hidden = false;
+        offerChallenge();
         target.hidden = true;
         const summary = improved ? result + " · Nouvelle meilleure série !" : result;
-        display("idle", "Rejouer", opponent == null ? summary : duelResult(median));
+        completedSummary = opponent == null ? summary : duelResult(median);
+        display("idle", "Rejouer", completedSummary);
         opponent = undefined;
       } else {
         display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3");

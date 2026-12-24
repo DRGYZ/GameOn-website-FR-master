@@ -364,6 +364,25 @@ test("cancelling a partial challenge restores the entire prior series and its pa
   assert.deepEqual(scores, []);
 });
 
+test("a rematch explains the role switch and cancellation restores the exact outcome once", () => {
+  const { run, duel, status } = game();
+  [210, 230, 240].forEach(run);
+  duel.click();
+  [330, 300, 290].forEach(run);
+  const win = status.textContent;
+  assert.match(win, /J1 gagne de 70 ms/);
+  assert.match(duel.textContent, /J2.*300 ms/);
+  duel.click();
+  assert.match(status.textContent, /J2 devient J1/);
+  run(222);
+  duel.click();
+  assert.equal(status.textContent, "Défi annulé · " + win);
+  run(100);
+  duel.click();
+  assert.equal(status.textContent, "Reprise annulée · " + win);
+  assert.match(duel.textContent, /J2.*300 ms/);
+});
+
 test("a finished duel shows both series in playing order and survives a cancelled rematch", () => {
   const { run, duel, cells, scoreboard } = game();
   [310, 260, 320].forEach(run);

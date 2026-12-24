@@ -417,6 +417,7 @@ async function check(page) {
   }
   assert.match(await page.locator('#reaction-status').innerText(), /Médianes · J1 .*J2/)
   assert(await page.locator('#duel-target').isHidden())
+  const previousOutcome = await page.locator('#reaction-status').innerText()
   const scoreboard = page.locator('#duel-scores')
   assert(await scoreboard.isVisible())
   assert(await page.locator('#reaction-scores').isHidden())
@@ -429,6 +430,8 @@ async function check(page) {
   await page.getByText('Annuler la reprise').press('Enter')
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await scoreboard.isVisible())
+  assert.equal(await page.locator('#reaction-status').innerText(), 'Reprise annulée · ' + previousOutcome)
+  assert((await page.locator('#duel').innerText()).includes(await scoreboard.locator('tfoot td').last().innerText()))
   const bars = await scoreboard.locator('td').evaluateAll(cells => cells.map(cell => ({
     elapsed: Number(cell.textContent),
     percent: parseFloat(cell.style.getPropertyValue('--elapsed')),
