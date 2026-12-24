@@ -1266,6 +1266,21 @@ dialog.bground::backdrop {
   overflow-wrap: anywhere;
 }
 #duel-scores caption { margin-bottom: .5rem; }
+#duel-scores tr > :nth-child(2) { --player: #83d8ff; }
+#duel-scores tr > :nth-child(3) { --player: #ff9aaf; }
+#duel-scores thead th:not(:first-child) { color: var(--player); }
+#duel-scores td::after {
+  content: "";
+  display: block;
+  height: .35rem;
+  margin: .4rem 8% .2rem;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--player) var(--elapsed), #555766 var(--elapsed));
+}
+#duel-scores tfoot td::after { height: .55rem; }
+@media (forced-colors: active) {
+  #duel-scores td::after { display: none; }
+}
 #duel-scores th, #duel-scores td { padding: .25rem 0; }
 #duel-scores tr { border-bottom: 1px solid #676977; }
 #duel-scores tfoot {

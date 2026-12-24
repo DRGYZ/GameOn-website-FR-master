@@ -284,6 +284,13 @@ async function check(page) {
   await page.getByText('Annuler la reprise').press('Enter')
   assert(await play.evaluate(el => el.matches(':focus')))
   assert(await scoreboard.isVisible())
+  const bars = await scoreboard.locator('td').evaluateAll(cells => cells.map(cell => ({
+    elapsed: Number(cell.textContent),
+    percent: parseFloat(cell.style.getPropertyValue('--elapsed')),
+    visible: getComputedStyle(cell, '::after').backgroundImage.includes('linear-gradient'),
+  })))
+  const scale = Math.max(1, ...bars.map(bar => bar.elapsed))
+  assert(bars.every(bar => bar.visible && Math.abs(bar.percent - bar.elapsed * 100 / scale) < .001))
   const medians = await scoreboard.locator('tfoot td').allTextContents()
   assert(await page.locator('#median-help').isVisible())
   for (const [index, median] of medians.entries()) {

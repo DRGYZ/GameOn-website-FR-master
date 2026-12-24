@@ -24,7 +24,7 @@ Choisissez Boston, utilisez les données fictives et validez les conditions pour
 
 ## Jouer à deux
 
-Faites trois manches avec la touche Espace ou au clic. Passez ensuite la main au deuxième joueur. Le duel compare les temps médians. Vous choisissez si les résultats figurent sur le pass.
+Faites trois manches avec la touche Espace ou au clic. Passez ensuite la main au deuxième joueur. Le duel compare les temps médians. Les six barres utilisent la même échelle et les manches qui déterminent le résultat sont soulignées. Vous choisissez si les résultats figurent sur le pass.
 
 ## Vérifier
 

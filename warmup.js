@@ -70,10 +70,13 @@
   function compareRounds(median) {
     const first = [...previousSeries.times, opponent];
     const second = [...times, median];
+    // One scale for all six rounds so lengths remain comparable across players.
+    const slowest = Math.max(1, ...first, ...second);
     scoreboard.querySelectorAll("td").forEach((cell, index) => {
       const player = index % 2 ? second : first;
       const round = Math.floor(index / 2);
       cell.textContent = String(player[round]);
+      cell.style.setProperty("--elapsed", (100 * player[round] / slowest) + "%");
       // Mark one observed round per player, even when times are tied.
       cell.dataset.median = String(round === player.indexOf(player[3]));
     });
@@ -138,6 +141,7 @@
     scoreboard.querySelectorAll("td").forEach(cell => {
       cell.textContent = "";
       delete cell.dataset.median;
+      cell.style.removeProperty("--elapsed");
     });
     display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
     button.focus();

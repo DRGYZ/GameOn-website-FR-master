@@ -17,7 +17,13 @@ function game(AudioContext) {
   const clearTimes = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
-  const cells = Array.from({ length: 8 }, () => ({ dataset: {} }));
+  const cells = Array.from({ length: 8 }, () => ({
+    dataset: {},
+    style: {
+      setProperty(name, value) { this[name] = value; },
+      removeProperty(name) { delete this[name]; },
+    },
+  }));
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
     "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
@@ -436,9 +442,13 @@ test("the marked rounds explain a median win even when the other player is faste
   duel.click();
   [245, 245, 300].forEach(run);
   assert.match(status.textContent, /J2 gagne de 85 ms/);
+  assert.equal(cells[4].style["--elapsed"], "100%");
+  assert.equal(cells[7].style["--elapsed"], cells[1].style["--elapsed"]);
+  assert.equal(parseFloat(cells[0].style["--elapsed"]), 10400 / 340);
   const marked = cells.filter(cell => cell.dataset.median === "true");
   assert.deepEqual(marked, [cells[1], cells[2]]);
   assert.deepEqual(marked.map(cell => cell.textContent), ["245", "330"]);
   clearTimes.click();
   assert(cells.every(cell => cell.dataset.median === undefined));
+  assert(cells.every(cell => cell.style["--elapsed"] === undefined));
 });
