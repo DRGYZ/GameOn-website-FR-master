@@ -440,6 +440,13 @@ async function check(page) {
   const groups = page.locator('.city-radios:visible')
   await groups.first().waitFor()
   assert(await groups.evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth)))
+  await largeType.evaluate(el => {
+    el.textContent += '*{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}'
+  })
+  assert(await page.locator('#birthdate').evaluate(date =>
+    date.getBoundingClientRect().width === date.closest('.form-grid-2').getBoundingClientRect().width))
+  assert(await page.locator('.form-grid-2').evaluateAll(rows => rows.length &&
+    rows.every(row => row.scrollWidth <= row.clientWidth + 1)))
   await largeType.evaluate(el => el.remove())
   await page.locator('#first').fill('Ada')
   await page.locator('#fill-example').click()

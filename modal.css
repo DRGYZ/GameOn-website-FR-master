@@ -913,11 +913,12 @@ dialog.bground::backdrop {
 
 .form-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 12px;
 }
 
 .formData {
+  overflow-wrap: anywhere;
   margin-bottom: 12px;
 }
 
@@ -938,6 +939,7 @@ dialog.bground::backdrop {
 .terms-group .field-error { margin-bottom: 12px; }
 .text-control {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 0 12px;
   border-radius: 7px;
@@ -1171,8 +1173,12 @@ dialog.bground::backdrop {
   }
 
   .form-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Reserve the full field for the native date segments and picker
+     when text is enlarged on narrow screens. */
+  #birthdate { padding-inline: clamp(3px, 30vw - 3rem, 12px); }
 
   .city-radios {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr));
