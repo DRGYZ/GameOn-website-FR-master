@@ -28,4 +28,6 @@ Chromium génère en mémoire des PDF A4 et Letter pour le programme et les deux
 
 Le test double aussi la taille de police racine et vérifie que les choix de ville dans le formulaire ne provoquent pas de défilement horizontal.
 
+Si le moteur propose `OfflineAudioContext`, le test calcule le signal de départ en mémoire. Il vérifie les 66 cycles du bip de 100 ms, son amplitude et le silence qui suit, sans activer les haut-parleurs. Ce contrôle ne mesure pas la latence du matériel.
+
 Chaque moteur vérifie aussi un parcours tactile à 360 px. Pour exécuter ce parcours seul, lancez `node qa/browser.cjs webkit --touch` ou remplacez `webkit` par `chromium` ou `firefox`. Firefox simule les gestes sur une fenêtre de bureau. Chromium et WebKit utilisent la fenêtre mobile émulée. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.

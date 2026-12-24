@@ -67,6 +67,47 @@ async function checkPosterFonts(page) {
   assert(recovered === await poster.getAttribute('href'), 'Late fonts must give the same Boston poster as a fresh render')
 }
 
+// Exercise the real oscillator and gain envelope without a speaker or a
+// recording. Only the live context lifecycle is substituted.
+async function enableOfflineSound(page, sound) {
+  const available = await page.evaluate(() => Boolean(window.AudioContext && window.OfflineAudioContext))
+  if (!available) return null
+  const render = await page.evaluateHandle(() => {
+    const original = window.AudioContext
+    const context = new OfflineAudioContext(1, 7200, 48000)
+    window.AudioContext = class {
+      state = 'running'
+      currentTime = 0
+      destination = context.destination
+      async resume() {}
+      async close() {}
+      createOscillator() { return context.createOscillator() }
+      createGain() { return context.createGain() }
+    }
+    return async () => {
+      window.AudioContext = original
+      const samples = (await context.startRendering()).getChannelData(0)
+      let cycles = 0
+      let peak = 0
+      for (let i = 0; i < samples.length; i++) {
+        if (samples[i] > 0 && samples[i - 1] <= 0) cycles++
+        peak = Math.max(peak, Math.abs(samples[i]))
+      }
+      return { cycles, peak, silentTail: samples.subarray(4800).every(value => value === 0) }
+    }
+  })
+  await sound.check()
+  return async () => {
+    const { cycles, peak, silentTail } = await render.evaluate(fn => fn())
+    await render.dispose()
+    assert.equal(cycles, 66)
+    assert(peak > 0.075 && peak <= 0.081)
+    assert(silentTail)
+    assert(await sound.isChecked())
+    await sound.uncheck()
+  }
+}
+
 async function check(page) {
   if (page.viewportSize().width === 320) await checkPosterFonts(page)
   let requests = 0
@@ -354,6 +395,7 @@ async function check(page) {
   const sound = page.locator('#reaction-sound')
   assert.equal(await sound.isVisible(), await page.evaluate(() => Boolean(window.AudioContext)))
   assert(!(await sound.isChecked()))
+  const checkTone = page.viewportSize().width === 320 && await enableOfflineSound(page, sound)
   await play.focus()
   await play.press('Control+Enter')
   await play.press('Control+Space')
@@ -405,6 +447,7 @@ async function check(page) {
   await page.emulateMedia({ forcedColors: 'none' })
   assert.match(await page.locator('#reaction-status').innerText(), /Trop tôt/)
   assert.equal(await page.locator('#reaction-scores li:not([aria-hidden])').count(), 0)
+  if (checkTone) await checkTone()
   const roundTop = () => play.evaluate(button =>
     button.getBoundingClientRect().top - button.closest('#arcade').getBoundingClientRect().top)
   const startTop = await roundTop()
