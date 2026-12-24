@@ -352,6 +352,10 @@ async function check(page) {
   }
   assert.equal(await play.getAttribute('data-result'), 'J1 ' + medians[0] + ' ms · J2 ' + medians[1] + ' ms')
   await page.locator('[data-location="New York"]').click()
+  assert.deepEqual(await page.locator('.city-option small').allTextContents(),
+    await page.locator('.stop-card').evaluateAll(cards => cards.map(card =>
+      card.querySelector('.stop-card__meta').textContent.split(' · ')[0])))
+  assert.equal(await page.getByRole('radio', { name: /New York.*14 au 16 nov/ }).count(), 1)
   await page.emulateMedia({ forcedColors: 'active' })
   const thickness = await page.locator('.city-option label').evaluateAll(labels =>
     labels.map(label => parseFloat(getComputedStyle(label, '::before').borderTopWidth)))

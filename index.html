@@ -395,8 +395,8 @@
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
                 <div class="sample-pass">
-                  <p>Utilisez des données fictives. Tous les champs sont obligatoires sauf le rappel. Rien n’est envoyé.</p>
-                  <button type="button" id="fill-example">Compléter les champs vides avec un exemple</button>
+                  <p>Utilisez des données fictives. Rien n’est envoyé. Seul le rappel est facultatif.</p>
+                  <button type="button" id="fill-example">Compléter avec un exemple</button>
                 </div>
                 <div class="form-issues" hidden>
                   <p role="alert"></p>
@@ -459,9 +459,7 @@
                     <p class="form-hint" id="birthdate-hint" hidden>JJ/MM/AAAA ou AAAA-MM-JJ</p>
                   </div>
                   <div class="formData">
-                    <label for="quantity"
-                      >À combien de tournois GameOn avez-vous déjà participé ?</label
-                    >
+                    <label for="quantity">Tournois GameOn déjà joués</label>
                     <input
                       type="number"
                       class="text-control"

@@ -22,7 +22,7 @@ Si le pass ou le défi met plus de trois secondes à charger, un message signale
 
 ## Préparer un pass de démonstration
 
-Choisissez Boston, utilisez les données fictives et validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.
+Les dates de chaque étape sont visibles dans le formulaire. Choisissez Boston pour les 12, 13 et 14 décembre. « Compléter avec un exemple » remplit les champs vides avec les informations fictives de Camille. Les valeurs déjà saisies restent intactes. Validez les conditions pour afficher le pass de la cinquième étape. Essayez ensuite de changer de ville avant l’impression.
 
 Le formulaire est une démo : les données sont validées dans le navigateur, sans envoi ni enregistrement. Le formulaire reprend les villes des cartes de tournoi dans leur ordre d’affichage. Les flèches du clavier changent la ville et actualisent les dates, le lieu et le format avant validation. Le joueur peut corriger sa sélection avant fermeture. Un clic hors de la fenêtre conserve la saisie et le pass terminé. Utilisez Échap ou le bouton de fermeture pour les effacer. Fermer la fenêtre ou quitter la page efface les champs et le pass. Changer d’onglet conserve la saisie. Le bouton d’exemple complète uniquement les champs personnels vides et laisse le choix de la ville et des deux cases au joueur.
 
@@ -38,7 +38,15 @@ Le pass imprimable indique le nom saisi, l’étape, le lieu, les dates et le fo
 
 ## Échauffement arcade
 
-Trois manches au clic ou au clavier (Espace ou Entrée). Le jeu affiche la médiane et le meilleur temps de la série. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Pour passer l’appareil à un autre groupe, « Effacer tous les temps » annule la manche et retire les scores, le record et le résultat proposé sur le pass. La manche en cours est annulée avec Échap, en cas de faux départ, de perte de focus ou de défilement qui masque plus du quart du bouton. Les temps déjà validés restent disponibles. Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Quand le navigateur le permet, le calcul utilise l’horodatage de la touche ou du pointeur pour exclure le délai de traitement de l’événement. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page. En cas d’échec réseau, « Réessayer » recharge uniquement le script manquant. Les temps déjà obtenus restent disponibles. Les scripts du défi et de l’inscription se chargent en parallèle. Vous pouvez commencer une partie pendant le chargement du formulaire, et inversement.
+Lancez une manche au clic ou au clavier (Espace ou Entrée). Les trois cases correspondent aux trois manches. Un trait jaune indique la prochaine case à remplir. Quand « GO ! » apparaît, appuyez de nouveau.
+
+Après trois manches, le jeu affiche la médiane et le meilleur temps de la série. La meilleure médiane reste visible pour les séries suivantes et disparaît au rechargement de la page. Pour passer l’appareil à un autre groupe, « Effacer tous les temps » annule la manche et retire les scores, le record et le résultat proposé sur le pass.
+
+La manche en cours est annulée avec Échap, en cas de faux départ, de perte de focus ou de défilement qui masque plus du quart du bouton. Les temps déjà validés restent disponibles.
+
+Le chrono démarre lors de la mise à jour visuelle qui affiche « GO ! » et mesure le début de la pression. Quand le navigateur le permet, le calcul utilise l’horodatage de la touche ou du pointeur pour exclure le délai de traitement de l’événement. Pour une souris ou un écran tactile, il faut relâcher sur le bouton pour valider la tentative. Maintenir le bouton enfoncé avant « GO ! » puis le relâcher après le signal compte comme un faux départ. Les temps sont indicatifs, dépendent du navigateur et ne quittent pas la page.
+
+En cas d’échec réseau, « Réessayer » recharge uniquement le script manquant. Les temps déjà obtenus restent disponibles. Les scripts du défi et de l’inscription se chargent en parallèle. Vous pouvez commencer une partie pendant le chargement du formulaire, et inversement.
 
 Le signal sonore est facultatif et désactivé par défaut. Si le navigateur prend en charge Web Audio, cochez « Bip au signal » avant la manche. Le bip dure un dixième de seconde. La latence audio dépend du matériel. La page libère le contexte audio quand vous décochez la case ou quittez la page.
 

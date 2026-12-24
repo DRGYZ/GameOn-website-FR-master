@@ -964,6 +964,7 @@ dialog.bground::backdrop {
 }
 
 .city-option {
+  container-type: inline-size;
   position: relative;
 }
 
@@ -984,20 +985,29 @@ dialog.bground::backdrop {
   color: var(--ink);
   font-size: .8125rem;
   font-weight: 600;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
+  gap: 3px 7px;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 
+.city-option small { font: 500 .75rem/1.3 var(--font-mono); }
 .city-option .checkbox-label::before {
+  grid-row: span 2;
   content: "";
   width: 14px;
   height: 14px;
   border-radius: 999px;
   border: 2px solid currentColor;
   flex-shrink: 0;
+}
+
+@container (min-width: 15rem) {
+  .city-option .checkbox-label { grid-template-columns: auto 1fr auto; }
+  .city-option .checkbox-label::before { grid-row: auto; }
 }
 
 .city-option .checkbox-input:checked + .checkbox-label {
@@ -1362,7 +1372,18 @@ dialog.bground::backdrop {
   line-height: 1.4;
   margin-bottom: 12px;
 }
-.sample-pass button { color: var(--cobalt-ink); text-align: left; }
+.sample-pass #fill-example {
+  color: var(--cobalt-ink);
+  text-align: left;
+  min-height: 44px;
+  background: var(--cobalt-bg);
+  padding: .5rem .75rem;
+  border-radius: 6px;
+  font-weight: 700;
+  margin-top: .5rem;
+  text-decoration: none;
+}
+.sample-pass #fill-example:hover { text-decoration: underline; }
 .issue-links button { color: var(--error-ink); }
 .sample-pass button, .issue-links button {
   min-height: 32px;

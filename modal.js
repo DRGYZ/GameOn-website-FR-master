@@ -39,13 +39,19 @@ document.querySelectorAll(".stop-card").forEach((card, index) => {
   const radio = option.querySelector("input");
   const label = option.querySelector("label");
   radio.id = label.htmlFor = `location${index + 1}`;
-  radio.value = label.textContent = city;
+  const venue = card.querySelector(".stop-card__meta").textContent;
+  const dates = document.createElement("small");
+  dates.textContent = venue.split(" · ")[0];
+  const name = document.createElement("span");
+  name.textContent = city;
+  label.append(name, dates);
+  radio.value = city;
   options.append(option);
   card.dataset.location = city;
   venues.set(city, {
     radio,
     anchor: card.id,
-    venue: card.querySelector(".stop-card__meta").textContent,
+    venue,
     format: card.querySelector(".stop-card__meta:last-child").textContent,
     stage: card.querySelector(".stop-card__top span").textContent,
   });
@@ -228,7 +234,7 @@ function updateVenue() {
   const stop = venues.get(locations.value);
   summary.textContent = stop
     ? stageSummary(locations.value, stop)
-    : "Choisissez une ville pour voir les dates et le lieu.";
+    : "Choisissez une ville pour voir la salle et le format.";
 }
 
 for (const radio of locations) radio.addEventListener("change", updateVenue);
