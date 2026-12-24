@@ -81,7 +81,7 @@ editPass.addEventListener("click", () => {
   form.querySelector(":checked[name=location]").focus();
 });
 
-cancelEdit.addEventListener("click", () => {
+function discardEdits() {
   if (!previousPass) return;
   for (const [input, value] of previousPass.values) input.value = value;
   locations.value = previousPass.city;
@@ -92,7 +92,8 @@ cancelEdit.addEventListener("click", () => {
   updateVenue();
   showPass(true);
   editPass.focus();
-});
+}
+cancelEdit.addEventListener("click", discardEdits);
 
 const terms = document.querySelector("#checkbox1");
 const reminder = document.querySelector("#checkbox2");
@@ -329,7 +330,7 @@ dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
   // Only an untouched form is safe to dismiss from the backdrop.
   // Completed passes also remain editable until explicitly closed.
-  if (formBody.hidden || locations.value || terms.checked || reminder.checked ||
+  if (previousPass || formBody.hidden || locations.value || terms.checked || reminder.checked ||
       [first, last, email, birthdate, quantity].some(input => input.value || input.validity.badInput)) return;
   dialog.close();
 });
@@ -413,21 +414,22 @@ playPass.addEventListener("click", () => {
   }
 });
 document.querySelector("#back-to-pass").addEventListener("click", returnToPass);
-// Repeated native dialog cancellations may become non-cancelable. Keep
-// Escape inside the challenge so returning never discards a completed pass.
-// An active round handles its own first Escape on the play button.
+// A single Escape unwinds one layer. Handle keydown before native
+// dialog cancellation, which can become non-cancelable after repeats.
+function leavePassPanel(event) {
+  if (arcadePanel.hidden && !previousPass) return;
+  event.preventDefault();
+  if (previousPass) discardEdits();
+  else returnToPass();
+}
+
 dialog.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
+  // Keep the first Escape with an active game or text composition.
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
   if (event.repeat) return event.preventDefault();
-  if (arcadePanel.hidden) return;
-  event.preventDefault();
-  returnToPass();
+  leavePassPanel(event);
 });
-dialog.addEventListener("cancel", event => {
-  if (arcadePanel.hidden) return;
-  event.preventDefault();
-  returnToPass();
-});
+dialog.addEventListener("cancel", leavePassPanel);
 
 function clearPass() {
   finishEditing();
