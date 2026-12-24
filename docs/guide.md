@@ -6,7 +6,7 @@
 
 Depuis l’affiche, le nom de chaque ville mène à sa fiche dans le programme, sans ouvrir de formulaire. Les six liens sont construits à partir des étapes affichées.
 
-Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). La page la dessine localement à partir du programme public. Après le chargement des polices, le programme et le pass réutilisent la même affiche pour chaque ville pendant la visite. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
+Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchargez l’affiche de la ville au format PNG (1 080 × 1 350). Si le navigateur bloque la création du PNG, le lien public reste utilisable. Refermez puis rouvrez le panneau pour réessayer. La page la dessine localement à partir du programme public. Après le chargement des polices, le programme et le pass réutilisent la même affiche pour chaque ville pendant la visite. Elle indique que le tournoi est fictif et ne contient ni informations du formulaire ni temps de jeu.
 
 ![Les six affiches générées depuis le programme](screenshots/affiches.png)
 

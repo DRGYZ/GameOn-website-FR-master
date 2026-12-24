@@ -1495,6 +1495,7 @@ body:has(#reaction:disabled) #play-pass span:last-child { display: inline; }
 
 .stage-link { font-size: 14px; text-align: left; }
 .stage-link summary { cursor: pointer; font-weight: 700; padding-block: 6px; }
+.poster-notice:not(:empty) { margin-top: .75rem; line-height: 1.5; }
 .poster:not([hidden]) {
   display: flex;
   align-items: center;

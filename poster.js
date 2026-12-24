@@ -14,11 +14,28 @@
   const red = "#ce1028";
   const yellow = "#fde047";
 
+  // Canvas readback can be blocked or return the empty data URL.
+  // Never offer that value as a download or cache it for a later retry.
+  function encodePoster(canvas) {
+    try {
+      const png = canvas.toDataURL("image/png");
+      const prefix = "data:image/png;base64,";
+      return png.startsWith(prefix) && png.length > prefix.length ? png : null;
+    } catch {
+      return null;
+    }
+  }
+
   function createPoster() {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
-    const ctx = canvas.getContext("2d");
+    let ctx;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      return null;
+    }
     if (!ctx) return null;
     function rect(x, y, w, h, color) {
       ctx.fillStyle = color;
@@ -87,8 +104,8 @@
     text(format, 76, 1150, 52, ink);
     rect(24, 1218, 1032, 108, ink);
     text("ÉVÉNEMENT FICTIF / SANS VALEUR D’ENTRÉE", 76, 1290, 37, paper, true);
-    const image = canvas.toDataURL("image/png");
-    if (document.fonts?.status === "loaded" && image.startsWith("data:image/png")) {
+    const image = encodePoster(canvas);
+    if (image && document.fonts?.status === "loaded") {
       posters.set(card, image);
     }
     return image;
@@ -97,9 +114,14 @@
   for (const link of document.querySelectorAll(".poster")) {
     const details = link.closest("details");
     const field = details.querySelector("input");
+    const notice = document.createElement("p");
+    notice.className = "poster-notice";
+    notice.setAttribute("role", "status");
+    field.parentElement.append(notice);
     let waitingForFonts = false;
     function refresh() {
       link.hidden = true;
+      notice.textContent = "";
       if (!details.open || !field.value) return;
       const hash = new URL(field.value, location.href).hash;
       const card = document.getElementById(hash.slice(1));
@@ -107,7 +129,13 @@
       const filename = "gameon-" + card.id + ".png";
       if (link.download !== filename) {
         const image = poster(card);
-        if (!image) return;
+        if (!image) {
+          link.removeAttribute("download");
+          link.removeAttribute("href");
+          link.querySelector("img").removeAttribute("src");
+          notice.textContent = "Affiche indisponible. Copiez le lien ou rouvrez ce panneau pour réessayer.";
+          return;
+        }
         link.href = image;
         link.querySelector("img").src = image;
         link.download = filename;
@@ -170,18 +198,21 @@
     });
     rect(24, 1200, 1032, 126, yellow);
     text("LA PLUS PETITE MÉDIANE GAGNE", 76, 1278, 44, ink, true);
-    return canvas.toDataURL("image/png");
+    return encodePoster(canvas);
   }
 
   const save = document.querySelector("#save-duel");
   const board = document.querySelector("#duel-scores");
+  const warning = document.createElement("span");
+  warning.textContent = " Export PNG indisponible. Réessayez ou conservez les temps affichés.";
   save.hidden = false;
   save.addEventListener("click", () => {
     if (board.hidden) return;
     const scores = Array.from(board.querySelectorAll("td"), cell => Number(cell.textContent));
     const image = duelPoster(scores);
-    if (!image?.startsWith("data:image/png")) {
-      document.querySelector("#reaction-status").textContent = "Export indisponible. Les temps restent affichés.";
+    warning.remove();
+    if (!image) {
+      document.querySelector("#reaction-status").append(warning);
       return;
     }
     const link = document.createElement("a");

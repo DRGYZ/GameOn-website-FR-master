@@ -234,6 +234,27 @@ async function check(page) {
     assert.equal(require('node:fs').readFileSync(await download.path()).toString('base64'),
       (await poster.getAttribute('href')).split(',')[1])
   }
+  // A blocked or empty PNG must never leave the old city downloadable.
+  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => {
+    window.encode = HTMLCanvasElement.prototype.toDataURL
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:,'
+  })
+  await page.locator('#tour-city').selectOption('Portland')
+  assert(await poster.isHidden())
+  assert.equal(await poster.getAttribute('href'), null)
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-portland')
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toDataURL = () => { throw new DOMException('Denied', 'SecurityError') }
+  })
+  await page.locator('#tour-city').selectOption('Chicago')
+  await page.getByText(/Affiche indisponible/).waitFor()
+  assert.equal(await publicLink.inputValue(), origin + '/#etape-chicago')
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toDataURL = window.encode })
+  await page.locator('#tour-share summary').click()
+  await page.locator('#tour-share summary').click()
+  await page.locator('#tour-share .poster[download="gameon-etape-chicago.png"]').waitFor()
+  assert.equal(await page.getByText(/Affiche indisponible/).count(), 0)
   // Each public city should be encoded at most once after fonts settle.
   await page.evaluate(() => document.fonts.ready)
   const encodes = await page.evaluate(() => {
@@ -409,6 +430,15 @@ async function check(page) {
   assert(await page.locator('#median-help').isVisible())
   const save = page.locator('#save-duel')
   assert(await save.isVisible())
+  const outcome = await page.locator('#reaction-status').innerText()
+  await save.evaluate(button => {
+    const original = HTMLCanvasElement.prototype.toDataURL
+    HTMLCanvasElement.prototype.toDataURL = () => { throw new DOMException('Denied', 'SecurityError') }
+    try { button.click() } finally { HTMLCanvasElement.prototype.toDataURL = original }
+  })
+  assert((await page.locator('#reaction-status').innerText()).startsWith(outcome))
+  await page.getByText(/Export PNG indisponible/).last().waitFor()
+  assert.deepEqual(await scoreboard.locator('tfoot td').allTextContents(), medians)
   if (engine === 'chromium') {
     const pending = page.waitForEvent('download')
     const drawn = await save.evaluate(button => {
@@ -429,6 +459,7 @@ async function check(page) {
       bars.map(bar => bar.elapsed + ' ms').sort())
     const file = await pending
     assert.equal(file.suggestedFilename(), 'gameon-duel.png')
+    assert.equal(await page.locator('#reaction-status').innerText(), outcome)
     const png = require('node:fs').readFileSync(await file.path())
     assert.equal(png.toString('ascii', 1, 4), 'PNG')
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
