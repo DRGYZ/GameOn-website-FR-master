@@ -10,7 +10,7 @@ Dans « Partager une étape sans créer de pass » ou depuis le pass, téléchar
 
 ![Les six affiches générées depuis le programme](screenshots/affiches.png)
 
-Pour partager une ville sans remplir le formulaire, ouvrez « Partager une étape sans créer de pass » sous le programme. Vérifiez les dates, la salle et le format avant de copier le lien. Si vous ouvrez un autre lien d’étape dans le même onglet, la ville et le récapitulatif suivent la nouvelle destination. Le choix du pass reste indépendant.
+Pour partager une ville sans remplir le formulaire, ouvrez « Partager une étape sans créer de pass » sous le programme. Vérifiez les dates, la salle et le format avant de copier le lien. Si vous ouvrez un autre lien d’étape dans le même onglet, la ville et le récapitulatif suivent la nouvelle destination. « Créer mon pass démo » dans ce panneau reprend la ville affichée. Modifier le pass laisse le lien et l’affiche intacts. Le bouton de l’en-tête conserve la destination du lien d’origine.
 
 Un lien d’étape inconnu propose de revenir aux six villes. Le formulaire s’ouvre sans ville cochée et la zone de partage attend un choix explicite.
 

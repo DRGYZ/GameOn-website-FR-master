@@ -12,9 +12,13 @@
   const stageUrl = document.querySelector("#stage-url");
   const tourCity = document.querySelector("#tour-city");
   const tourUrl = document.querySelector("#tour-url");
+  const tourPass = document.querySelector("#tour-pass");
 
   function updateTourLink() {
     const stop = tourStops.get(tourCity.value);
+    tourPass.hidden = !stop;
+    tourPass.dataset.location = tourCity.value;
+    tourPass.textContent = stop ? "Créer mon pass démo · " + tourCity.value : "";
     if (!stop) {
       tourUrl.value = "";
       tourUrl.dispatchEvent(new Event("change"));
