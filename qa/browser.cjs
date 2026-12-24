@@ -124,6 +124,26 @@ async function enableOfflineSound(page, sound) {
 }
 
 async function check(page) {
+  await checkStartup(page)
+  const questions = page.locator('#nav-links [href="#questions"]')
+  await checkFeatureRecovery(page, questions)
+  const publicLink = page.locator('#tour-url')
+  const poster = page.locator('#tour-share .poster')
+  await checkProgramme(page, { questions, publicLink, poster })
+  const play = page.locator('#reaction')
+  await checkDuel(page, play)
+  const submit = page.locator('input[type=submit]')
+  const showArcade = page.locator('#show-arcade')
+  const ticketArcade = page.locator('#ticket-arcade')
+  const url = page.locator('#stage-url')
+  const pass = { play, submit, showArcade, ticketArcade, url }
+  await checkPassEditing(page, pass)
+  await checkPassChallenge(page, pass)
+  await checkPassPrivacy(page, publicLink)
+  await checkSharedStages(page, { publicLink, poster, submit, url })
+}
+
+async function checkStartup(page) {
   if (page.viewportSize().width === 320) await checkPosterFonts(page)
   let requests = 0
   const intercept = route => ++requests < 3 ? route.fulfill({ status: 503 }) : route.fallback()
@@ -167,7 +187,9 @@ async function check(page) {
   await page.locator('.btn-signup:enabled').waitFor()
   assert(await page.locator('#nav-links a:focus').isVisible())
   assert.match(await page.locator('#signup-demo').innerText(), /sans envoi/)
+}
 
+async function checkFeatureRecovery(page, questions) {
   await page.route('**/modal.js', route => route.fulfill({ status: 503 }))
   await page.goto(origin + '/?direct#etape-boston')
   assert.equal(await page.locator('#nav-links [aria-current=location]').getAttribute('href'), '#evenement')
@@ -183,7 +205,7 @@ async function check(page) {
   assert(await page.locator('#tour-share .copy-stage').isVisible())
   assert(await page.locator('#tour-pass').isHidden())
   await page.locator('#tour-share .poster[download="gameon-etape-boston.png"]').waitFor()
-  const questions = page.locator('#nav-links [href="#questions"]')
+
   if (await questions.isHidden()) await page.locator('.topnav .icon').click()
   await questions.click()
   assert(page.url().endsWith('#questions'))
@@ -266,6 +288,9 @@ async function check(page) {
   await page.locator('#reaction:focus').waitFor()
   assert(await signup.evaluate(el => el.isConnected))
   assert.match(await page.locator('#reaction-status').innerText(), /première manche/)
+}
+
+async function checkProgramme(page, { questions, publicLink, poster }) {
   // Check real navigation timing before installing the reaction game's fake clock.
   await checkProgrammeHistory(page)
   await page.goto(origin + '/?source=test')
@@ -278,7 +303,7 @@ async function check(page) {
   await page.keyboard.press('Enter')
   await page.locator('main:focus').waitFor()
   await page.locator('#tour-share summary').click()
-  const publicLink = page.locator('#tour-url')
+
   assert.equal(await publicLink.inputValue(), origin + '/#etape-new-york')
   await page.locator('#tour-city').selectOption('Boston')
   assert.equal(await publicLink.inputValue(), origin + '/#etape-boston')
@@ -302,7 +327,7 @@ async function check(page) {
   await page.getByText('Lien copié.').waitFor()
   assert(await page.locator('dialog').isHidden())
   assert.match(await page.locator('#tour-summary').innerText(), /Boston.*Seaport/)
-  const poster = page.locator('#tour-share .poster')
+
   await poster.waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert(await page.locator('.hero-headline').evaluate(title =>
@@ -406,7 +431,9 @@ async function check(page) {
   assert(await page.locator('#arcade').isHidden())
   await page.emulateMedia({ media: 'screen' })
   assert(await page.locator('#print-tour').isVisible())
-  const play = page.locator('#reaction')
+}
+
+async function checkDuel(page, play) {
   const sound = page.locator('#reaction-sound')
   assert.equal(await sound.isVisible(), await page.evaluate(() => Boolean(window.AudioContext)))
   assert(!(await sound.isChecked()))
@@ -589,6 +616,9 @@ async function check(page) {
     assert.deepEqual(await marked.allTextContents(), [median])
   }
   assert.equal(await play.getAttribute('data-result'), 'J1 ' + medians[0] + ' ms · J2 ' + medians[1] + ' ms')
+}
+
+async function checkPassEditing(page, { play, submit, showArcade, ticketArcade, url }) {
   await page.locator('.stop-card[data-location="New York"]').click()
   assert.deepEqual(await page.locator('.city-option small').allTextContents(),
     await page.locator('.stop-card').evaluateAll(cards => cards.map(card =>
@@ -604,7 +634,7 @@ async function check(page) {
   await page.locator('#location1').press('ArrowRight')
   assert.match(await page.locator('#stop-summary').innerText(), /San Francisco.*Fort Mason.*Tournoi en duo/)
   await page.locator('#location2').press('ArrowLeft')
-  const submit = page.locator('input[type=submit]')
+
   await submit.click()
   assert(await page.locator('#first').evaluate(el => el.matches(':focus')))
   assert.equal(await page.locator('.issue-links button').count(), 6)
@@ -641,8 +671,8 @@ async function check(page) {
   assert.match(await page.locator('#ticket-venue').innerText(), /Pier 57/)
   assert.equal(await page.locator('#dialog-title').innerText(), 'Pass · New York')
   assert(await page.getByRole('button', { name: 'Effacer le pass et fermer' }).isVisible())
-  const showArcade = page.locator('#show-arcade')
-  const ticketArcade = page.locator('#ticket-arcade')
+
+
   assert(!(await showArcade.isChecked()))
   assert(await ticketArcade.isHidden())
   await showArcade.check()
@@ -661,7 +691,7 @@ async function check(page) {
   assert.match(await page.locator('#ticket-venue').innerText(), /Seaport/)
   assert.match(await page.locator('#ticket-stage').innerText(), /05.*2026/)
   await page.locator('.success-message .stage-link summary').click()
-  const url = page.locator('#stage-url')
+
   const ticketPoster = page.locator('.success-message .poster')
   await ticketPoster.waitFor()
   assert.equal(await ticketPoster.getAttribute('download'), 'gameon-etape-boston.png')
@@ -748,7 +778,9 @@ async function check(page) {
   assert(await ticketArcade.isHidden())
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#ticket-name').textContent)
+}
 
+async function checkPassChallenge(page, { play, submit, showArcade, ticketArcade, url }) {
   await page.locator('#clear-times').press('Enter')
   await page.locator('#reaction:focus').waitFor()
   assert.equal(await play.getAttribute('data-result'), null)
@@ -868,7 +900,9 @@ async function check(page) {
   assert.equal(await page.locator('#email').inputValue(), '')
   assert.equal(await url.inputValue(), '')
   assert(!await page.locator('#checkbox1').isChecked())
+}
 
+async function checkPassPrivacy(page, publicLink) {
   // History traversal can restore input values after a fresh document loads.
   await page.locator('.stop-card').first().click()
   await page.locator('#email').fill('history@example.org')
@@ -912,6 +946,9 @@ async function check(page) {
   await page.locator('dialog[open]').waitFor()
   assert.equal(await page.locator('[name=location]:checked').inputValue(), 'Boston')
   await page.keyboard.press('Escape')
+}
+
+async function checkSharedStages(page, { publicLink, poster, submit, url }) {
   await page.goto(origin + '/#etape-new%2Dyork')
   await page.waitForFunction(() => document.querySelector('#tour-city').value === 'New York')
   assert(await page.locator('#stage-notice').isHidden())
