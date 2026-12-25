@@ -6,150 +6,31 @@ const ticketName = document.querySelector("#ticket-name");
 const ticketCity = document.querySelector("#ticket-city");
 const ticketQty = document.querySelector("#ticket-qty");
 
-function syncNavigation() {
-  // Use the browser's decoded target, just like the city chooser and pass.
-  const tourStop = document.querySelector(".stop-card:target");
-  const missing = location.hash.startsWith("#etape-") && !tourStop;
-  const notice = document.querySelector("#stage-notice");
-  notice.hidden = !missing;
-  if (missing && !dialog.open) notice.scrollIntoView({ block: "nearest" });
-  const section = tourStop ? "#evenement" : location.hash || "#top";
-  const signup = document.querySelector(".btn-signup");
-  const city = tourStop?.querySelector(".stop-card__city").textContent;
-  signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
-  for (const link of document.querySelectorAll("#nav-links a")) {
-    const current = link.hash === section;
-    link.classList.toggle("active", current);
-    if (current) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  }
-}
-window.addEventListener("hashchange", syncNavigation);
-syncNavigation();
-
 const { first, last, email, birthdate, quantity } = form.elements;
-// The visible tour cards supply the same choices, dates and formats everywhere.
-const edition = document.querySelector("#edition").dateTime;
 const venues = new Map();
 const options = document.querySelector(".city-radios");
 const template = document.querySelector("#city-template");
-document.querySelectorAll(".stop-card").forEach((card, index) => {
-  const city = card.querySelector(".stop-card__city").textContent.trim();
+for (const [city, stop] of tourStops) {
   const option = template.content.cloneNode(true);
   const radio = option.querySelector("input");
   const label = option.querySelector("label");
-  radio.id = label.htmlFor = `location${index + 1}`;
-  radio.value = label.textContent = city;
+  radio.id = label.htmlFor = `location${venues.size + 1}`;
+  const dates = document.createElement("small");
+  dates.textContent = stop.venue.split(" · ")[0];
+  const name = document.createElement("span");
+  name.textContent = city;
+  label.append(name, dates);
+  radio.value = city;
   options.append(option);
-  card.dataset.location = city;
-  venues.set(city, {
-    radio,
-    anchor: card.id,
-    venue: card.querySelector(".stop-card__meta").textContent,
-    format: card.querySelector(".stop-card__meta:last-child").textContent,
-    stage: card.querySelector(".stop-card__top span").textContent,
-  });
-});
-// These are ordinary section links. Inspect a stop before opening the form.
-const cities = document.querySelector(".hero-stage__cities");
-for (const [city, stop] of venues) {
-  const link = document.createElement("a");
-  link.href = "#" + stop.anchor;
-  link.textContent = city;
-  cities.append(link);
+  venues.set(city, { ...stop, radio });
 }
-cities.hidden = false;
-document.querySelector(".hero-stage__caption-title").textContent = "Voir une étape";
 const locations = form.elements.namedItem("location");
 const summary = document.querySelector("#stop-summary");
 const ticketVenue = document.querySelector("#ticket-venue");
 const ticketStage = document.querySelector("#ticket-stage");
 const stageUrl = document.querySelector("#stage-url");
-const tourCity = document.querySelector("#tour-city");
-const tourUrl = document.querySelector("#tour-url");
-
-function stageLink(stop) {
-  const link = new URL(location.href);
-  link.search = "";
-  link.hash = stop.anchor;
-  // Do not share the local folder name when opening index.html directly.
-  return link.protocol === "file:" ? "index.html" + link.hash : link.href;
-}
-
-function updateTourLink() {
-  const stop = venues.get(tourCity.value);
-  if (!stop) {
-    tourUrl.value = "";
-    tourUrl.dispatchEvent(new Event("change"));
-    document.getElementById("tour-summary").textContent = "Sélectionnez une ville pour obtenir son lien.";
-    return;
-  }
-  tourUrl.value = stageLink(stop);
-  tourUrl.dispatchEvent(new Event("change"));
-  document.getElementById("tour-summary").textContent = stageSummary(tourCity.value, stop);
-}
-for (const city of venues.keys()) {
-  tourCity.add(new Option(city, city));
-}
-// Following a stage link can reuse the current document. Keep the public
-// link in sync without changing the private form or its selected city.
-const tourShare = document.querySelector("#tour-share");
-tourShare.hidden = false;
-function syncTourCity(saved) {
-  const target = document.querySelector(".stop-card:target");
-  const city = saved?.stage && [...venues.keys()].find(name => venues.get(name).anchor === saved.stage);
-  if (city) {
-    tourCity.value = city;
-    tourShare.open = saved.open === true;
-  } else if (target) tourCity.value = target.dataset.location;
-  else if (location.hash.startsWith("#etape-")) tourCity.selectedIndex = -1;
-  updateTourLink();
-}
-// A queued toggle from the page we just left can arrive before hashchange.
-// Restore the panel during traversal so it cannot overwrite the next entry.
-window.addEventListener("popstate", event => {
-  if (event.state?.programme) syncTourCity(event.state.programme);
-});
-window.addEventListener("hashchange", () => syncTourCity(history.state?.programme));
-tourCity.addEventListener("change", updateTourLink);
-
-// Only the public programme belongs to this history entry. The chosen city
-// in a private pass can differ, and must never populate the sharing field.
-function rememberProgramme() {
-  const programme = { stage: venues.get(tourCity.value)?.anchor, open: tourShare.open };
-  try {
-    history.replaceState({ ...history.state, programme }, "");
-  } catch {
-    // The public link still works when an embedded page limits history.
-  }
-}
-tourCity.addEventListener("change", rememberProgramme);
-tourShare.addEventListener("toggle", rememberProgramme);
-const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
-syncTourCity(reloaded ? null : history.state?.programme);
-if (reloaded && history.state?.programme) rememberProgramme();
-
-for (const field of [stageUrl, tourUrl]) {
-  const selectLink = () => {
-    field.focus();
-    // WebKit can move the caret after the click handler returns.
-    requestAnimationFrame(() => {
-      if (document.activeElement === field) field.select();
-    });
-  };
-  field.addEventListener("focus", selectLink);
-  field.addEventListener("click", selectLink);
-}
 const ticketFormat = document.querySelector("#ticket-format");
-const printTour = document.querySelector("#print-tour");
-printTour.hidden = false;
-for (const button of [printTour, document.querySelector("#print-pass")]) {
-  button.addEventListener("click", () => window.print());
-}
-
-function stageSummary(city, stop) {
-  return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
-}
+document.querySelector("#print-pass").addEventListener("click", () => window.print());
 
 const dialogTitle = dialog.querySelector("#dialog-title");
 const formTitle = dialogTitle.textContent;
@@ -167,14 +48,52 @@ function updateVenue() {
   const stop = venues.get(locations.value);
   summary.textContent = stop
     ? stageSummary(locations.value, stop)
-    : "Choisissez une ville pour voir les dates et le lieu.";
+    : "Choisissez une ville pour voir la salle et le format.";
 }
 
 for (const radio of locations) radio.addEventListener("change", updateVenue);
-document.querySelector("#edit-pass").addEventListener("click", () => {
+const editPass = document.querySelector("#edit-pass");
+const cancelEdit = document.querySelector("#cancel-edit");
+const submit = form.querySelector("[type=submit]");
+const initialSubmit = submit.value;
+let previousPass;
+
+// Keep a snapshot only while editing. Never put form values into markup,
+// browser history, or a link. The confirmed ticket stays intact until save.
+function finishEditing() {
+  previousPass = undefined;
+  cancelEdit.hidden = true;
+  submit.value = initialSubmit;
+}
+
+editPass.addEventListener("click", () => {
+  previousPass = {
+    values: [first, last, email, birthdate, quantity].map(input => [input, input.value]),
+    city: locations.value,
+    accepted: terms.checked,
+    reminder: reminder.checked,
+  };
   showPass(false);
+  dialogTitle.textContent = "Modifier mon pass";
+  dismiss.setAttribute("aria-label", "Effacer le pass et fermer");
+  submit.value = "Mettre à jour le pass";
+  cancelEdit.hidden = false;
   form.querySelector(":checked[name=location]").focus();
 });
+
+function discardEdits() {
+  if (!previousPass) return;
+  for (const [input, value] of previousPass.values) input.value = value;
+  locations.value = previousPass.city;
+  terms.checked = previousPass.accepted;
+  reminder.checked = previousPass.reminder;
+  finishEditing();
+  clearValidationErrors();
+  updateVenue();
+  showPass(true);
+  editPass.focus();
+}
+cancelEdit.addEventListener("click", discardEdits);
 
 const terms = document.querySelector("#checkbox1");
 const reminder = document.querySelector("#checkbox2");
@@ -280,6 +199,7 @@ for (const field of fields) {
   error.className = "field-error";
   error.hidden = true;
   if (firstControl === terms) firstControl.closest(".check-row").after(error);
+  else if (firstControl.name === "location") options.before(error);
   else firstControl.closest(".formData").append(error);
   field.message = error;
   for (const control of field.controls) {
@@ -307,7 +227,7 @@ function validateField({ controls, error, message }) {
   return !text;
 }
 
-document.querySelector("#fill-example").addEventListener("click", () => {
+function fillExample() {
   const example = [
     [first, "Camille"], [last, "Laurent"], [email, "camille.laurent@example.org"],
     [birthdate, "2000-01-01"], [quantity, "0"],
@@ -320,8 +240,29 @@ document.querySelector("#fill-example").addEventListener("click", () => {
     updateIssues();
   }
   const invalid = fields.find(field => field.error());
-  (invalid?.controls[0] ?? form.querySelector("[type=submit]")).focus();
-});
+  if (invalid) focusField(invalid.controls[0]);
+  else form.querySelector("[type=submit]").focus();
+}
+
+document.querySelector("#fill-example").addEventListener("click", fillExample);
+
+// Focusing the input alone can strand its label or error just outside
+// the scrollable dialog, particularly when the keyboard reduces its height.
+function focusField(input) {
+  input.focus({ preventScroll: true });
+  const group = input.closest(".formData");
+  const body = dialog.querySelector(".dialog-body");
+  const bounds = body.getBoundingClientRect();
+  const field = group.getBoundingClientRect();
+  const control = input.closest(".city-option, .check-row") || input;
+  if (field.top < bounds.top + 6 || field.bottom > bounds.bottom - 6) {
+    body.scrollTop += field.top - bounds.top - 8;
+    // At very large text sizes the prompt itself can exceed the viewport.
+    if (control.getBoundingClientRect().bottom > bounds.bottom) {
+      control.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+}
 
 function updateIssues() {
   const invalid = fields.filter(({ message }) => !message.hidden);
@@ -338,7 +279,7 @@ function updateIssues() {
       first: "Prénom", last: "Nom", email: "E-mail", birthdate: "Naissance",
       quantity: "Tournois", location1: "Ville", checkbox1: "Pass démo",
     })[input.id];
-    button.addEventListener("click", () => input.focus());
+    button.addEventListener("click", () => focusField(input));
     return button;
   });
   issues.querySelector(".issue-links").replaceChildren(...buttons);
@@ -361,7 +302,7 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     // A previous close event may still be queued when another stop opens.
     clearPass();
     // An explicit tour card always takes precedence over a shared destination.
-    const linked = document.querySelector(".stop-card:target");
+    const linked = linkedTourStop();
     const stop = venues.get(button.dataset.location ?? linked?.dataset.location);
     if (stop) stop.radio.checked = true;
     updateVenue();
@@ -370,8 +311,11 @@ document.querySelectorAll(".modal-btn").forEach((button) => {
     // WebKit does not always focus a clicked button. Give the native
     // dialog a reliable return target before moving focus inside it.
     button.focus({ preventScroll: true });
+    const example = button.id === "try-pass";
+    if (example) dialogTitle.textContent = "Essai avec un profil fictif";
     dialog.showModal();
     dialog.querySelector(".dialog-body").scrollTop = 0;
+    if (example) fillExample();
   });
 });
 
@@ -386,7 +330,7 @@ dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
   // Only an untouched form is safe to dismiss from the backdrop.
   // Completed passes also remain editable until explicitly closed.
-  if (formBody.hidden || locations.value || terms.checked || reminder.checked ||
+  if (previousPass || formBody.hidden || locations.value || terms.checked || reminder.checked ||
       [first, last, email, birthdate, quantity].some(input => input.value || input.validity.badInput)) return;
   dialog.close();
 });
@@ -422,7 +366,9 @@ const reaction = document.querySelector("#reaction");
 
 function syncResult() {
   const result = reaction.dataset.result || "";
-  if (result !== resultLabel.textContent) showArcade.checked = false;
+  const series = reaction.dataset.series || "";
+  if (!result || series !== resultLabel.dataset.series) showArcade.checked = false;
+  resultLabel.dataset.series = series;
   resultLabel.textContent = result;
   arcadeChoice.hidden = !result;
   updateArcadeRow();
@@ -447,7 +393,7 @@ playPass.addEventListener("click", () => {
   arcadePanel.append(arcade);
   arcadePanel.hidden = false;
   confirmation.hidden = true;
-  dialogTitle.textContent = "Défi réflexes";
+  dialogTitle.textContent = "Défi · 3 manches";
   dismiss.setAttribute("aria-label", "Retour au pass");
   dialog.querySelector(".dialog-body").scrollTop = 0;
   // The same recovery control works inside the pass. On success the
@@ -457,23 +403,43 @@ playPass.addEventListener("click", () => {
     retry.focus();
     retry.click();
   } else {
-    reaction.focus();
+    reaction.focus({ preventScroll: true });
+    // Position the signal and scores together before the first press.
+    // Focusing just the button can leave its lower edge against the dialog.
+    const consolePanel = reaction.closest(".warmup-console");
+    const body = dialog.querySelector(".dialog-body");
+    if (consolePanel.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom) {
+      consolePanel.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 });
 document.querySelector("#back-to-pass").addEventListener("click", returnToPass);
-dialog.addEventListener("cancel", event => {
-  if (arcadePanel.hidden) return;
+// A single Escape unwinds one layer. Handle keydown before native
+// dialog cancellation, which can become non-cancelable after repeats.
+function leavePassPanel(event) {
+  if (arcadePanel.hidden && !previousPass) return;
   event.preventDefault();
-  returnToPass();
+  if (previousPass) discardEdits();
+  else returnToPass();
+}
+
+dialog.addEventListener("keydown", event => {
+  // Keep the first Escape with an active game or text composition.
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+  if (event.repeat) return event.preventDefault();
+  leavePassPanel(event);
 });
+dialog.addEventListener("cancel", leavePassPanel);
 
 function clearPass() {
+  finishEditing();
   restoreConsole();
   showArcade.checked = false;
   resultLabel.textContent = "";
   arcadeChoice.hidden = true;
   updateArcadeRow();
   form.reset();
+  document.querySelector("#ticket-skyline").replaceChildren();
   stageUrl.value = "";
   stageUrl.closest("details").open = false;
   hideName.checked = false;
@@ -504,10 +470,11 @@ form.addEventListener("submit", (event) => {
   const invalid = fields.filter((field) => !validateField(field));
   updateIssues();
   if (invalid.length) {
-    invalid[0].controls[0].focus();
+    focusField(invalid[0].controls[0]);
     return;
   }
 
+  finishEditing();
   updatePrivacy();
   if (ticketCity) {
     ticketCity.textContent = locations.value;
@@ -519,6 +486,9 @@ form.addEventListener("submit", (event) => {
   const stop = venues.get(locations.value);
   stageUrl.value = stageLink(stop);
   stageUrl.dispatchEvent(new Event("change"));
+  // Stamp only the confirmed city. Cancelling an edit keeps the old pass.
+  const skyline = document.getElementById(stop.anchor).querySelector(".stop-card__heading svg");
+  document.querySelector("#ticket-skyline").replaceChildren(skyline.cloneNode(true));
   ticketVenue.textContent = stop.venue;
   ticketStage.textContent = stop.stage + " · " + edition;
   ticketFormat.textContent = stop.format;
@@ -534,5 +504,5 @@ for (const trigger of document.querySelectorAll(".modal-btn")) trigger.disabled 
 // A shared stage can receive the browser's fragment scroll while its button
 // is still disabled. Restore keyboard access without taking focus from a visitor.
 if (document.activeElement === document.body) {
-  document.querySelector(".stop-card:target")?.focus({ preventScroll: true });
+  linkedTourStop()?.focus({ preventScroll: true });
 }

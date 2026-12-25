@@ -36,7 +36,6 @@
       unavailable();
     }
   });
-  window.addEventListener("pagehide", disableSound);
 
   function beep() {
     if (!audio) return;
@@ -67,22 +66,43 @@
     scores.hidden = show;
   }
 
+  function markRound(cell, elapsed, slowest, median) {
+    cell.style.setProperty("--elapsed", (100 * elapsed / slowest) + "%");
+    if (median) {
+      cell.dataset.median = "true";
+      cell.setAttribute("aria-describedby", "median-cue");
+    } else {
+      delete cell.dataset.median;
+      cell.removeAttribute("aria-describedby");
+    }
+  }
+
+  function clearMark(cell) {
+    delete cell.dataset.median;
+    cell.removeAttribute("aria-describedby");
+    cell.style.removeProperty("--elapsed");
+  }
+
   function compareRounds(median) {
     const first = [...previousSeries.times, opponent];
     const second = [...times, median];
+    // One scale for all six rounds so lengths remain comparable across players.
+    const slowest = Math.max(1, ...first, ...second);
     scoreboard.querySelectorAll("td").forEach((cell, index) => {
       const player = index % 2 ? second : first;
       const round = Math.floor(index / 2);
       cell.textContent = String(player[round]);
       // Mark one observed round per player, even when times are tied.
-      cell.dataset.median = String(round === player.indexOf(player[3]));
+      markRound(cell, player[round], slowest, round === player.indexOf(player[3]));
     });
     showScoreboard(true);
   }
 
   const challengeLabel = duel.textContent;
+  let completedSeries = 0;
   let previousSeries;
   let previousMedian;
+  let completedSummary;
   let opponent;
   let bestMedian;
   const times = [];
@@ -113,15 +133,26 @@
   function recordTime(elapsed) {
     times.push(elapsed);
     clearTimes.hidden = false;
-    const score = document.createElement("li");
+    const score = scores.children[times.length - 1];
     score.textContent = elapsed + " ms";
-    scores.append(score);
+    score.removeAttribute("aria-hidden");
+    if (times.length === 3) {
+      const median = [...times].sort((a, b) => a - b)[1];
+      const slowest = Math.max(1, ...times);
+      const marked = times.indexOf(median);
+      times.forEach((time, index) => markRound(scores.children[index], time, slowest, index === marked));
+      return median;
+    }
   }
 
   function resetRounds() {
     delete button.dataset.result;
     times.length = 0;
-    scores.replaceChildren();
+    for (const score of scores.children) {
+      clearMark(score);
+      score.textContent = "";
+      score.setAttribute("aria-hidden", "true");
+    }
     showScoreboard(false);
     duel.hidden = true;
     duel.textContent = challengeLabel;
@@ -132,16 +163,21 @@
   clearTimes.addEventListener("click", () => {
     interrupt();
     resetRounds();
-    previousSeries = previousMedian = opponent = bestMedian = undefined;
+    completedSummary = previousSeries = previousMedian = opponent = bestMedian = undefined;
     best.hidden = target.hidden = clearTimes.hidden = true;
     best.textContent = target.textContent = "";
     scoreboard.querySelectorAll("td").forEach(cell => {
       cell.textContent = "";
-      delete cell.dataset.median;
+      clearMark(cell);
     });
     display("idle", "Jouer", "Temps effacés. Prêt pour la première manche ?");
     button.focus();
   });
+
+  function offerChallenge() {
+    duel.textContent = scoreboard.hidden ? challengeLabel : "Défier J2 sur sa médiane de " + previousMedian + " ms";
+    duel.hidden = false;
+  }
 
   function beginReplay(challenge) {
     previousSeries = { times: [...times], result: button.dataset.result, duel: !scoreboard.hidden };
@@ -162,18 +198,33 @@
       showScoreboard(previousSeries.duel);
       previousSeries = undefined;
       opponent = undefined;
-      duel.hidden = false;
+      offerChallenge();
       target.hidden = true;
-      display("idle", "Rejouer", message + " · Résultat précédent · " + button.dataset.result);
+      display("idle", "Rejouer", message + " · " + completedSummary);
       button.focus();
       return;
     }
     beginReplay(true);
-    target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
+    target.textContent = "Médiane de J1 · " + opponent + " ms";
     target.hidden = false;
-    display("idle", "J2 · Jouer", "Passez la main. La médiane la plus basse en trois manches gagne.");
+    display("idle", "J2 · Jouer", previousSeries.duel
+      ? "J2 devient J1. Passez la main pour trois nouvelles manches."
+      : "Passez la main. La médiane la plus basse en trois manches gagne.");
     button.focus();
   });
+
+  // With two rounds recorded, the last time can only move the
+  // median between those two bounds. A tie can still be decisive.
+  function lastRoundHint() {
+    const low = Math.min(...times);
+    const high = Math.max(...times);
+    if (high < opponent) return "Deux temps plus rapides. Terminez la série pour valider la victoire.";
+    if (low > opponent) return "J1 garde l’avantage. Terminez la série pour connaître l’écart.";
+    if (low === high) return "Deux temps identiques à la cible. Terminez la série pour valider l’égalité.";
+    if (low === opponent) return opponent + " ms ou moins pour égaliser.";
+    const win = "Moins de " + opponent + " ms pour gagner";
+    return high === opponent ? win + ", sinon égalité." : win + ". À " + opponent + " ms, égalité.";
+  }
 
   function duelResult(median) {
     const gap = Math.abs(opponent - median);
@@ -188,9 +239,11 @@
     }
     if (phase === "ready") {
       const elapsed = Math.round(pressedAt - start);
-      recordTime(elapsed);
-      if (times.length === 3) {
-        const median = [...times].sort((a, b) => a - b)[1];
+      const median = recordTime(elapsed);
+      if (median !== undefined) {
+        // Equal times can belong to different players. Cancelling a replay
+        // keeps the previous series and its pass preference intact.
+        button.dataset.series = String(++completedSeries);
         const improved = bestMedian !== undefined && median < bestMedian;
         bestMedian = Math.min(bestMedian ?? median, median);
         best.hidden = false;
@@ -203,15 +256,16 @@
           : "J1 " + opponent + " ms · J2 " + median + " ms";
         if (opponent != null) compareRounds(median);
         previousSeries = undefined;
-        duel.textContent = challengeLabel;
         previousMedian = median;
-        duel.hidden = false;
+        offerChallenge();
         target.hidden = true;
         const summary = improved ? result + " · Nouvelle meilleure série !" : result;
-        display("idle", "Rejouer", opponent == null ? summary : duelResult(median));
+        completedSummary = opponent == null ? summary : duelResult(median);
+        display("idle", "Rejouer", completedSummary);
         opponent = undefined;
       } else {
-        display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3");
+        const hint = opponent != null && times.length === 2 ? "\n" + lastRoundHint() : "";
+        display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3" + hint);
       }
       return;
     }
@@ -323,6 +377,12 @@
   }
   button.addEventListener("blur", interrupt);
   window.addEventListener("blur", interrupt);
+  // Print preview can suspend the game without a blur or visibility change.
+  window.addEventListener("beforeprint", interrupt);
+  window.addEventListener("pagehide", () => {
+    interrupt();
+    disableSound();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) interrupt();
   });

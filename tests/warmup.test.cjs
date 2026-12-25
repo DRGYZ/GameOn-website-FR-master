@@ -17,10 +17,27 @@ function game(AudioContext) {
   const clearTimes = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const duel = { hidden: true, addEventListener(key, fn) { this[key] = fn; } };
   const target = { hidden: true };
-  const cells = Array.from({ length: 8 }, () => ({ dataset: {} }));
+  function scoreCell() {
+    return {
+      dataset: {},
+      setAttribute(name, value) { this[name] = value; },
+      removeAttribute(name) { delete this[name]; },
+      style: {
+        setProperty(name, value) { this[name] = value; },
+        removeProperty(name) { delete this[name]; },
+      },
+    };
+  }
+  const cells = Array.from({ length: 8 }, scoreCell);
   const scoreboard = { hidden: true, querySelectorAll: () => cells };
   const elements = { "#clear-times": clearTimes, "#duel-scores": scoreboard, "#duel": duel, "#duel-target": target, "#reaction-sound": sound, "#sound-status": soundStatus, "#reaction-best": best, "#reaction": button, "#reaction-status": status,
-    "#reaction-scores": { append: item => scores.push(item.textContent), replaceChildren: () => scores.length = 0 } };
+    "#reaction-scores": { children: Array.from({ length: 3 }, (_, index) => ({
+      ...scoreCell(),
+      set textContent(value) {
+        if (value) scores[index] = value;
+        else scores.splice(index);
+      },
+    })) } };
   let now = 0;
   let signal;
   let frame;
@@ -42,7 +59,8 @@ function game(AudioContext) {
     requestAnimationFrame: fn => { frame = fn; return 1; },
     cancelAnimationFrame: () => { frame = null; },
   });
-  return { clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
+  return { rounds: elements["#reaction-scores"].children, marked: () => elements["#reaction-scores"].children.map(s => s.dataset.median === "true"),
+    clearTimes, scoreboard, cells, duel, target, events, sound, soundStatus, button, status, best, scores, advance(ms) { now += ms; }, expire: () => signal(), paint, go, run(ms) {
     events.click();
     go();
     now += ms;
@@ -349,6 +367,25 @@ test("cancelling a partial challenge restores the entire prior series and its pa
   assert.deepEqual(scores, []);
 });
 
+test("a rematch explains the role switch and cancellation restores the exact outcome once", () => {
+  const { run, duel, status } = game();
+  [210, 230, 240].forEach(run);
+  duel.click();
+  [330, 300, 290].forEach(run);
+  const win = status.textContent;
+  assert.match(win, /J1 gagne de 70 ms/);
+  assert.match(duel.textContent, /J2.*300 ms/);
+  duel.click();
+  assert.match(status.textContent, /J2 devient J1/);
+  run(222);
+  duel.click();
+  assert.equal(status.textContent, "Défi annulé · " + win);
+  run(100);
+  duel.click();
+  assert.equal(status.textContent, "Reprise annulée · " + win);
+  assert.match(duel.textContent, /J2.*300 ms/);
+});
+
 test("a finished duel shows both series in playing order and survives a cancelled rematch", () => {
   const { run, duel, cells, scoreboard } = game();
   [310, 260, 320].forEach(run);
@@ -414,6 +451,24 @@ test("clear times cancels a queued rematch and removes both players from the nex
   assert.match(best.textContent, /350 ms/);
 });
 
+test("printing or leaving the page discards a pending signal but keeps completed rounds", () => {
+  for (const event of ["window-beforeprint", "window-pagehide"]) {
+    const { run, events, button, scores, expire, paint, go } = game();
+    run(217);
+    events.click();
+    expire();
+    events[event]();
+    paint();
+    assert.equal(button.dataset.phase, "idle");
+    events.click();
+    go();
+    events[event]();
+    assert.equal(button.dataset.phase, "idle");
+    run(236);
+    assert.deepEqual(scores, ["217 ms", "236 ms"]);
+  }
+});
+
 test("Escape interrupts a signal without throwing away completed rounds or accepting a held pointer", () => {
   const { events, button, run, scores, go } = game();
   run(222);
@@ -436,9 +491,56 @@ test("the marked rounds explain a median win even when the other player is faste
   duel.click();
   [245, 245, 300].forEach(run);
   assert.match(status.textContent, /J2 gagne de 85 ms/);
+  assert.equal(cells[4].style["--elapsed"], "100%");
+  assert.equal(cells[7].style["--elapsed"], cells[1].style["--elapsed"]);
+  assert.equal(parseFloat(cells[0].style["--elapsed"]), 10400 / 340);
   const marked = cells.filter(cell => cell.dataset.median === "true");
   assert.deepEqual(marked, [cells[1], cells[2]]);
   assert.deepEqual(marked.map(cell => cell.textContent), ["245", "330"]);
   clearTimes.click();
   assert(cells.every(cell => cell.dataset.median === undefined));
+  assert(cells.every(cell => cell.style["--elapsed"] === undefined));
+});
+
+test("a tied solo median marks one round and a new identical series has its own identity", () => {
+  const { run, button, marked, clearTimes } = game();
+  [450, 204, 204].forEach(run);
+  assert.deepEqual(marked(), [false, true, false]);
+  const first = button.dataset.series;
+  [204, 450, 204].forEach(run);
+  assert.notEqual(button.dataset.series, first);
+  assert.deepEqual(marked(), [true, false, false]);
+  clearTimes.click();
+  assert.deepEqual(marked(), [false, false, false]);
+});
+
+test("solo bars share a scale and a replay removes the median description", () => {
+  const match = game();
+  [100, 400, 200].forEach(match.run);
+  assert.deepEqual(match.rounds.map(cell => cell.style["--elapsed"]), ["25%", "100%", "50%"]);
+  assert.deepEqual(match.rounds.map(cell => cell["aria-describedby"]), [undefined, undefined, "median-cue"]);
+  match.events.click();
+  assert(match.rounds.every(cell => !cell.style["--elapsed"] && !cell["aria-describedby"]));
+});
+
+test("the last round hint distinguishes a possible win from a possible tie", () => {
+  for (const [first, second, hint] of [
+    [180, 190, /valider la victoire/],
+    [210, 220, /J1 garde/],
+    [200, 200, /valider l’égalité/],
+    [210, 200, /200 ms ou moins pour égaliser/],
+    [200, 190, /Moins de 200 ms pour gagner, sinon égalité/],
+    [210, 190, /Moins de 200 ms pour gagner. À 200 ms, égalité/],
+  ]) {
+    const { run, duel, status, button } = game();
+    [190, 210, 200].forEach(run);
+    duel.click();
+    run(first);
+    run(second);
+    assert.match(status.textContent, hint);
+    assert.equal(button.dataset.result, undefined);
+    run(200);
+    assert.match(status.textContent, first < 200 && second < 200 ? /J2 gagne/ :
+      first > 200 && second > 200 ? /J1 gagne/ : /Égalité/);
+  }
 });

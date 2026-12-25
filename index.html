@@ -5,10 +5,9 @@
     <title>GameOn · Marathon national de jeux vidéo</title>
     <meta name="description" content="Découvrez les six étapes fictives du marathon GameOn, testez vos réflexes puis créez et imprimez un pass joueur de démonstration." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="Logo.png" type="image/png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="modal.css" />
-    <script defer src="poster.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#top">Aller au contenu</a>
@@ -44,7 +43,8 @@
           </button>
 
           <div id="nav-links">
-            <a href="#top" class="active"><span>Accueil</span></a>
+            <a href="#top"><span>Accueil</span></a>
+            <a href="#arcade"><span>Défi réflexes</span></a>
             <a href="#evenement"><span>Les 6 tournois</span></a>
             <a href="#format"><span>Comment participer</span></a>
             <a href="#questions"><span>Questions fréquentes</span></a>
@@ -139,7 +139,13 @@
           <p id="reaction-status" role="status">Prêt pour la première manche ?</p>
           <p id="reaction-best" hidden></p>
           <p id="duel-target" hidden></p>
-          <ol id="reaction-scores" aria-label="Temps par manche"></ol>
+          <span id="median-cue" hidden>Manche retenue pour la médiane</span>
+          <ol id="reaction-scores" aria-label="Temps par manche">
+            <li aria-hidden="true"></li>
+            <li aria-hidden="true"></li>
+            <li aria-hidden="true"></li>
+          </ol>
+          <p id="solo-help">Plus la barre est courte, plus la réaction est rapide. Le temps souligné est la médiane, celui du milieu après classement.</p>
           <table id="duel-scores" aria-describedby="median-help" hidden>
             <caption>Temps du duel en millisecondes</caption>
             <thead>
@@ -154,7 +160,8 @@
               <tr><th scope="row">Médiane</th><td></td><td></td></tr>
             </tfoot>
           </table>
-          <p id="median-help">Le temps souligné est celui du milieu une fois les trois temps classés. La plus petite médiane gagne.</p>
+          <p id="median-help">Plus la barre est courte, plus la réaction est rapide. Le temps souligné est celui du milieu après classement. La plus petite médiane gagne.</p>
+          <button type="button" id="save-score" hidden><span>Série en PNG ↓</span><span>Duel en PNG ↓</span></button>
           <button type="button" id="duel" hidden>Défier un ami sur cet écran</button>
           <button type="button" id="clear-times" hidden>Effacer tous les temps</button>
         </div>
@@ -185,7 +192,13 @@
                   <span>NYC · ÉTAPE 01</span>
                   <span class="stop-card__slots">18 places</span>
                 </span>
-                <span class="stop-card__city">New York</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">New York</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#ce1028" shape-rendering="crispEdges">
+                    <path d="M0 17V13H4V10H8V15H10V8H14V12H17V6H19V3H20V0H21V3H22V6H24V14H26V9H30V16H32V12H35V7H36V5H37V4H38V5H39V7H40V14H43V11H46V16H48V18H0Z"/>
+                    <path fill="white" d="M19 8h1v5h-1zM21 8h1v5h-1zM11 10h2v1h-2zM37 8h1v5h-1z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">14 au 16 nov. · Pier 57 Arena</span>
                 <span class="stop-card__meta">Tournoi principal 1v1</span>
               </span>
@@ -206,7 +219,13 @@
                   <span>SFO · ÉTAPE 02</span>
                   <span class="stop-card__slots">11 places</span>
                 </span>
-                <span class="stop-card__city">San Francisco</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">San Francisco</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#2045aa" shape-rendering="crispEdges">
+                    <path d="M0 13H48V15H0ZM10 18V2H12V3H14V2H16V18H14V11H12V18ZM32 18V2H34V3H36V2H38V18H36V11H34V18ZM0 11H3V9H6V7H8V5H10V8H9V9H7V11H4V12H0ZM16 5H18V7H21V9H27V7H30V5H32V8H31V9H28V11H20V9H17V8H16ZM38 5H40V7H42V9H45V11H48V12H44V11H41V9H39V8H38ZM6 10H7V13H6ZM20 10H21V13H20ZM27 10H28V13H27ZM41 10H42V13H41Z"/>
+                    <path fill="white" d="M12 5h2v1h-2zM12 8h2v1h-2zM34 5h2v1h-2zM34 8h2v1h-2z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">21 au 23 nov. · Fort Mason Hall</span>
                 <span class="stop-card__meta">Tournoi en duo</span>
               </span>
@@ -227,7 +246,13 @@
                   <span>SEA · ÉTAPE 03</span>
                   <span class="stop-card__slots">24 places</span>
                 </span>
-                <span class="stop-card__city">Seattle</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">Seattle</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#006751" shape-rendering="crispEdges">
+                    <path d="M0 18V15H4V11H7V16H10V12H14V15H17V12H18V9H19V7H16V6H14V5H16V4H19V3H20V0H21V3H22V4H25V5H27V6H25V7H22V9H23V12H24V15H26V12H29V10H32V8H34V6H37V4H39V6H41V8H43V10H45V12H48V18Z"/>
+                    <path fill="white" d="M18 5h5v1h-5zM20 10h1v3h1v3h-3v-3h1zM36 8h1V7h2v1h1v1h1v1h-3V9h-2v1h-2V9h2z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">28 au 30 nov. · Bell Harbor Stage</span>
                 <span class="stop-card__meta">Circuit FPS &amp; Combat</span>
               </span>
@@ -248,7 +273,13 @@
                   <span>ORD · ÉTAPE 04</span>
                   <span class="stop-card__slots">9 places</span>
                 </span>
-                <span class="stop-card__city">Chicago</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">Chicago</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#3e2a8c" shape-rendering="crispEdges">
+                    <path d="M0 18V13H4V9H7V13H10V6H12V3H13V0H14V3H16V0H17V3H18V8H20V14H23V10H26V7H30V15H33V9H34V5H35V2H36V5H39V2H40V5H41V9H42V14H44V11H47V16H48V18Z"/>
+                    <path fill="white" d="M13 5h1v9h-1zM16 5h1v5h-1zM35 7h1v1h-1zM39 7h1v1h-1zM36 8h3v2h-3zM35 10h1v1h-1zM39 10h1v1h-1zM27 9h2v1h-2z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">5 au 7 déc. · Navy Pier Pavilion</span>
                 <span class="stop-card__meta">Qualifications du Midwest</span>
               </span>
@@ -269,7 +300,13 @@
                   <span>BOS · ÉTAPE 05</span>
                   <span class="stop-card__slots">15 places</span>
                 </span>
-                <span class="stop-card__city">Boston</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">Boston</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#8f143a" shape-rendering="crispEdges">
+                    <path d="M0 18V12H3V9H8V14H10V10H11V7H12V5H13V3H14V0H15V3H16V5H17V7H18V10H19V15H22V12H24V10H26V7H28V5H31V3H32V5H35V7H37V10H39V12H41V15H43V10H46V14H48V18Z"/>
+                    <path fill="white" d="M13 9h3v3h-3zM26 11h11v1H26zM26 13h2v3h-2zM30 13h3v3h-3zM35 13h2v3h-2z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">12 au 14 déc. · Seaport Lab</span>
                 <span class="stop-card__meta">Tournoi universitaire</span>
               </span>
@@ -290,7 +327,13 @@
                   <span>PDX · ÉTAPE 06</span>
                   <span class="stop-card__slots">6 places</span>
                 </span>
-                <span class="stop-card__city">Portland</span>
+                <span class="stop-card__heading">
+                  <span class="stop-card__city">Portland</span>
+                  <svg aria-hidden="true" viewBox="0 0 48 18" fill="#121316" shape-rendering="crispEdges">
+                    <path d="M0 18V16H3V14H1V13H2V11H3V10H2V9H3V7H5V9H6V10H5V11H6V13H7V14H5V16H9V14H8V12H10V10H11V8H13V10H14V12H15V14H13V16H16V14H19V12H21V10H23V8H25V6H27V4H29V2H31V4H33V6H35V8H37V10H39V12H41V14H43V12H41V10H42V8H43V6H44V4H45V6H46V8H47V10H48V12H46V15H48V18Z"/>
+                    <path fill="white" d="M28 6h1V5h2v1h1v2h2v2h-2V9h-2v2h-2V9h-2V8h2z"/>
+                  </svg>
+                </span>
                 <span class="stop-card__meta">19 au 21 déc. · Burnside Arcade</span>
                 <span class="stop-card__meta">Finale Ouest</span>
               </span>
@@ -300,6 +343,7 @@
               </span>
             </button>
           </div>
+          <div id="programme-status" role="status"></div>
           <details class="stage-link" id="tour-share" hidden>
             <summary>Partager une étape sans créer de pass</summary>
             <div class="tour-kit">
@@ -309,6 +353,8 @@
                 <p id="tour-summary" role="status"></p>
                 <label for="tour-url">Lien vers cette étape</label>
                 <input id="tour-url" type="text" readonly />
+                <button type="button" class="modal-btn" id="tour-pass" autocomplete="off"
+                  aria-haspopup="dialog" disabled hidden>Créer mon pass démo</button>
               </div>
               <a class="poster" hidden download><img width="72" height="90" alt=""><span>Télécharger l’affiche · PNG</span></a>
             </div>
@@ -323,6 +369,8 @@
               <div class="section-kicker">Parcours d'inscription</div>
               <h2 class="section-title">Votre pass en trois étapes</h2>
             </div>
+            <button type="button" class="btn-secondary modal-btn" id="try-pass"
+              disabled autocomplete="off" aria-haspopup="dialog">Essayer avec Camille</button>
           </div>
 
           <div class="pillars-grid">
@@ -391,8 +439,8 @@
             <div class="modal-body">
               <form id="reservation" method="dialog" novalidate>
                 <div class="sample-pass">
-                  <p>Utilisez des données fictives. Tous les champs sont obligatoires sauf le rappel. Rien n’est envoyé.</p>
-                  <button type="button" id="fill-example">Compléter les champs vides avec un exemple</button>
+                  <p>Utilisez des données fictives. Rien n’est envoyé. Seul le rappel est facultatif.</p>
+                  <button type="button" id="fill-example">Compléter avec un exemple</button>
                 </div>
                 <div class="form-issues" hidden>
                   <p role="alert"></p>
@@ -404,7 +452,7 @@
                     <input
                       class="text-control"
                       type="text"
-                      id="first"
+                      id="first" dir="auto"
                       name="first"
                       minlength="2"
                       autocomplete="given-name"
@@ -417,7 +465,7 @@
                     <input
                       class="text-control"
                       type="text"
-                      id="last"
+                      id="last" dir="auto"
                       name="last"
                       minlength="2"
                       autocomplete="family-name"
@@ -455,9 +503,7 @@
                     <p class="form-hint" id="birthdate-hint" hidden>JJ/MM/AAAA ou AAAA-MM-JJ</p>
                   </div>
                   <div class="formData">
-                    <label for="quantity"
-                      >À combien de tournois GameOn avez-vous déjà participé ?</label
-                    >
+                    <label for="quantity">Tournois GameOn déjà joués</label>
                     <input
                       type="number"
                       class="text-control"
@@ -515,25 +561,28 @@
 
                 <div class="dialog-actions">
                   <input class="btn-submit" type="submit" value="C'est parti" />
+                  <button class="btn-submit" type="button" id="cancel-edit" hidden>Annuler les modifications</button>
                 </div>
               </form>
             </div>
 
             <div class="success-message" hidden>
-              <div class="success-badge">PASS DÉMO · SANS VALEUR D’ENTRÉE</div>
               <p class="success-heading" tabindex="-1">Votre pass joueur</p>
               <div class="success-ticket">
                 <div class="pass-edition">
                   <span>GAMEON / ARCADE FESTIVAL</span>
                   <strong id="ticket-stage"></strong>
                 </div>
-                <div class="success-ticket__row">
-                  <span>Joueur</span>
-                  <strong id="ticket-name">-</strong>
+                <div class="pass-city">
+                  <strong id="ticket-city">-</strong>
+                  <svg viewBox="0 0 76 44" aria-hidden="true" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12 2h52v5h5v9h5v25H61v-5h-6v-6H21v6h-6v5H2V16h5V7h5z M16 6v5h-5v9H6v17h5v-5h6v-6h42v6h6v5h5V20h-5v-9h-5V6z"/>
+                    <path d="M18 10h5v5h5v5h-5v5h-5v-5h-5v-5h5z M48 17h6v6h-6z M55 10h6v6h-6z M34 19h8v3h-8z"/>
+                  </svg>
                 </div>
                 <div class="success-ticket__row">
-                  <span>Étape choisie</span>
-                  <strong id="ticket-city">-</strong>
+                  <span>Joueur</span>
+                  <strong id="ticket-name" dir="auto">-</strong>
                 </div>
                 <div class="success-ticket__row">
                   <span>Date et lieu</span>
@@ -554,6 +603,10 @@
                 <div class="success-ticket__row private-row">
                   <span>Rappel simulé</span>
                   <strong id="ticket-reminder">-</strong>
+                </div>
+                <div class="success-badge">
+                  <span>PASS DÉMO · SANS VALEUR D’ENTRÉE</span>
+                  <span id="ticket-skyline" aria-hidden="true"></span>
                 </div>
               </div>
               <details class="stage-link">
@@ -594,14 +647,72 @@
           Copyright 2014 - 2026, GameOn Inc. · Marathon national de jeux vidéo
         </p>
         <p class="footer-meta">
-          Échap ferme le menu ou le formulaire. Fermer le formulaire efface le pass.
+          Pendant une modification, Échap rétablit le pass. Sur le pass, Échap ferme la fenêtre et efface les données.
         </p>
       </div>
     </footer>
 
     <script>
+      // Public facts come from the printed programme. Neither optional
+      // script has to wait for the other to finish loading.
+      const edition = document.querySelector("#edition").dateTime;
+      const tourStops = new Map();
+      for (const card of document.querySelectorAll(".stop-card")) {
+        const city = card.querySelector(".stop-card__city").textContent.trim();
+        card.dataset.location = city;
+        tourStops.set(city, {
+          anchor: card.id,
+          venue: card.querySelector(".stop-card__meta").textContent,
+          format: card.querySelector(".stop-card__meta:last-child").textContent,
+          stage: card.querySelector(".stop-card__top span").textContent,
+        });
+      }
+      function stageLink(stop) {
+        const link = new URL(location.href);
+        link.search = "";
+        link.hash = stop.anchor;
+        // Do not share the local folder name when opening index.html directly.
+        return link.protocol === "file:" ? "index.html" + link.hash : link.href;
+      }
+
+      function stageSummary(city, stop) {
+        return `${city} ${edition} · ${stop.venue} · ${stop.format}`;
+      }
+
+      // The browser may assign :target only after the optional scripts run.
+      function linkedTourStop() {
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return null;
+        }
+        const stop = document.getElementById(id);
+        return stop?.matches(".stop-card") ? stop : null;
+      }
+
       // Keep navigation usable while either optional feature loads.
       {
+        function syncNavigation() {
+          const tourStop = linkedTourStop();
+          const missing = location.hash.startsWith("#etape-") && !tourStop;
+          const notice = document.querySelector("#stage-notice");
+          notice.hidden = !missing;
+          if (missing && !document.querySelector("dialog[open]")) notice.scrollIntoView({ block: "nearest" });
+          const section = tourStop ? "#evenement" : location.hash || "#top";
+          const signup = document.querySelector(".btn-signup");
+          const city = tourStop?.querySelector(".stop-card__city").textContent;
+          signup.textContent = city ? "Créer mon pass · " + city : "Créer mon pass";
+          for (const link of document.querySelectorAll("#nav-links a")) {
+            const current = link.hash === section;
+            link.classList.toggle("active", current);
+            if (current) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          }
+        }
+        window.addEventListener("hashchange", syncNavigation);
+        syncNavigation();
+
         const nav = document.querySelector(".topnav");
         const menuButton = nav.querySelector(".icon");
         function setMenu(open) {
@@ -647,9 +758,22 @@
         menuButton.disabled = false;
       }
 
+      // Print styles shorten the page. Return to the same part of the screen
+      // after printing or cancelling, including when using the browser shortcut.
+      window.addEventListener("beforeprint", () => {
+        const top = window.scrollY;
+        window.addEventListener("afterprint", () => {
+          window.scrollTo({ top, behavior: "instant" });
+        }, { once: true });
+      });
+
+      const printTour = document.querySelector("#print-tour");
+      printTour.hidden = false;
+      printTour.addEventListener("click", () => window.print());
+
       // Only a failed network load is safe to retry. An incomplete script
       // may already have registered listeners, so never execute it twice.
-      function loadFeature(source, control, status, label) {
+      function loadFeature(source, control, status, label, ready = () => !control.disabled) {
         const original = status.textContent;
         const retry = document.createElement("button");
         retry.type = "button";
@@ -673,7 +797,7 @@
           };
           script.onload = () => {
             clearTimeout(slow);
-            if (control.disabled) {
+            if (!ready()) {
               status.textContent = label + " indisponible. Rechargez la page pour réessayer.";
             } else {
               if (status.textContent !== original) status.textContent = original;
@@ -692,10 +816,64 @@
         });
         request();
       }
+      // The programme, pass and scores share one optional PNG renderer.
+      // Watch the panels themselves so a restored open panel also works.
+      const reactionButton = document.querySelector("#reaction");
+      const panels = document.querySelectorAll(".stage-link");
+      const artwork = new MutationObserver(() => {
+        if (reactionButton.dataset.result || document.querySelector(".stage-link[open]")) requestArtwork();
+      });
+      artwork.observe(reactionButton, { attributes: true, attributeFilter: ["data-result"] });
+      for (const panel of panels) artwork.observe(panel, { attributes: true, attributeFilter: ["open"] });
+
+      function requestArtwork() {
+        artwork.disconnect();
+        const retries = Array.from(document.querySelectorAll(".poster, #save-score"), control => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "png-retry";
+          button.addEventListener("click", () => {
+            if (!button.hasAttribute("aria-disabled")) load();
+          });
+          return { control, button };
+        });
+
+        function load() {
+          const script = document.createElement("script");
+          script.src = "poster.js";
+          for (const { button } of retries) {
+            button.setAttribute("aria-disabled", "true");
+            button.textContent = "Chargement…";
+          }
+          script.onerror = () => {
+            script.remove();
+            for (const { control, button } of retries) {
+              button.removeAttribute("aria-disabled");
+              button.textContent = "PNG indisponible · Réessayer";
+              if (!button.isConnected) control.after(button);
+            }
+          };
+          script.onload = () => {
+            for (const { control, button } of retries) {
+              if (document.activeElement === button) {
+                if (control.hidden) control.closest("details")?.querySelector("summary").focus();
+                else control.focus();
+              }
+              button.remove();
+            }
+          };
+          document.body.append(script);
+        }
+        load();
+      }
+
       loadFeature("modal.js", document.querySelector(".btn-signup"),
         document.querySelector("#signup-demo"), "Pass");
       loadFeature("warmup.js", document.querySelector("#reaction"),
         document.querySelector("#reaction-status"), "Défi");
+      const shareProgramme = document.querySelector("#tour-share");
+      loadFeature("programme.js", shareProgramme.querySelector("summary"),
+        document.querySelector("#programme-status"), "Partage des étapes", () => !shareProgramme.hidden);
     </script>
   </body>
 </html>
