@@ -1397,7 +1397,10 @@ dialog.bground::backdrop {
 }
 #duel-target { margin-top: .5rem; }
 #reaction-status, #reaction-best, #duel-target { text-wrap: balance; }
-#reaction-status { margin-top: 14px; }
+#reaction-status { margin-top: 14px; white-space: pre-line; }
+/* During a challenge only the current opponent sets the target. */
+#reaction-best:has(+ #duel-target:not([hidden])) { display: none; }
+#duel-target { color: var(--yellow); }
 #reaction-best { color: var(--yellow); margin-top: .5rem; }
 #reaction-scores {
   counter-reset: manche;

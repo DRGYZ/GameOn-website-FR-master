@@ -613,6 +613,12 @@ async function checkDuel(page, play) {
     await page.clock.fastForward(4100)
     await page.clock.runFor(40)
     await play.press('Enter')
+    if (i === 1) {
+      assert.match(await page.locator('#reaction-status').innerText(), /2 sur 3\s+\S/)
+      assert(await page.locator('#save-score').isHidden())
+      assert(await page.locator('#reaction-best').isHidden())
+      assert(await page.locator('#duel-target').isVisible())
+    }
   }
   assert.match(await page.locator('#reaction-status').innerText(), /Médianes · J1 .*J2/)
   assert(await page.locator('#duel-target').isHidden())

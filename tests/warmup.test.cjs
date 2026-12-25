@@ -522,3 +522,25 @@ test("solo bars share a scale and a replay removes the median description", () =
   match.events.click();
   assert(match.rounds.every(cell => !cell.style["--elapsed"] && !cell["aria-describedby"]));
 });
+
+test("the last round hint distinguishes a possible win from a possible tie", () => {
+  for (const [first, second, hint] of [
+    [180, 190, /valider la victoire/],
+    [210, 220, /J1 garde/],
+    [200, 200, /valider l’égalité/],
+    [210, 200, /200 ms ou moins pour égaliser/],
+    [200, 190, /Moins de 200 ms pour gagner, sinon égalité/],
+    [210, 190, /Moins de 200 ms pour gagner. À 200 ms, égalité/],
+  ]) {
+    const { run, duel, status, button } = game();
+    [190, 210, 200].forEach(run);
+    duel.click();
+    run(first);
+    run(second);
+    assert.match(status.textContent, hint);
+    assert.equal(button.dataset.result, undefined);
+    run(200);
+    assert.match(status.textContent, first < 200 && second < 200 ? /J2 gagne/ :
+      first > 200 && second > 200 ? /J1 gagne/ : /Égalité/);
+  }
+});

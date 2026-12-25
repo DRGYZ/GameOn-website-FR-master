@@ -24,7 +24,7 @@ Choisissez Boston, utilisez les données fictives et validez les conditions pour
 
 ## Jouer à deux
 
-Faites trois manches avec la touche Espace ou au clic. Téléchargez votre série en PNG ou passez la main au deuxième joueur. Le duel compare les temps médians. Les six barres utilisent la même échelle et les manches qui déterminent le résultat sont soulignées. Téléchargez le résultat du duel en PNG sans données personnelles. Vous choisissez si les résultats figurent sur le pass.
+Faites trois manches avec la touche Espace ou au clic. Téléchargez votre série en PNG ou passez la main au deuxième joueur. Le duel compare les temps médians. Après deux manches, le deuxième joueur voit le temps à viser pour gagner ou égaliser. Les six barres utilisent la même échelle et les manches qui déterminent le résultat sont soulignées. Téléchargez le résultat du duel en PNG sans données personnelles. Vous choisissez si les résultats figurent sur le pass.
 
 ## Vérifier
 

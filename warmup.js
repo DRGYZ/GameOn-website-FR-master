@@ -205,13 +205,26 @@
       return;
     }
     beginReplay(true);
-    target.textContent = "J1 · Médiane à battre · " + opponent + " ms";
+    target.textContent = "Médiane de J1 · " + opponent + " ms";
     target.hidden = false;
     display("idle", "J2 · Jouer", previousSeries.duel
       ? "J2 devient J1. Passez la main pour trois nouvelles manches."
       : "Passez la main. La médiane la plus basse en trois manches gagne.");
     button.focus();
   });
+
+  // With two rounds recorded, the last time can only move the
+  // median between those two bounds. A tie can still be decisive.
+  function lastRoundHint() {
+    const low = Math.min(...times);
+    const high = Math.max(...times);
+    if (high < opponent) return "Deux temps plus rapides. Terminez la série pour valider la victoire.";
+    if (low > opponent) return "J1 garde l’avantage. Terminez la série pour connaître l’écart.";
+    if (low === high) return "Deux temps identiques à la cible. Terminez la série pour valider l’égalité.";
+    if (low === opponent) return opponent + " ms ou moins pour égaliser.";
+    const win = "Moins de " + opponent + " ms pour gagner";
+    return high === opponent ? win + ", sinon égalité." : win + ". À " + opponent + " ms, égalité.";
+  }
 
   function duelResult(median) {
     const gap = Math.abs(opponent - median);
@@ -251,7 +264,8 @@
         display("idle", "Rejouer", completedSummary);
         opponent = undefined;
       } else {
-        display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3");
+        const hint = opponent != null && times.length === 2 ? "\n" + lastRoundHint() : "";
+        display("idle", "Manche suivante", elapsed + " ms · " + times.length + " sur 3" + hint);
       }
       return;
     }
